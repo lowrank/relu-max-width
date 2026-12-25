@@ -146,9 +146,11 @@ identity (I) holds with d − 2 neurons. These neurons are mixed on every chambe
 **Lemma (chain-consistent neurons are low-degree).** Let g be a quadratic set function on 2^[m]
 (constant term allowed) such that no chain contains sets where g has opposite signs. If m ≥ 5,
 then \hat{g₊}([m]) = 0.
-- Status: m = 5 checked by an exact-search MILP (scratch `chainmilp.py`: the maximum of
-  |\hat{g₊}([5])| is 0, with or without g([5]) = 0; an independent run at m = 6 also gives 0,
-  as the induction predicts). A hand proof of m = 5 is still needed.
+- Status: **known** — see §8. Grillo–Hertrich–Loho prove it in the reduced setting
+  g(∅) = g([m]) = 0: m = 5 is their Prop. B.2, and m ≥ 7 is their Prop. 4.6 with k = 2. The
+  MILP (scratch `chainmilp.py`: max |\hat{g₊}([5])| = 0, with or without g([5]) = 0, and also 0
+  at m = 6) was only a sanity check. For networks, the reduced case is all one needs, by the flag
+  lemma of §8.
 - m ≥ 6 follows by induction (proved). For e ∈ [m],
   \hat{g₊}([m]) = \hat{(g^{(e)})₊}([m]∖e) − \hat{(g|_{[m]∖e})₊}([m]∖e), with g^{(e)}(S) = g(S ∪ e).
   Both are chain-consistent quadratics on m − 1 elements. A nonzero constant term forces one sign
@@ -171,7 +173,7 @@ then \hat{g₊}([m]) = 0.
 - At m = 3, 4 the coefficient can be nonzero: the tripod, and the max₄ neuron
   (s₀ − s₁)(s₃ − s₂) ~ |m₀₁ − m₂₃|.
 
-**Consequence.** \hat{g₊}(U) depends only on g restricted to 2^U. So in any braid-model
+**Consequence** (in effect GHL Thm. 5.2; see §8). \hat{g₊}(U) depends only on g restricted to 2^U. So in any braid-model
 representation, OR's Möbius coefficients on all sets of size ≥ 5 come from neurons that are mixed
 on a chain inside 2^U, that is, on a chamber with U on top. Those neurons must cancel each other
 chamber by chamber, by (II). Every exact representation needs sign-changing neurons once d ≥ 5.
@@ -196,3 +198,141 @@ imposed and need not be minimal, but the "ghost kinks" that must cancel visibly 
 along the chain? What does a neuron with content at many 5-sets force on the sheets of its partners?
 The aim is a cascade: partners of useful mixed neurons are themselves mixed elsewhere, so they need
 further partners.
+
+## 8. Tools for the cancellation condition (II) (2026-12-25, later)
+
+**Literature: the Lemma of §7 is known.** Grillo, Hertrich and Loho, *Depth-bounds for neural
+networks via the braid arrangement* (NeurIPS 2025; arXiv:2502.09324). They call a network
+ℬ-conforming if every neuron, in every layer, computes a function linear on every braid chamber.
+For a second-layer neuron this is our "chain-consistent". Their dictionary F(S) = f(1_S), with
+basis max_{i∈M} x_i, is the one in §7.
+- Prop. B.2 (rank 5): F ∈ ℱ(2) ∩ 𝒞 ⇒ F₊ ∈ ℱ(4). This is our Lemma at m = 5 in the reduced
+  setting, since their ℬ⁰₄ is B₅ modulo 1. Their proof also reduces to singletons of both signs,
+  our Case A.
+- Prop. 4.6: F ∈ ℱ(k) ∩ 𝒞 on an interval of rank ≥ k² + k + 1 ⇒ ⟨α, F₊⟩ = 0. For k = 2
+  this covers m ≥ 7.
+- Thm. 5.2: no conforming 2-hidden-layer network computes max{0, x₁, …, x₄}, which is max₅.
+- Thm. 4.8: ℓ conforming layers reach degree at most 2^{2^ℓ−1}, so conforming networks need depth
+  Ω(log log d).
+- Their conclusion leaves non-conforming networks open. **Our braid model is the first such case:
+  conforming first layer, arbitrary second layer.** Condition (II) is exactly what their method
+  does not see. Width is not discussed there.
+
+**Flag restriction lemma (proved).** Let max_d = H + Σ_k c_k σ(L(g_k)) be a reduced braid-model
+identity, with g_k(∅) = g_k([d]) = 0. Take U ⊆ [d] and an ordering ρ = (ρ₁, …, ρ_r) of [d]∖U. Put
+F_j = U ∪ {ρ₁, …, ρ_j} and N(U,ρ) = {k : g_k(F_j) = 0 for j = 0, …, r−1}. Then
+
+  max_U ≡ Σ_{k∈N(U,ρ)} c_k σ(L_U(g_k|_{2^U}))  (mod braid-R1h on R^U),
+
+and every g_k|_{2^U} is reduced.
+
+*Proof.* Let p = Σ_{j<r} t_j 1_{F_j} with t_j > 0 generic. Near p, max_d(p + εz) = max_d(p) +
+ε max_U z_U. Since L(g)(p) = Σ_j t_j g(F_j), it vanishes for generic t iff k ∈ N(U,ρ); the other
+neurons are affine near p, and so is H's contribution modulo braid-R1h(U). For k ∈ N(U,ρ), Abel
+summation on a chamber refining the flag gives
+
+  L(g_k)(p + εz) = ε Σ_j L_{B_j}(Δ_j g_k)(z_{B_j}),
+
+where B₀ = U, B_j = {ρ_j}, Δ_j g(S) = g(F_{j−1} ∪ S), and Δ₀ g_k = g_k|_{2^U}. Set z = 0 off U and
+use homogeneity. ∎
+- Checked on both exact identities for every genuine flag with |U| = 3, 4 (scratch
+  `flagcheck.py`: 25 flags at d = 5, 150 flags at d = 6). (I) and (II) hold for every restricted
+  network. Every neuron there lies in span{m_ab}, so it vanishes on all co-singletons, and the
+  case |U| = d − 1 is automatic.
+- **Corollary (with GHL Thm. 5.2).** For every 5-set U and every ordering ρ of the rest, N(U,ρ)
+  contains a neuron that is mixed on a chain of 2^U, and its cancellation partners on that chain
+  are in N(U,ρ) as well. Coarser flags give the same statement for larger sub-networks; for
+  example N(U) = {k : g_k(U) = 0} is the face U.
+
+**Flag counting stays linear: stars.**
+- g vanishes on every flag above U iff every quadratic term touches U and the linear terms outside
+  U are compensated: g = g_U − Σ_{b∈U} (1 − s_b) Σ_{c∉U} q_bc s_c. Equivalently,
+  L(g) = L(g_U) − Σ_{b∈U, c∉U} q_bc (x_c − x_b)₊.
+- A star at center b is G = Σ_c w_c (x_c − x_b)₊, that is g = (1 − s_b)ψ with ψ = Σ w_c s_c.
+  - It lies in N(U,ρ) for every U ∋ b and every ρ.
+  - Its content at U is −\hat{ψ₊}(U∖b), the top coefficient of a linear threshold on |U| − 1
+    elements, which is generically nonzero.
+  - It is mixed once w has three nonzero weights of suitable signs. With two weights,
+    m_ac − m_bc, it is chain-consistent.
+- So one star covers a fraction |U|/d of all flags, and counting flags (or faces) cannot beat
+  w₂ ≳ d. This is §4's linear barrier in the braid model.
+- A superlinear bound must show that the sheets of mixed stars, and their relatives, cannot be
+  cancelled cheaply.
+
+**Wall-crossing calculus (proved, elementary).** Write g = Σ α_a s_a + Σ q_ab s_a s_b, so that
+L(g) = Σ α_a x_a + Σ q_ab min(x_a, x_b). G_C denotes the linear function that equals G on chamber C.
+1. **Crossing rule.** Crossing the wall x_a = x_b from C to C′ changes G_C by ±q_ab (x_a − x_b).
+   So if G = λH on C, then G = λH on C′ iff q^g_ab = λ q^h_ab.
+2. **Ratio rigidity.** If G ∥ H on adjacent chambers C, C′ and H is mixed on C, the ratio is the
+   same on both. Otherwise H vanishes on the common facet, so H_C ∝ x_a − x_b, which has one sign
+   on C.
+3. **Vanishing regions are orientation classes.** f vanishes on the chain of π iff
+   α^f_c + Σ_{b before c} q^f_bc = 0 for every c. This depends only on the orientation that π
+   induces on Γ_f = supp q^f. So {π : G = λH on π} is a union of classes "linear extensions of an
+   acyclic orientation of Γ_{h−λg}". Inside a class one moves by swapping adjacent non-edges,
+   which is rule 1 again.
+4. **Sheet propagation.** If g is mixed on π, its sheet crosses facet i (swapping π_i and
+   π_{i+1}) iff the chain values without g(S_i) still take both signs. Then g is also mixed on the
+   neighbouring chamber.
+5. **Local balancing.** Take a generic point p of (sheet ∩ facet). Every neuron whose zero set
+   passes through p transversally gives an edge (upper slope, lower slope) of a bipartite
+   multigraph, with weight c_k|u_k|. By (II) on both sides, the weights at every vertex sum to 0.
+   - So a class can split across a wall only if at least four transversal neurons pass through p:
+     either one class of four splitting into two pairs, or a 4-cycle.
+   - In particular, a closed system of at most 3 neurons never splits: each class is constant
+     along each sheet component.
+6. In a closed pair, balance c_g + c_h|λ| = 0 fixes |λ| globally; only the sign can change between
+   sheet components.
+- Checked on the d = 5 identity (scratch `sheets.py`). Sheets propagate as in rule 4. Every sheet
+  component spans 2 chambers and has one partner with constant ratio. q^{partner}_ab = λ q^g_ab
+  holds on every wall type crossed.
+
+**The d = 5 closed system is a linear triangle.** In the 6-neuron identity g₃ = g₄ + g₅ as
+functions. With X = G₄ and Y = −G₃, the three mixed neurons contribute −¼ T(X,Y) + linear, where
+
+  T(X,Y) = σ(X) + σ(Y) − σ(X+Y) = min(σ(X), σ(−Y)) + min(σ(−X), σ(Y)).
+
+- T is conforming iff, on every chamber where X, Y or X+Y changes sign, X and Y are proportional
+  with ratio ≥ 0.
+- In the identity, X ≡ 0 or Y ≡ 0 on each such chain: X ≡ 0 on 8 and Y ≡ 0 on the other 8.
+- Then T = L(t) with t = min(x₊, y₋) + min(x₋, y₊). Here t is supported on sets where x and y have
+  opposite signs. On the cone 2^S ∪ [S, [n]] of such a set S, t equals x or −y.
+- Exact check: t is supported on six sets, {0,4}, {1,4}, {2,4}, {3,4}, {0,3,4} and {1,2,4}, and
+  \hat t([5]) = −2.
+- A closed pair (G, H) with G = H on its sheets is the same thing as a triangle with one
+  conforming side: σ(G) − σ(H) = T(G, −F) − σ(−F) with F = G − H, and F ≡ 0 on the sheets.
+- The d = 6 identity is not only triangles. Its 39 neurons span an 11-dimensional space, with 19
+  three-term linear relations involving 15 neurons.
+
+**A program: content degree of closed systems.**
+- Call a set K of neurons *closed* if, on every chamber, each class of mixed neurons lies in K or
+  avoids it. The sum over K is conforming: Φ_K = L(D_K) with D_K = Σ_K c_k (g_k)₊.
+- The mixed neurons split into closed components, and conforming neurons have no content of
+  degree ≥ 5 (GHL). So OR's coefficient at [d] comes from a single component.
+- Let f(r) = max{|U| : \hat{D_K}(U) ≠ 0, K closed, |K| ≤ r}. Then
+
+    w₂(braid model) ≥ min{r : f(r) ≥ d}.
+
+- What is known about f:
+  - f(1) = 4 (GHL).
+  - f(3) ≥ 5 (the triangle).
+  - f(33) ≥ 6 (the d = 6 identity has a single closed component).
+  - f(2) is open. Four 30-minute exact-search runs (scratch `pairmilp.py`) found nothing above 0
+    but proved nothing. The same big-M formulation cannot find the known triangle, so this is
+    no evidence either way.
+- Without (II) the analogous quantity grows linearly in r ("(I) alone is cheap"), so a bound
+  f(r) = o(r) has to use (II). Such a bound would be the non-conforming analogue of GHL's
+  recursion k ↦ k² + k.
+- First test cases: does a triangle ever have content of degree 6 (is f(3) = 5)? Can closed
+  pairs carry degree 5?
+- Exact-search MILPs for these questions in big-M form are too weak to decide anything. At n = 5
+  the triangle search did not even recover the known triangle in 500 s. So these need proofs.
+
+**Next.**
+1. Prove f(2) = 4, using the reduction to triangles with a conforming side and GHL's witness
+   sets X^±.
+2. Bound the degree of triangle gadgets: t lives on the "opposite-sign" sets, and on their cones
+   t is quadratic. The hope is a GHL-type recursion in which content of degree n forces a
+   sub-triangle of rank n − O(1) on a smaller support.
+3. Then splits: by rule 5 a split needs four neurons through one codimension-2 locus. Counting
+   these loci against the content they must produce is the cascade of §7.
