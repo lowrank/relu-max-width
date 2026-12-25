@@ -645,3 +645,173 @@ U = {τ₁, …, τ₅} and P_s = {τ₁, …, τ_s}, and put μ_x(s) = α_x + q
 - (C) is proved for bounded degree, for all high-degree vertices in U, and for one hub plus
   bounded degree.
 - The general (C) is open, and it is the only remaining step to w₂ = Ω(d²) in the braid model.
+
+## 12. A top-down view of (C), and a reduction to reflected neurons (2026-12-25, later)
+
+**Notation.** Write the flag as a permutation τ with P_s = {τ₁, …, τ_s}, U = P₅ and n = d. V means
+g(P_s) = 0 for 5 ≤ s ≤ n. For a set P with g(P) = 0, its *blocked set* is
+
+  B(P) = {z ∈ P : g(P∖z) ≠ 0} = {z ∈ P : μ_z(P) ≠ 0},  where μ_z(P) = α_z + q(z, P∖z),
+
+and b(P) = |B(P)|. A blocked element cannot be the next one removed when the flag is read from the
+top down.
+
+**Prop. T (top-down chain rule; exact).** For every event E determined by P₅,
+
+  P(V ∩ E) = E_tilt[ Π_{s=6}^{n} (1 − b(P_s)/s) · 1_E ].
+
+The *tilted chain* starts at P_n = [n]. At level s it removes a uniform element of P_s∖B(P_s),
+and stops with weight 0 if there is none.
+
+*Proof.* Read τ from the top. Given τ_n, …, τ_{s+1}, the element τ_s is uniform in P_s. V ∩ E holds
+iff τ_s ∉ B(P_s) at every level and E holds. ∎
+
+**Cor. T2 (deficit bound).** Call a level s ∈ [6, n] *bad* if b(P_s) ≤ 1. Then
+
+  P(V ∩ {Σ_{bad s} 1/s ≤ h}) ≤ 20 e^{3h}/(n(n−1)).
+
+*Proof.* On this event the product is at most Π_{good s}(1 − 2/s), which equals
+20/(n(n−1)) · Π_{bad s} s/(s−2). For s ≥ 6, s/(s−2) ≤ e^{3/s}. ∎
+- Double switching (§11) is the special case where two elements of U are loud at most levels.
+- T2 counts blocked elements anywhere in P_s, W included. Example: a K_{2,m}-type neuron with
+  g = (s_{z₁} − s_{z₂})ψ.
+  - On flags with z₁ ∈ U and z₂ ∉ U, V forces z₂ = τ₆, and U is generically non-cheap. Only z₁ is
+    loud in U; the leaves in U are silent from level 6 on.
+  - Still z₂ (like z₁) is blocked at every level ≥ 7 where the partial sum of ψ is nonzero. So
+    b ≥ 2 outside a set of levels of bounded harmonic measure, and T2 gives O(1/n²).
+- T2 alone does not give (C). The quiet-defect example of §11 has bad levels above the position
+  of its compensator. The reduction below is what handles such cases.
+
+**Lemma R (bad levels are reflected; proved).** Let g(P) = 0 and S ⊆ P.
+- b(P) = 0 iff g|_P(S) = q(P∖S) for all S ⊆ P.
+- B(P) = {y} iff g|_P(S) = q(P∖S) + c·[y ∉ S] for all S ⊆ P, where c = g(P∖y) ≠ 0.
+
+*Proof.* For a ∉ B(P), α_a = −q(a, P∖a). Write α_y = −q(y, P∖y) + m_y, with m_y = −g(P∖y). Using
+Σ_{a∈S} q(a, P∖a) = 2q(S) + q(S, P∖S), we get g(S) = q(P∖S) − q(P) + m_y[y ∈ S]. Then g(P) = 0
+gives q(P) = m_y. ∎
+
+So at a bad level the neuron is the *reflection* S ↦ P∖S of a pure quadratic, with at most one
+linear term. Call a reduced neuron on E *reflected* if b(E) ≤ 1.
+
+**Lemma (consecutive bad levels; proved).** Suppose P and P∖z are both bad, with B(P) ⊆ {y} and
+B(P∖z) ⊆ {y′}. Then the neighbours of z inside P lie in {y, y′}.
+
+*Proof.* For w ∈ P∖{z, y, y′}, μ_w(P) = μ_w(P∖z) = 0, so q_wz = 0. ∎
+
+So along a run of bad levels the removed elements are silent, leaves of the current "token" y, or
+pass the token on.
+
+**Theorem R (reduction of (C) to reflected neurons; proved).** Put F(g) = P(V ∩ Q) and
+
+  C_R = sup { m(m−1) F(h) : m ≥ 6, h a reflected reduced quadratic on m elements }.
+
+Then every reduced quadratic g on [n] has F(g) ≤ max(C_R, 20)/(n(n−1)). So (C) holds for all neurons
+iff it holds for reflected ones.
+
+*Proof.* Let T be the first bad level met going down from n (T = n if g itself is reflected).
+1. On {T = m}, condition on τ_n, …, τ_{m+1}. The order of P_m is then uniform, and g|_{P_m} is a
+   reflected reduced quadratic. So the rest of the event has probability F(g|_{P_m}) ≤
+   C_R/(m(m−1)).
+2. By Prop. T, the levels above m contribute at most Π_{s=m+1}^n (1 − 2/s) = m(m−1)/(n(n−1)), times
+   P_tilt(T = m).
+3. These events are disjoint for different m. If there is no bad level, Prop. T gives
+   ≤ 20/(n(n−1)). ∎
+
+The proof uses Q only through P₅, so the same reduction holds for any variant of the cheap class.
+
+**Reflected neurons: structure (proved).** Let g(S) = q(E∖S) + c[y ∉ S] and h(T) = g(E∖T) =
+q(T) + c[y ∈ T]. Fix U and put W = E∖U.
+1. *V depends only on Γ[W].* V ⟺ h(T) = 0 for every set T of the last few elements. Read in
+   reverse, the order of W must insert each z with q(z, earlier) = −c[z = y]. In the language of
+   §9–11, every β_z vanishes except possibly β_y: no linear terms survive in W.
+2. *Factorisation.* P(V | U) = φ(Γ[W]) := P(a uniform order of W is valid for h). The conditions
+   are local to components, so φ(Γ[W]) = Π_K φ(K) over the components K of Γ − U.
+3. *Q.* The co-singletons of g|_U are g(U∖x) = κ_x := q(x, W) + c[x = y]: the net weight from x
+   into W. g|_U is a star at b iff q|_U ⊆ star(b) and κ_x = 0 for all x ∈ U∖b. So
+   reflected-(C) reads
+
+     E_U[ 1_Q(U) · Π_{K comp. of Γ−U} φ(K) ] ≤ C/n².
+
+4. *Small values.*
+
+   | component K | φ(K) |
+   |---|---|
+   | isolated vertex | 1 (for y with c ≠ 0: 0) |
+   | single edge | 0 |
+   | star with D leaves | 1/(D+1) if its centre is balanced, else 0 |
+   | cherry (path on 3 vertices) | 1/3 |
+   | balanced 4-cycle | 1/3 |
+   | any component with an edge | ≤ 2/3 (Lemma 1) |
+
+5. The quiet-defect example of §11 is reflected at the top level, with token b. Rename its
+   compensator y to f, so that it does not clash with the token. So: a star at b ∈ U, a defect
+   e ∈ U and a compensator f ∈ W. Every co-singleton of E except possibly E∖b vanishes. In the
+   formula:
+   - Γ − U has only isolated vertices, so φ = 1.
+   - κ_e = q_{ef} ≠ 0, so g|_U is not a star.
+   - Hence P(V ∩ Q) ≈ P(b, e ∈ U) ≈ 20/n² at once. Compensation by W-elements is automatic here,
+     and it costs nothing.
+- Checked exactly (scratch `typeR_check.py`): for 12 random reflected neurons on 8 elements and all
+  56 sets U, P(V|U) = Π_K φ(K) and g(U∖x) = κ_x.
+
+**Tools for φ (proved).** These hold for every neuron: a condition at c ∈ W depends on λ_c and on
+the labels of N_W(c), and crossing a neighbour's label changes it by q ≠ 0.
+- *Lemma G′ (several hubs).* Take Z ⊆ W. Let P_z be the set of private neighbours of z: those
+  c ∈ N_W(z)∖Z whose only Z-neighbour is z. Then
+
+    P(V | U) ≤ Π_{z∈Z} H_{p_z+1}/(p_z+1),  where p_z = |P_z| and H_m is the harmonic number.
+
+  *Proof.*
+  1. Fix all labels outside Z. Each c ∈ P_z then allows only one side of λ_c for λ_z.
+  2. So the allowed λ_z lie in one gap of {λ_c : c ∈ P_z}.
+  3. The λ_z are independent, and the sets P_z are disjoint, so the expected product of the
+     largest gaps factorises.
+  4. The expected largest spacing of p uniform points is H_{p+1}/(p+1). ∎
+
+  Labels of a set X disjoint from Z ∪ ⋃P_z may also be fixed.
+- *Lemma S (shared neighbourhood).* Let c₁, …, c_M ∈ W be pairwise non-adjacent, with
+  N_W(c_i) = N for all i and |N| = k ≥ 1. Then
+
+    P(V | U) ≤ A_k ⌈k/2⌉! · M^{−⌈k/2⌉}.
+
+  *Proof.*
+  1. Fix all other labels. Each c_i must fall in a window cut out by λ_N, and adjacent windows are
+     never both valid.
+  2. So each c_i fails with probability at least m(λ_N), the minimum weight of a vertex cover of
+     the path of k+1 windows. The c_i are independent given λ_N, so P ≤ E(1 − m)^M ≤ E e^{−Mm}.
+  3. A minimal cover uses at least ⌈k/2⌉ windows. A sum of j spacings is Beta(j, k+1−j), so
+     P(m < t) ≤ A_k t^{⌈k/2⌉}. ∎
+
+  This settles complete-bipartite cores K_{k,M} in W, which Lemma G′ cannot see. For example,
+  the cost is ~1/M for k = 1, 2, matching the exact value for K_{2,M}.
+
+  The general form: for pairwise non-adjacent c_i with N_W(c_i) ⊆ X,
+  P(V | λ_X) ≤ exp(−Σ_i m_i(λ_X)).
+- *Conjecture Φ.* For every connected weighted graph K with an edge, and all β = 0,
+  φ(K) ≤ 2/e(K). (Since e(K) ≥ |K| − 1, this gives φ(K) ≤ 2/(|K| − 1).)
+  - Exact values: stars have e·φ < 1; the balanced 4-cycle has 4/3.
+  - K_{2,m} with balanced weights has e·φ = 1.33, 1.42, 1.37, 1.30 for m = 2, 4, 6, 8.
+  - Random sampling of connected graphs on ≤ 9 vertices, biased towards balanced vertices
+    (scratch `phi.py`, `phi3.py`), found nothing above 4/3. Random search is weak here, so this
+    is evidence only.
+  - Peeling the last vertex gives φ(K) = (1/|K|) Σ_{v balanced} φ(K − v). The induction closes
+    when K has an unbalanced vertex and K − v stays connected. It needs two steps when K is fully
+    balanced, and it loses at cut vertices.
+
+**What remains for (C).** By Theorem R, only reflected neurons matter, and for them the problem
+is the inequality in item 3: witnesses in U against φ of the rest.
+- The quiet-defect regime of §11 becomes a counting question. Defects in U are exactly the x with
+  κ_x ≠ 0, and they cost nothing in V. So one needs that many potential defects force a costly
+  Γ − U.
+- Dense cores reappear only through φ. Lemma S covers shared neighbourhoods; general dense cores
+  need E exp(−Σ m_i(λ_X)) to be small.
+- A plausible route:
+  1. Prove Conjecture Φ in the edge form.
+  2. Recurse on dominant hubs: a hub in U costs 5/n, and a hub in W costs φ ≤ C/deg. When there
+     is no dominant hub, φ(Γ − U) ≤ C/e(Γ − U) pays for the ≤ 20e/n² chance of an edge in U.
+
+**Status (braid model).**
+- (L) is proved (§10).
+- (C) is proved for bounded degree, all hubs in U, and one hub plus bounded degree (§11).
+- (C) now reduces exactly to reflected neurons (Theorem R). For those, flag validity depends only
+  on the weighted graph Γ − U and factorises over its components.
