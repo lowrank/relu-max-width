@@ -26,7 +26,7 @@ These are checks, not proofs.
 | File | What it checks |
 |---|---|
 | `stratacheck.py` | On the (16,8) network, at points of L_T, at least μ(max_{\|T\|}) of the G_k should vanish, and some G_k should be positive. Observed minima: 2, 6, 6 for \|T\| = 3, 4, 5. Predicted: ≥ 1, 1, 2. |
-| `comb.py` | The counting in Step 4 of Theorem A. For d ≥ 5 every hyperplane x_a = x_b is usable, whatever the two excluded pairs are. For d = 4 the exclusion {01, 23} kills all of them, which matches the identity for max_4. |
+| `comb.py` | The counting step in the first (jump-based) proof of μ(max₅) ≥ 2. For d ≥ 5 every hyperplane x_a = x_b is usable, whatever the two excluded pairs are. For d = 4 the exclusion {01, 23} kills all of them, which matches the identity for max_4. |
 | `flatcheck.py` | The Strassen-style flattening from `notes/w2_lower_bound.md`. It holds at nondegenerate points, but degenerate terms occur on 26 of 30 strata, which is why that approach fails. |
 
 ## Inconclusive numerics (kept for the record)

@@ -9,6 +9,7 @@
 \newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{question}[theorem]{Question}
 
@@ -16,10 +17,12 @@
 \newcommand{\RO}{\mathcal{R}_1}
 \newcommand{\ROh}{\mathcal{R}_1^{\mathrm{h}}}
 \newcommand{\MAX}{\mathrm{max}}
+\newcommand{\MIN}{\mathrm{min}}
 \DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\spn}{span}
 \newcommand{\ones}{\mathbf{1}}
 
-\title[Second-layer width for the maximum]{A linear lower bound on the second hidden width of\\ exact two-hidden-layer ReLU networks for the maximum}
+\title[Second-layer width for the maximum]{A lower bound of $\lceil d/2\rceil$ on the second hidden width of exact two-hidden-layer ReLU networks for the maximum}
 \author{[Authors to be added]}
 \date{Working draft, December 24, 2026. Not peer reviewed.}
 
@@ -27,17 +30,19 @@
 
 \begin{abstract}
 Every ReLU network with two hidden layers of widths $(w_1,w_2)$ that computes
-$\MAX_d(x)=\max\{x_1,\dots,x_d\}$ exactly on $\R^d$ satisfies
-$w_2\ge\lfloor (d+4)/3\rfloor$, whatever $w_1$ is.
-If the network is only required to be exact on an open set meeting the diagonal
-(for instance on $[0,1]^d$), then $w_2\ge\lfloor (d+1)/3\rfloor$.
+$\MAX_d(x)=\max\{x_1,\dots,x_d\}$ exactly on $\R^d$, or only on a neighbourhood of a point of the
+diagonal (for instance on $[0,1]^d$), has $w_2\ge\lceil d/2\rceil$, whatever $w_1$ is.
 Quadratic lower bounds were known for the first hidden width and for the largest hidden width,
-but we are not aware of any
-previous lower bound on the second hidden width that grows with $d$.
-The proof uses two facts. The odd part of a one-hidden-layer function is linear, and local
-germs at tie strata let us induct on~$d$.
-Along the way we show that $\MAX_d=h+c\,|g|$ with $h,g$ one-hidden-layer functions is possible
-if and only if $d\le 4$. The bounds on $\R^d$ are formally verified in Lean~4.
+but we are not aware of any previous lower bound on the second hidden width that grows with~$d$.
+More generally, writing $\MAX_d=h+\sum_{k=1}^m c_k|g_k|$ with one-hidden-layer functions $h,g_k$
+requires $m\ge\lceil d/2\rceil-1$, with equality for $d\le4$.
+The proof has two steps. The odd part of a homogeneous one-hidden-layer function is linear, so
+$\MAX_d+\MIN_d$ is linear on a subspace of codimension at most~$m$. And $\MAX_d+\MIN_d$ is linear
+only on subspaces of dimension at most $\lfloor d/2\rfloor+1$, because a centrally symmetric
+linear image of a simplex with $d$ vertices has dimension at most $d/2$. Both steps are sharp.
+We also show that finitely supported linear tests for one-hidden-layer functions detect only
+odd parts, so going further requires nonlinear information.
+The bounds for networks exact on $\R^d$ are formally verified in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -80,25 +85,37 @@ Neither bound constrains $w_2$ alone, because a wide first layer can carry the w
 \smallskip
 \noindent\textbf{Results.} Let $\RO$ be the class of one-hidden-layer functions, and let
 $\mu(f)$ be the least $m$ such that $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO$.
+Write $\MIN_d(x)=\min\{x_1,\dots,x_d\}=-\MAX_d(-x)$.
 
-\begin{theorem}[one absolute value]\label{thm:A}
-$\mu(\MAX_d)=1$ for $d\in\{3,4\}$ and $\mu(\MAX_d)\ge 2$ for $d\ge 5$.
+\begin{theorem}[absolute values]\label{thm:main}
+For every $d\ge1$, $\mu(\MAX_d)\ge\lceil d/2\rceil-1$. Equality holds for $d\le4$.
 \end{theorem}
 
-\begin{theorem}[rank bound]\label{thm:B}
-For every $d\ge 3$, $\mu(\MAX_d)\ge\lfloor (d+1)/3\rfloor$.
-Without Theorem~\ref{thm:A}, the same argument gives $\mu(\MAX_d)\ge\lfloor d/3\rfloor$.
+\begin{theorem}[networks]\label{thm:net}
+Let $N$ be a network \eqref{eq:net} with $N=\MAX_d$ on an open set containing a point $t\ones$
+of the diagonal (for instance on $\R^d$, or on $[0,1]^d$). Then $w_2\ge\lceil d/2\rceil$,
+whatever $w_1$ is.
+If the output may also use affine skip connections from the input and from the first hidden
+layer, then $w_2\ge\lceil d/2\rceil-1$, and this is attained for $d=3,4$.
 \end{theorem}
 
-\begin{theorem}[networks]\label{thm:C}
-Consider a two-hidden-layer ReLU network \eqref{eq:net} that computes $\MAX_d$ exactly.
-\begin{enumerate}[label=(\alph*)]
-\item If it is exact on all of $\R^d$, then $w_2\ge\mu(\MAX_d)+1\ge\lfloor (d+4)/3\rfloor$.
-\item If it is exact on an open set containing a point $t\ones$ (e.g.\ on $[0,1]^d$), then
-  $w_2\ge\mu(\MAX_d)\ge\lfloor (d+1)/3\rfloor$. This bound also holds if the output may use
-  affine skip connections from the input and from the first hidden layer.
+Both theorems rest on a fact about the simplex, which is sharp.
+
+\begin{theorem}[symmetric subspaces]\label{thm:sym}
+Let $V\le\R^d$ be a linear subspace.
+\begin{enumerate}[label=(\roman*)]
+\item If $\MAX_d(x)+\MIN_d(x)=0$ for all $x\in V$, then $\dim V\le\lfloor d/2\rfloor$.
+\item If $\MAX_d+\MIN_d$ agrees on $V$ with a linear function, then $\dim V\le\lfloor d/2\rfloor+1$.
 \end{enumerate}
+Both bounds are attained.
 \end{theorem}
+
+The idea is as follows. For a homogeneous one-hidden-layer function $g$, the odd part
+$\frac12(g(x)-g(-x))$ is linear. So the inner functions $g_1,\dots,g_m$ are all even on a
+subspace $V$ of codimension at most $m$, and there $|g_k(x)|=|g_k(-x)|$.
+On $V$ a representation $\MAX_d=h+\sum c_k|g_k|$ cannot tell $x$ from $-x$ except through
+the linear odd part of~$h$. Hence $\MAX_d(x)-\MAX_d(-x)=\MAX_d(x)+\MIN_d(x)$ is linear on~$V$.
+Theorem~\ref{thm:sym} then gives $d-m\le\lfloor d/2\rfloor+1$.
 
 \begin{center}\small
 \begin{tabular}{@{}llll@{}}
@@ -107,8 +124,8 @@ Source & Quantity & Setting & Bound\\
 \midrule
 Safran \cite[Thm.~2.1]{Saf26} & $\max\{w_1,w_2\}$ & exact on $[0,1]^d$ & $\ge(\tfrac18-o(1))d^2$\\
 Lu \cite[Thm.~2.13]{Lu26} & $w_1$ & exact on $[0,1]^d$ & $\ge\binom d2-\lfloor4d/3\rfloor$\\
-Theorem~\ref{thm:C} & $w_2$ & exact on $\R^d$ & $\ge\lfloor(d+4)/3\rfloor$\\
-Theorem~\ref{thm:C} & $w_2$ & exact on $[0,1]^d$ & $\ge\lfloor(d+1)/3\rfloor$\\
+Theorem~\ref{thm:net} & $w_2$ & exact on $\R^d$ or on $[0,1]^d$ & $\ge\lceil d/2\rceil$\\
+Theorem~\ref{thm:net} & $w_2$ & same, with affine skip connections & $\ge\lceil d/2\rceil-1$\\
 \midrule
 Zimmermann \cite[Thm.~2]{Zim26} & $(w_1,w_2)$ & construction & $(O(d^2),\,2^{O(d\log d)})$\\
 Myrisiotis \cite{Myr26} & $(w_1,w_2)$ & construction, $d\le6$ & $(17,41)$\\
@@ -117,18 +134,30 @@ this project & $(w_1,w_2)$ & construction, $d=4,5$ & $(6,3)$, $(16,8)$\\
 \end{tabular}
 \end{center}
 
-The bound is linear and almost certainly not sharp (see \S\ref{sec:remarks}). Its interest is
-that it is the first lower bound on the second hidden width alone. Its mechanism is also
-different from the graph-theoretic counting behind the first-layer bounds: it sees the second
-layer directly.
+The bound is linear and we do not expect it to be sharp. Its interest is that it is the first
+lower bound on the second hidden width alone. Its mechanism also differs from the
+graph-theoretic counting behind the first-layer bounds: it sees the second layer directly.
 
-\section{Preliminaries}
+\smallskip
+\noindent\textbf{Organization.}
+\S\ref{sec:prelim} collects facts about one-hidden-layer functions.
+\S\ref{sec:sym} proves Theorem~\ref{thm:sym}, \S\ref{sec:main} proves Theorem~\ref{thm:main},
+and \S\ref{sec:net} proves Theorem~\ref{thm:net}.
+\S\ref{sec:limits} explains why parity alone cannot go further: finitely supported annihilators
+of one-hidden-layer functions detect only odd parts, and a representation attaining the bound
+would have a rigid shape.
+\S\ref{sec:strata} records an earlier, weaker approach through antipodal tie strata, and a
+two-branch selection result for $d=5$ that Theorem~\ref{thm:main} does not imply.
+\S\ref{sec:remarks} contains remarks and open problems.
+
+\section{Preliminaries}\label{sec:prelim}
 
 \subsection{One-hidden-layer functions}
 $\RO(\R^n)$ is the set of functions
 \[\varphi(x)=\alpha+\langle w,x\rangle+\sum_{j=1}^r\beta_j\,\sigma(\langle u_j,x\rangle+b_j).\]
 It is a vector space, it is closed under composition with affine maps, and it contains every
-affine function.
+affine function. In \eqref{eq:net} each $g_k$ lies in $\RO$, and since $w_1$ is arbitrary every
+element of $\RO$ occurs (a linear term $s$ is $\sigma(s)-\sigma(-s)$).
 The homogeneous part $\ROh(\R^n)$ consists of the $\varphi$ with $\alpha=0$ and all $b_j=0$.
 Since $\sigma(t)=\tfrac12(t+|t|)$, every $F\in\ROh$ can be written as
 \[
@@ -146,8 +175,8 @@ $f=h+\sum_{k=1}^m c_k|g_k|$ on $\R^n$, for some $h,g_k\in\RO(\R^n)$ and $c_k\in\
 Let $f$ be positively $1$-homogeneous with $f=h+\sum_{k=1}^m c_k|g_k|$, where
 $h,g_k\in\RO$. Let $\varphi^\infty$ denote $\varphi$ with all biases deleted. Then
 $f=h^\infty+\sum_k c_k|g_k^\infty|$ with $h^\infty,g_k^\infty\in\ROh$.
-The same holds for networks~\eqref{eq:net}: $f=\sum_k c_k\,\sigma(g_k^\infty)$, where
-$g_k^\infty$ deletes the biases of both layers.
+The same holds for networks~\eqref{eq:net}: if $N=f$ on $\R^n$, then
+$f=\sum_k c_k\,\sigma(g_k^\infty)$, where $g_k^\infty$ deletes the biases of both layers.
 \end{lemma}
 \begin{proof}
 Since $\sigma$ is $1$-Lipschitz, $|\varphi(\lambda x)/\lambda-\varphi^\infty(x)|\le C_\varphi/\lambda$.
@@ -156,230 +185,380 @@ For networks, apply the same estimate twice, using $\sigma(g(\lambda x))/\lambda
 \end{proof}
 
 \begin{lemma}[germs]\label{lem:germ}
-Let $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO(\R^n)$, and let $q\in\R^n$. Put
-$K=\{k:g_k(q)=0\}$. There are $H\in\ROh$, $G_k\in\ROh$ $(k\in K)$ and $\varepsilon>0$ such that
-\[
-f(q+z)=f(q)+H(z)+\sum_{k\in K}c_k\,|G_k(z)|\qquad(|z|<\varepsilon).
-\]
+Let $q\in\R^n$.
+\begin{enumerate}[label=(\alph*)]
+\item For $\varphi\in\RO(\R^n)$ there are $\Phi\in\ROh$ and $\varepsilon>0$ with
+  $\varphi(q+z)=\varphi(q)+\Phi(z)$ for $|z|<\varepsilon$.
+\item Let $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO(\R^n)$, and put
+  $K=\{k:g_k(q)=0\}$. There are $H\in\ROh$, $G_k\in\ROh$ $(k\in K)$ and $\varepsilon>0$ such that
+  \[
+  f(q+z)=f(q)+H(z)+\sum_{k\in K}c_k\,|G_k(z)|\qquad(|z|<\varepsilon).
+  \]
+\end{enumerate}
 \end{lemma}
 \begin{proof}
-For $\varphi\in\RO$ and $|z|$ small, each hinge with $\langle u_j,q\rangle+b_j\ne0$ keeps its sign,
+(a) For $|z|$ small, each hinge with $\langle u_j,q\rangle+b_j\ne0$ keeps its sign,
 so it contributes a constant plus a linear function of $z$. Each hinge with
 $\langle u_j,q\rangle+b_j=0$ contributes $\sigma(\langle u_j,z\rangle)$.
-Hence $\varphi(q+z)=\varphi(q)+\Phi(z)$ with $\Phi\in\ROh$.
-For $k\notin K$, the sign of $g_k$ is constant near $q$, so $|g_k|$ is affine-plus-$\ROh$ there
-and can be absorbed into $H$. For $k\in K$, $|g_k(q+z)|=|G_k(z)|$.
+(b) Apply (a) to $h$ and to each $g_k$.
+For $k\notin K$, the sign of $g_k$ is constant near $q$, so $|g_k(q+z)|$ is a constant plus an
+element of $\ROh$ there and can be absorbed into $H$. For $k\in K$, $|g_k(q+z)|=|G_k(z)|$.
 \end{proof}
 
-\begin{lemma}[restriction]\label{lem:restr}
-If $A\colon\R^{n'}\to\R^n$ is affine, then $\mu(f\circ A)\le\mu(f)$.
-In particular $\mu(\MAX_s)\le\mu(\MAX_d)$ for $s\le d$: compose with
-$y\mapsto(y_1,\dots,y_s,y_1,\dots,y_1)$.
-\end{lemma}
+\section{Symmetric subspaces: proof of Theorem~\ref{thm:sym}}\label{sec:sym}
 
-\begin{lemma}\label{lem:Y}
+Note that $\MAX_d(x)+\MIN_d(x)=\MAX_d(x)-\MAX_d(-x)$. We give two proofs of part~(i).
+
+\begin{proof}[Geometric proof of (i)]
+Let $n=\dim V\ge1$, and let $r\colon(\R^d)^*\to V^*$ be restriction.
+Let $P=\operatorname{conv}\{r(e_1^*),\dots,r(e_d^*)\}\subset V^*$, where $e_i^*(x)=x_i$.
+\begin{itemize}[leftmargin=*]
+\item For $x\in V$, $\MAX_d(x)=\max_{p\in P}p(x)=h_P(x)$ is the support function of $P$, and
+  $\MIN_d(x)=-h_P(-x)=-h_{-P}(x)$.
+\item So $\MAX_d+\MIN_d=0$ on $V$ means $h_P=h_{-P}$, i.e.\ $P=-P$, since a compact convex set is
+  determined by its support function.
+\item The points $r(e_i^*)$ span $V^*$, because $r$ is onto. So $P$ is a centrally symmetric polytope
+  spanning $V^*$. Its vertices are nonzero and come in pairs $\pm v$. Choosing one vertex from
+  each pair still gives a spanning set, so there are at least $n$ pairs, i.e.\ at least $2n$ vertices.
+\item Every vertex of $P$ is one of the $d$ points $r(e_i^*)$. Hence $2n\le d$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Elementary proof of (i)]
+We prove, by induction on $|I|$: \emph{if $I$ is a finite set and $V\le\R^I$ is a subspace with
+$\max_{i\in I}x_i+\min_{i\in I}x_i=0$ for all $x\in V$, then $2\dim V\le|I|$.}
+\begin{itemize}[leftmargin=*]
+\item Let $V\ne0$. For $x\in V$ let $a$ be an argmax and $b$ an argmin of~$x$; then $x_a+x_b=0$.
+  So $V$ is the union of the finitely many subspaces $V\cap\ker(e_a^*+e_b^*)$, $(a,b)\in I\times I$.
+  A real vector space is not a finite union of proper subspaces. Hence there are $a,b\in I$,
+  possibly equal, with $x_a+x_b=0$ for all $x\in V$.
+\item Put $V'=V\cap\ker e_a^*$. Then $\dim V'\ge\dim V-1$, and $x_a=x_b=0$ for $x\in V'$.
+  If $a=b$, then $V'=V$.
+\item Let $x\in V'$, $x\ne0$. Then $\max_I x=-\min_I x>0$, so the zero coordinates $a,b$ are
+  neither an argmax nor an argmin. Deleting them changes neither $\max$ nor $\min$, and loses no
+  information. So the projection of $V'$ to $\R^{I\setminus\{a,b\}}$ is an isomorphic copy of $V'$
+  satisfying the hypothesis.
+\item By induction, $2\dim V'\le|I\setminus\{a,b\}|$. If $a\ne b$ this gives
+  $2\dim V\le2\dim V'+2\le|I|$. If $a=b$ it gives $2\dim V\le|I|-1$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of (ii)]
+If $\MAX_d+\MIN_d=\lambda$ on $V$ with $\lambda$ linear, then $\MAX_d+\MIN_d=0$ on
+$V\cap\ker\lambda$, which has dimension at least $\dim V-1$. By (i), $\dim V-1\le\lfloor d/2\rfloor$.
+\end{proof}
+
+\begin{example}[sharpness]\label{ex:sharp}
+Let $V_0=\{x:x_{2i-1}+x_{2i}=0\ \text{for } 1\le i\le\lfloor d/2\rfloor\}$, with also $x_d=0$ if $d$
+is odd. Then $\dim V_0=\lfloor d/2\rfloor$, and the coordinates of $x\in V_0$ come in pairs $\pm y_i$
+(plus a zero), so $\MAX_d(x)=\max_i|y_i|=-\MIN_d(x)$. On $V_0\oplus\R\ones$, of dimension
+$\lfloor d/2\rfloor+1$, we have $\MAX_d(x+s\ones)+\MIN_d(x+s\ones)=2s$, which is linear.
+\end{example}
+
+\begin{remark}
+The Lean proof of (i) runs the same induction with a weaker invariant: every $x_i$ has partners
+$j,j'$ with $x_i+x_j\le0\le x_i+x_{j'}$. This survives deleting coordinates that vanish
+on~$V$, and it still yields a pair $(a,b)$ with $x_a+x_b=0$ (take $a$ an argmax, $b$ an argmin).
+\end{remark}
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+
+\begin{proof}
+Suppose $\MAX_d=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO$.
+\begin{enumerate}[leftmargin=*,label=\textit{Step \arabic*.},ref=\arabic*]
+\item By Lemma~\ref{lem:hom} we may assume $h,g_k\in\ROh$. By parity there are linear
+  $\ell_k,\ell_h$ with $g_k(x)-g_k(-x)=2\ell_k(x)$ and $h(x)-h(-x)=2\ell_h(x)$.
+\item Let $V=\bigcap_{k=1}^m\ker\ell_k$, so $\dim V\ge d-m$. For $x\in V$ we have $g_k(-x)=g_k(x)$,
+  hence $|g_k(-x)|=|g_k(x)|$ and
+  \[\MAX_d(x)+\MIN_d(x)=\MAX_d(x)-\MAX_d(-x)=h(x)-h(-x)=2\ell_h(x).\]
+\item By Theorem~\ref{thm:sym}(ii), $d-m\le\dim V\le\lfloor d/2\rfloor+1$, that is,
+  $m\ge\lceil d/2\rceil-1$.
+\end{enumerate}
+For equality when $d\le4$: $\MAX_1=x_1$ and $\MAX_2=x_2+\sigma(x_1-x_2)$ lie in $\RO$. For $d=3,4$
+write $m_{ij}=\max\{x_i,x_j\}=\frac{x_i+x_j}2+\frac{|x_i-x_j|}2\in\RO$. Then
+\[
+\MAX_3=\tfrac12(m_{12}+x_3)+\tfrac12|m_{12}-x_3|,\qquad
+\MAX_4=\tfrac12(m_{12}+m_{34})+\tfrac12|m_{12}-m_{34}|.\qedhere
+\]
+\end{proof}
+
+\begin{remark}[small cases]\label{rem:small}
+For $m=0$ the proof shows that $\MAX_d+\MIN_d$ would be linear on $\R^d$, so $\MAX_d\notin\RO$ for
+$d\ge3$. Directly: $\MAX_3+\MIN_3$ equals $1$ at $e_1$, at $e_2$ and at $e_1+e_2$.
+For $d=5$ and $m=1$ the kernel of the single $\ell_1$ has dimension $4>3=\lfloor5/2\rfloor+1$, so
+$\mu(\MAX_5)\ge2$. An earlier proof of this case took a page (Proposition~\ref{prop:two}).
+Since composing with $y\mapsto(y_1,\dots,y_s,y_1,\dots,y_1)$ does not increase $\mu$,
+$\mu(\MAX_d)$ is nondecreasing in~$d$.
+\end{remark}
+
+\section{Networks: proof of Theorem~\ref{thm:net}}\label{sec:net}
+
+\begin{proof}
+Let $U$ be open with $q=t\ones\in U$ and $N=\MAX_d$ on $U$. Split $\{1,\dots,w_2\}$ into
+\[
+P=\{k:g_k(q)>0\},\qquad K=\{k:g_k(q)=0\},\qquad \{k:g_k(q)<0\}.
+\]
+\begin{itemize}[leftmargin=*]
+\item By Lemma~\ref{lem:germ}(a) there are $\Gamma_k\in\ROh$ with $g_k(q+z)=g_k(q)+\Gamma_k(z)$ for
+  small $z$. Shrinking the neighbourhood, $g_k(q+z)$ keeps its sign for $k\notin K$, and
+  $q+z\in U$. So for small $z$
+  \[
+  \MAX_d(q+z)=N(q+z)=N(q)+\sum_{k\in P}c_k\Gamma_k(z)+\sum_{k\in K}c_k\,\sigma\bigl(\Gamma_k(z)\bigr).
+  \]
+\item Since $\MAX_d(q+z)=t+\MAX_d(z)$ and $N(q)=\MAX_d(q)=t$, we get
+  $\MAX_d(z)=\sum_{P}c_k\Gamma_k(z)+\sum_{K}c_k\sigma(\Gamma_k(z))$ for small~$z$. Both sides are
+  positively homogeneous, so this holds for all $z\in\R^d$.
+\item Let $\lambda_k$ be the odd part of $\Gamma_k$, and $V=\bigcap_{k\in K}\ker\lambda_k$, so
+  $\dim V\ge d-|K|$. For $z\in V$ and $k\in K$, $\Gamma_k(-z)=\Gamma_k(z)$. Hence on $V$
+  \[
+  \MAX_d(z)+\MIN_d(z)=\MAX_d(z)-\MAX_d(-z)=2\sum_{k\in P}c_k\lambda_k(z).
+  \]
+\item If $P=\emptyset$, Theorem~\ref{thm:sym}(i) gives $d-|K|\le\lfloor d/2\rfloor$, so
+  $w_2\ge|K|\ge\lceil d/2\rceil$.
+\item If $P\ne\emptyset$, Theorem~\ref{thm:sym}(ii) gives $d-|K|\le\lfloor d/2\rfloor+1$, so
+  $w_2\ge|K|+|P|\ge\lceil d/2\rceil-1+1$.
+\end{itemize}
+Affine skip connections from the input and from the first hidden layer add a term $\psi\in\RO$ to
+the output. Its germ at $q$ adds a function in $\ROh$ to the right-hand side, whose odd part is
+linear. So $\MAX_d+\MIN_d$ is linear on $V$, and Theorem~\ref{thm:sym}(ii) gives
+$w_2\ge|K|\ge\lceil d/2\rceil-1$.
+For $d=3,4$ this is attained: with $m_{ij}=x_j+\sigma(x_i-x_j)$,
+\[\MAX_3=x_3+\sigma(m_{12}-x_3),\qquad\MAX_4=m_{34}+\sigma(m_{12}-m_{34}),\]
+where $x_3$ and $m_{34}$ are skip connections and $w_2=1$.
+\end{proof}
+
+\begin{remark}[relation with $\mu$]\label{rem:mu}
+On $\R^d$ there is a shorter route. By Lemma~\ref{lem:hom}, $\MAX_d=\sum_kc_k\sigma(G_k)$ with
+$G_k\in\ROh$ and no constant term. On the common kernel $V$ of the odd parts of all $G_k$ we get
+$\MAX_d(x)=\MAX_d(-x)$, so $d-w_2\le\dim V\le\lfloor d/2\rfloor$.
+The germ at $\ones$ also gives $w_2\ge\mu(\MAX_d)+1$: since $\MAX_d(\ones)=1$, some $G_k(\ones)>0$,
+and $\sigma(G)=\frac12G+\frac12|G|$. Conversely
+$\MAX_d=h+\sum_{k\le\mu}c_k|g_k|=\sigma(h)-\sigma(-h)+\sum_kc_k(\sigma(g_k)+\sigma(-g_k))$ is a network
+with $w_2=2\mu+2$. So the least $w_2$ for networks exact on $\R^d$ lies between $\mu(\MAX_d)+1$ and
+$2\mu(\MAX_d)+2$. The Lean proof of Theorem~\ref{thm:net} on $\R^d$ goes through $\mu$.
+\end{remark}
+
+\begin{remark}
+For $d\le4$ Theorem~\ref{thm:net} gives at most $w_2\ge2$. On $\R^d$ that also follows from the
+fact that $\MAX_d$ takes both signs, while after homogenization a single term $c\,\sigma(G)$ does
+not. The bound becomes informative at $d=5$.
+\end{remark}
+
+\section{Limits of the parity argument}\label{sec:limits}
+
+\subsection{Finitely supported tests see only odd parts}
+A natural way to prove $f\notin\RO$ is to find a finitely supported signed measure
+$\nu=\sum_iw_i\delta_{x_i}$ that annihilates $\RO$ but not~$f$. For positively homogeneous $f$, the
+only information such a test can use is the odd part of~$f$.
+
+\begin{proposition}\label{prop:annih}
+Let $x_1,\dots,x_N\in\R^n\setminus\{0\}$ be distinct, let $w_i\in\R$, and put
+$\nu(f)=\sum_iw_if(x_i)$. For each line $L$ through $0$ that contains some $x_i$, fix a unit
+vector $v_L\in L$. Then $\nu$ vanishes on $\ROh(\R^n)$ if and only if there are $\alpha_L\in\R$ with
+$\sum_L\alpha_Lv_L=0$ and
+\[
+\nu(f)=\sum_L\alpha_L\bigl(f(v_L)-f(-v_L)\bigr)\quad\text{for every positively $1$-homogeneous } f.
+\]
+\end{proposition}
+\begin{proof}
+If $\nu$ has this form and $F\in\ROh$, then $F(v)-F(-v)=2\ell_F(v)$ with $\ell_F$ linear, so
+$\nu(F)=2\ell_F(\sum_L\alpha_Lv_L)=0$.
+
+Conversely, write $x_i=t_iv_{L(i)}$ with $t_i\ne0$, and suppose $\nu$ vanishes on $\ROh$.
+\begin{itemize}[leftmargin=*]
+\item Testing $\sigma(\langle u,x\rangle)$ and $\sigma(\langle-u,x\rangle)$, and using
+  $\sigma(s)\mp\sigma(-s)\in\{s,|s|\}$, gives $\sum_iw_ix_i=0$ and
+  $\sum_L\gamma_L|\langle u,v_L\rangle|=0$ for all $u$, where
+  $\gamma_L=\sum_{L(i)=L}w_i|t_i|$.
+\item The functions $u\mapsto|\langle u,v_L\rangle|$ are linearly independent. Indeed, fix $L_0$
+  and pick $u_0\perp v_{L_0}$ with $\langle u_0,v_L\rangle\ne0$ for $L\ne L_0$ (possible because
+  the hyperplane $v_{L_0}^\perp$ is not a finite union of proper subspaces). Along
+  $s\mapsto u_0+sv_{L_0}$ every term with $L\ne L_0$ is affine near $s=0$, and the $L_0$ term is
+  $\gamma_{L_0}|s|$. So $\gamma_{L_0}=0$.
+\item Put $\alpha_L=\sum_{L(i)=L,\,t_i>0}w_it_i$. Since $\gamma_L=0$,
+  $\sum_{L(i)=L,\,t_i<0}w_i|t_i|=-\alpha_L$. For positively homogeneous $f$,
+  $f(x_i)=|t_i|f(\sgn(t_i)v_{L(i)})$, so the points on $L$ contribute
+  $\alpha_L(f(v_L)-f(-v_L))$ to $\nu(f)$.
+\item Finally $0=\sum_iw_ix_i=\sum_L\bigl(\sum_{L(i)=L}w_it_i\bigr)v_L=2\sum_L\alpha_Lv_L$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}\label{cor:odd}
+A positively $1$-homogeneous $f\colon\R^n\to\R$ is annihilated by every finitely supported
+annihilator of $\ROh(\R^n)$ if and only if $f(x)-f(-x)$ is linear.
+\end{corollary}
+\begin{proof}
+One direction is Proposition~\ref{prop:annih}. For the other, the functional
+$f\mapsto\Delta f(x)+\Delta f(y)-\Delta f(x+y)$, where $\Delta f(z)=f(z)-f(-z)$, annihilates $\ROh$.
+If it also annihilates $f$, then $\Delta f$ is additive. It is odd and positively homogeneous,
+hence linear.
+\end{proof}
+
+The proof of Theorem~\ref{thm:main} uses parity together with one more piece of information:
+the terms $|g_k|$ are even on a subspace of codimension at most $m$. By Example~\ref{ex:sharp},
+for $m=\lceil d/2\rceil-1$ there is a subspace of codimension $m$ on which $\MAX_d+\MIN_d$ is
+linear. So this information alone cannot exclude $m=\lceil d/2\rceil-1$.
+
+\subsection{The shape of an extremal representation}
+If the bound of Theorem~\ref{thm:main} is attained for even $d$, the representation is rigid.
+For a perfect matching $M$ of $\{1,\dots,d\}$ and $A=\{a,a'\}\in M$ write $s_A(x)=x_a+x_{a'}$.
+
+\begin{proposition}\label{prop:extremal}
+Let $d$ be even and suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$ with $m=d/2-1$ and $h,g_k\in\ROh$.
+Then there is a perfect matching $M$ such that the odd parts $\ell_1,\dots,\ell_m$ form a basis of
+$\spn\{s_A-s_B:A,B\in M\}$. On $V=\bigcap_k\ker\ell_k=\{x:s_A(x)\text{ is the same for all }A\in M\}$,
+\[
+\MAX_d(x)=\tfrac12 s(x)+\tfrac12\max_{\{a,a'\}\in M}|x_a-x_{a'}|,
+\]
+where $s(x)$ is the common value of the $s_A(x)$.
+\end{proposition}
+\begin{proof}
+By the proof of Theorem~\ref{thm:main}, $\MAX_d+\MIN_d=2\ell_h$ on $V$, and
+$d/2+1=d-m\le\dim V\le d/2+1$. So $\dim V=d/2+1$ and the $\ell_k$ are linearly independent.
+\begin{itemize}[leftmargin=*]
+\item Let $V_0=V\cap\ker\ell_h$. Then $\dim V_0\ge d/2$, and $\MAX_d+\MIN_d=0$ on $V_0$, so
+  $\dim V_0=d/2$ by Theorem~\ref{thm:sym}(i). In particular $\ell_h\ne0$ on~$V$.
+\item In the geometric proof of Theorem~\ref{thm:sym}(i) for $V_0$, equality $2\dim V_0=d$ forces
+  the $d$ points $r(e_i^*)$ to be distinct vertices of $P=-P$. So there is a fixed-point-free
+  involution $a\mapsto a'$ with $r(e_{a'}^*)=-r(e_a^*)$, i.e.\ a perfect matching $M$ with $s_A=0$ on
+  $V_0$ for all $A\in M$. These $d/2$ functionals are independent, so $V_0=\{s_A=0\ \forall A\}$.
+\item Fix $v\in V\setminus V_0$ and $A=\{a,a'\}\in M$. Let $y\in V_0$ have $y_a=R$, $y_{a'}=-R$ and
+  all other coordinates $0$. For large $R$, $\MAX_d(v+y)+\MIN_d(v+y)=v_a+v_{a'}=s_A(v)$.
+  This must equal $2\ell_h(v+y)=2\ell_h(v)$. So all $s_A$ agree on $v$, hence on $V=V_0+\R v$.
+\item Thus $V\subseteq\{s_A=s_B\ \forall A,B\}$, and both have dimension $d/2+1$, so they are equal.
+  The annihilator of $V$ is $\spn\{\ell_k\}=\spn\{s_A-s_B\}$.
+\item For $x\in V$, $\ones\in V$ and $x-\frac s2\ones\in V_0$. Its coordinates on $A=\{a,a'\}$ are
+  $\pm\frac12(x_a-x_{a'})$, which gives the formula.\qedhere
+\end{itemize}
+\end{proof}
+
+The identity for $\MAX_4$ in \S\ref{sec:main} has exactly this shape:
+$M=\{\{1,2\},\{3,4\}\}$, and the odd part of $m_{12}-m_{34}$ is $\frac12(s_{12}-s_{34})$.
+The first open case is $d=6$: \emph{is $\mu(\MAX_6)=2$?} By Proposition~\ref{prop:extremal} this would
+need $\ell_1,\ell_2$ spanning $\spn\{s_A-s_B\}$ for a perfect matching of six indices.
+
+\subsection{Local parity}
+Germs give more odd parts. Let $g(x)=\langle a,x\rangle+\sum_j\beta_j\sigma(\langle u_j,x\rangle)\in\ROh$
+and $q\in\R^d$. By Lemma~\ref{lem:germ}(a), $g(q+z)=g(q)+\Gamma^q(z)$, and the odd part of
+$\Gamma^q$ is
+\[
+\lambda^q(z)=\Bigl\langle a+\sum_j\beta_j\,\theta(\langle u_j,q\rangle)\,u_j,\;z\Bigr\rangle,\qquad
+\theta(s)=\begin{cases}1,&s>0,\\ \frac12,&s=0,\\ 0,&s<0.\end{cases}
+\]
+Since $\theta(s)+\theta(-s)=1$, we get $\lambda^q+\lambda^{-q}=2\ell$, where $\ell$ is the odd part of
+$g$. Parity links the germs at $q$ and $-q$ only through this identity. Applying the proof of
+Theorem~\ref{thm:main} to the germ at a point whose top tie is $T$ shows only that at least
+$\lceil|T|/2\rceil-1$ of the $g_k$ vanish there. A superlinear bound has to show that the local odd
+parts needed at many base points cannot come from few $g_k$, and so has to use information that
+parity does not see: the even parts and the zero sets of the~$g_k$.
+
+\section{The earlier approach: antipodal strata}\label{sec:strata}
+
+An earlier version of this work obtained $\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$ and
+$w_2\ge\lfloor(d+4)/3\rfloor$ by comparing tie strata with their antipodes one at a time.
+Theorem~\ref{thm:main} compares every $x$ with $-x$ at once. It is strictly stronger for $d=7$ and
+for every $d\ge9$. We record the earlier argument, which is formalized, because it gives
+information about where the $g_k$ vanish, and because its $d=5$ step proves a pointwise
+statement that Theorem~\ref{thm:main} does not imply.
+
+For $T\subseteq\{1,\dots,d\}$ let $L_T$ be the set where the top tie is exactly $T$:
+$x_i=\MAX_d(x)$ for $i\in T$ and $x_j<\MAX_d(x)$ for $j\notin T$. If $q\in L_T$, then
+$\MAX_d(q+z)=\MAX_d(q)+\max_{i\in T}z_i$ for small $z$.
+
+\begin{lemma}[triple ties]\label{lem:Y}
 Let $U\subset\R^r$ be open, let $a,b,c$ be distinct coordinates, and let $y^0\in U$ with
 $y^0_a=y^0_b=y^0_c$. Then no $\varphi\in\RO(\R^r)$ agrees with $\max\{y_a,y_b,y_c\}$ on $U$.
-In particular $\MAX_s\notin\RO$ for $s\ge3$, i.e.\ $\mu(\MAX_s)\ge1$.
 \end{lemma}
 \begin{proof}
-Put $t=y^0_a$. By Lemma~\ref{lem:germ} (with $m=0$) there is $\Phi\in\ROh$ with
-$\varphi(y^0+z)=\varphi(y^0)+\Phi(z)$ for small $z$. Also
-$\max\{y^0_a+z_a,y^0_b+z_b,y^0_c+z_c\}=t+\max\{z_a,z_b,z_c\}$.
-Taking $z=0$ gives $\varphi(y^0)=t$, so $\Phi(z)=\max\{z_a,z_b,z_c\}$ for small $z$.
-Both sides are positively homogeneous, so this holds for all $z$.
-The odd part $\Phi(z)-\Phi(-z)$ is linear. But
-$\max\{z_a,z_b,z_c\}-\max\{-z_a,-z_b,-z_c\}=\max\{z_a,z_b,z_c\}+\min\{z_a,z_b,z_c\}$
-equals $1$ at $z=e_a$, at $z=e_b$ and at $z=e_a+e_b$, so it is not additive.
+By Lemma~\ref{lem:germ}(a) and homogeneity, some $\Phi\in\ROh$ satisfies
+$\Phi(z)=\max\{z_a,z_b,z_c\}$ for all $z$. Restricted to $\spn\{e_a,e_b,e_c\}\cong\R^3$ this says
+$\MAX_3\in\ROh(\R^3)$, which contradicts Remark~\ref{rem:small}.
 \end{proof}
-Thus Lemma~\ref{lem:Y} needs only germs and parity. So does everything below, together with density and connectedness.
 
-\begin{lemma}[germs of the maximum]\label{lem:maxgerm}
-Let $L_T=\{x:x_i=\max x\ (i\in T),\ x_j<\max x\ (j\notin T)\}$ be the set where the top tie is exactly~$T$.
-If $q\in L_T$, then $\MAX_d(q+z)=\MAX_d(q)+\max_{i\in T}z_i$ for all small~$z$.
-\end{lemma}
-
-\section{One absolute value: proof of Theorem~\ref{thm:A}}
-
-For $d=3,4$ write $m_{ij}=\max\{x_i,x_j\}=\frac{x_i+x_j}2+\frac{|x_i-x_j|}2\in\RO$. Then
-\[
-\MAX_3=\tfrac12(m_{01}+x_2)+\tfrac12|m_{01}-x_2|,\qquad
-\MAX_4=\tfrac12(m_{01}+m_{23})+\tfrac12|m_{01}-m_{23}|.
-\]
-By Lemma~\ref{lem:restr} it remains to show $\mu(\MAX_5)\ge2$. We prove more.
-
-\begin{proposition}\label{prop:two}
-There are no $A,B\in\ROh(\R^5)$ with $\MAX_5(x)\in\{A(x),B(x)\}$ for every $x\in\R^5$.
+\begin{proposition}[two-branch selection]\label{prop:two}
+No $A,B\in\ROh(\R^5)$ satisfy $\MAX_5(x)\in\{A(x),B(x)\}$ for all $x\in\R^5$.
 \end{proposition}
 
-This implies $\mu(\MAX_5)\ge2$: if $\MAX_5=h+c|g|$, then by Lemma~\ref{lem:hom} we may take
-$h,g\in\ROh$, and $A=h+cg$, $B=h-cg$ satisfy the hypothesis.
+This implies $\mu(\MAX_5)\ge2$ (take $A=h+cg$, $B=h-cg$), but not conversely: the branch used at
+$x$ may differ from the branch used at $-x$, so the proof of Theorem~\ref{thm:main} does not apply.
 
-\begin{proof}
-Coordinates are indexed by $\{0,\dots,4\}$, and $e_i$ is the $i$th unit vector.
-
-\emph{Step 1 (a free index).}
-\begin{itemize}[leftmargin=*]
-\item The odd parts are linear: $A(z)-A(-z)=\langle w_A,z\rangle$ and $B(z)-B(-z)=\langle w_B,z\rangle$.
-\item Say that $w$ \emph{blocks} the index $e$ if $w=e_t+e_e$ for some $t$.
-  If $w=e_t+e_e$, every index blocked by $w$ lies in the support $\{t,e\}$ of $w$.
-  So $w_A$ and $w_B$ block at most two indices each.
-\item Hence some index is blocked by neither. Relabel the coordinates so that it is $0$.
-\end{itemize}
-
-\emph{Step 2 (pairing).}
-\begin{itemize}[leftmargin=*]
-\item Let $q=(0,1,1,1,\frac12)$ and $N=\{x:|x_i-q_i|<\frac14\ \forall i\}$, a convex
-  neighbourhood of~$q$. On $N$ the minimum is $x_0$, so $\MAX_5(-x)=-x_0$.
-\item Put $W(x)=\MAX_5(x)+\MAX_5(-x)$ (this is $\max x-\min x$), $P(x)=A(x)+B(-x)$ and
-  $Q(x)=B(x)+A(-x)$. Then $P-Q=\lambda$ with $\lambda(x)=\langle w_A-w_B,x\rangle$.
-\item Let $x\in N$ with $\MAX_5(x)=A(x)$ and $\MAX_5(-x)=A(-x)$, and let $i$ be an argmax of~$x$. Then
-  \[\langle w_A,x\rangle=A(x)-A(-x)=\MAX_5(x)-\MAX_5(-x)=x_i+x_0,\]
-  so $x$ lies on the hyperplane $\{\langle w_A-e_i-e_0,x\rangle=0\}$. It is a proper hyperplane
-  because $w_A$ does not block~$0$. The same holds for~$B$.
-\item Let $Z$ be the union of these ten hyperplanes ($i\in\{0,\dots,4\}$, for $A$ and for $B$).
-  For $x\in N\setminus Z$, the values $\MAX_5(x)$ and $\MAX_5(-x)$ come from different functions,
-  so $W(x)\in\{P(x),Q(x)\}$.
-\item The set $N\setminus Z$ is dense in $N$ and all functions involved are continuous. Hence
-  $(W-P)(W-Q)=0$ on all of~$N$.
-\end{itemize}
-
-\emph{Step 3 (one branch).}
-\begin{itemize}[leftmargin=*]
-\item Let $D=W-P$. Then $D(D+\lambda)=0$ on $N$.
-\item The sets $N_\pm=N\cap\{\pm\lambda>0\}$ are convex, hence connected. On each of them $D$ is
-  continuous with values in $\{0,-\lambda\}$, and these two values differ. So $D\equiv0$ or
-  $D\equiv-\lambda$ on $N_+$, and likewise on $N_-$. On $N\cap\{\lambda=0\}$ we have $D=0$.
-\item Hence $D$ agrees on $N$ with one of $0$, $\sigma(-\lambda)$, $-\sigma(\lambda)$, $-\lambda$.
-  All four lie in $\ROh$, so $W=P+D$ agrees on $N$ with a function in~$\RO$.
-\end{itemize}
-
-\emph{Step 4 (contradiction).}
-\begin{itemize}[leftmargin=*]
-\item For $y\in\R^3$ with all $|y_j|<\frac14$, the point $x(y)=(0,1+y_1,1+y_2,1+y_3,\frac12)$ lies
-  in~$N$, and $W(x(y))=1+\max\{y_1,y_2,y_3\}$.
-\item So $\max\{y_1,y_2,y_3\}$ agrees near $0$ with $y\mapsto(P+D)(x(y))-1\in\RO(\R^3)$. This
-  contradicts Lemma~\ref{lem:Y}.\qedhere
-\end{itemize}
+\begin{proof}[Proof sketch]
+Index coordinates by $\{0,\dots,4\}$. The odd parts are $A(z)-A(-z)=\langle w_A,z\rangle$ and
+$B(z)-B(-z)=\langle w_B,z\rangle$.
+\begin{enumerate}[leftmargin=*,label=\textit{Step \arabic*.},ref=\arabic*]
+\item \emph{Free index.} Say $w$ blocks $e$ if $w=e_t+e_e$ for some $t$. A vector blocks at most
+  two indices, so some index, say $0$, is blocked by neither $w_A$ nor $w_B$.
+\item \emph{Pairing.} Let $q=(0,1,1,1,\frac12)$ and let $N$ be the box of radius $\frac14$ around
+  $q$, on which $\MIN_5=x_0$. Put $W=\MAX_5-\MIN_5$, $P(x)=A(x)+B(-x)$ and $Q(x)=B(x)+A(-x)$;
+  then $P-Q=\lambda$ is linear. If $\MAX_5(x)=A(x)$ and $\MAX_5(-x)=A(-x)$, then
+  $\langle w_A,x\rangle=x_i+x_0$ for an argmax $i$, so $x$ lies on one of five proper hyperplanes
+  (proper because $w_A$ does not block $0$); likewise for $B$. Off these ten hyperplanes
+  $W\in\{P,Q\}$, so by density and continuity $(W-P)(W-Q)=0$ on~$N$.
+\item \emph{One branch.} $D=W-P$ satisfies $D(D+\lambda)=0$. On the convex sets
+  $N\cap\{\pm\lambda>0\}$, $D$ is identically $0$ or identically $-\lambda$. So $D$ is one of
+  $0,\sigma(-\lambda),-\sigma(\lambda),-\lambda$ on $N$, and $W$ agrees on $N$ with a function in $\RO$.
+\item \emph{Contradiction.} On the slice $x(y)=(0,1+y_1,1+y_2,1+y_3,\frac12)$,
+  $W(x(y))=1+\max\{y_1,y_2,y_3\}$, which contradicts Lemma~\ref{lem:Y} at $y=0$.\qedhere
+\end{enumerate}
 \end{proof}
 
-\begin{remark}
-For $d=4$ the argument fails exactly in Step~1: $w_A$ and $w_B$ can block all four indices.
-This is the shape of the identity for $\MAX_4$ above, where $A=m_{01}$ and $B=m_{23}$, so
-$w_A=e_0+e_1$ and $w_B=e_2+e_3$. Steps 2--4 would go through at $q=(0,1,1,1)$.
-\end{remark}
+For $d=4$ the argument fails exactly in Step~1: $\MAX_4\in\{m_{12},m_{34}\}$ pointwise, and
+$w_A=e_1+e_2$, $w_B=e_3+e_4$ block all four indices.
 
-\section{Antipodal strata: proof of Theorem~\ref{thm:B}}
-
-Let $B_T=-L_T$ be the set where the bottom tie is exactly $T$, and
-$V_T=\{x:x_i=x_{i'}\ \forall i,i'\in T\}$. Then $B_T$ is a nonempty open subset of the linear
-space~$V_T$.
-
-\begin{lemma}[antipodal strata]\label{lem:main}
-Let $m\ge1$ and $D\ge1$ with $\mu(\MAX_D)\ge m$. Then $\mu(\MAX_d)\ge m+1$ for every $d\ge D+3$.
+\begin{lemma}[antipodal strata]\label{lem:strata}
+Let $m,D\ge1$ with $\mu(\MAX_D)\ge m$. Then $\mu(\MAX_d)\ge m+1$ for every $d\ge D+3$.
 \end{lemma}
-
-\begin{proof}
-Suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$.
-\begin{itemize}[leftmargin=*]
-\item By Lemma~\ref{lem:hom} we may assume $h,g_k\in\ROh$. Write $g_k=\ell_k+E_k$ (linear plus even).
-\item Fix $T\subseteq[d]$ with $|T|=D$, and three indices $a,b,c\notin T$.
-\end{itemize}
-
-\emph{(i) Every $g_k$ vanishes on $L_T$.}
-\begin{itemize}[leftmargin=*]
-\item Let $q\in L_T$ and suppose $g_k(q)\ne0$ for some~$k$.
-\item By Lemmas~\ref{lem:germ} and~\ref{lem:maxgerm}, $\max_{i\in T}z_i=H(z)+\sum_{k\in K}c_k|G_k(z)|$
-  for small $z$, with $|K|\le m-1$ and $H,G_k\in\ROh$. By homogeneity this holds for all $z\in\R^d$.
-\item Restricting to $z\in\R^T$ (Lemma~\ref{lem:restr}) gives $\mu(\MAX_D)\le m-1$, a contradiction.
-\end{itemize}
-
-\emph{(ii) On $B_T$ every $g_k$ is linear.}
-\begin{itemize}[leftmargin=*]
-\item If $x\in B_T$, then $-x\in L_T$, so by~(i) $0=g_k(-x)=-\ell_k(x)+E_k(x)$.
-\item Hence $g_k(x)=\ell_k(x)+E_k(x)=2\ell_k(x)$, and so
-  \[\MAX_d(x)=\varphi(x):=h(x)+2\sum_{k}c_k|\ell_k(x)|\qquad(x\in B_T),\]
-  where $\varphi\in\RO$ because $|\ell_k|=\sigma(\ell_k)+\sigma(-\ell_k)$.
-\end{itemize}
-
-\emph{(iii) Contradiction.}
-\begin{itemize}[leftmargin=*]
-\item Parametrize $V_T$ by $\iota(s,y)=s\ones_T+\sum_{j\notin T}y_je_j$. Then
-  $\iota^{-1}(B_T)=\{y_j>s\ \forall j\}$, and there $\MAX_d\circ\iota=\max_jy_j$.
-\item At $y^0$ with $s=0$, $y^0_a=y^0_b=y^0_c=1$ and all other $y^0_j=\frac12$, the function
-  $\MAX_d\circ\iota$ coincides near $y^0$ with $\max\{y_a,y_b,y_c\}$.
-\item It also coincides there with $\varphi\circ\iota\in\RO$, which contradicts Lemma~\ref{lem:Y}.
-\end{itemize}
+\begin{proof}[Proof sketch]
+Suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$ with $h,g_k\in\ROh$ (Lemma~\ref{lem:hom}), and write
+$g_k=\ell_k+E_k$. Fix $|T|=D$ and $a,b,c\notin T$.
+\emph{(i)} Every $g_k$ vanishes on $L_T$: otherwise the germ at a point of $L_T$
+(Lemma~\ref{lem:germ}(b)), restricted to $\R^T$, writes $\MAX_D$ with $m-1$ absolute values.
+\emph{(ii)} On $B_T=-L_T$, $0=g_k(-x)=-\ell_k(x)+E_k(x)$, so $g_k=2\ell_k$ is linear and
+$\MAX_d=h+2\sum_kc_k|\ell_k|\in\RO$ there.
+\emph{(iii)} $B_T$ is open in $V_T=\{x_i=x_{i'}\ \forall i,i'\in T\}$. Near the point with $x_T=0$,
+$x_a=x_b=x_c=1$ and the other coordinates $\frac12$, $\MAX_d$ restricted to $V_T$ is
+$\max\{x_a,x_b,x_c\}$. This contradicts Lemma~\ref{lem:Y}.
 \end{proof}
 
-\begin{proof}[Proof of Theorem~\ref{thm:B}]
-\begin{itemize}[leftmargin=*]
-\item By Lemma~\ref{lem:restr}, $\mu(\MAX_d)$ is nondecreasing in~$d$.
-\item Base cases: $\mu(\MAX_3)\ge1$ (Lemma~\ref{lem:Y}) and $\mu(\MAX_5)\ge2$ (Theorem~\ref{thm:A}).
-\item Claim: $\mu(\MAX_{3m+2})\ge m+1$ for all $m\ge1$. The case $m=1$ is Theorem~\ref{thm:A}. If the
-  claim holds for $m$, then Lemma~\ref{lem:main} with $D=3m+2$ gives $\mu(\MAX_{3m+5})\ge m+2$.
-\item For $d\ge5$ take $m=\lfloor(d-2)/3\rfloor$. Then $\mu(\MAX_d)\ge m+1=\lfloor(d+1)/3\rfloor$.
-  For $d=3,4$ the bound reads $\mu\ge1$.
-\item Starting instead from $\mu(\MAX_3)\ge1$ alone, the same induction with $D=3m$ gives
-  $\mu(\MAX_{3m})\ge m$, i.e.\ $\mu(\MAX_d)\ge\lfloor d/3\rfloor$.
-\end{itemize}
-\end{proof}
-
-\begin{remark}
-Lemma~\ref{lem:main} with $D=3$ already gives $\mu(\MAX_d)\ge2$ for $d\ge6$, i.e.\ an
-proof of Theorem~\ref{thm:A} for $d\ge6$ without Proposition~\ref{prop:two}. The argument of \S3
-is needed only for $d=5$, where it gains one unit in the final bound.
-\end{remark}
-
-\section{Networks: proof of Theorem~\ref{thm:C}}
-
-\begin{proof}
-\emph{(a)} By Lemma~\ref{lem:hom}, $\MAX_d=\sum_{k=1}^{w_2}c_k\sigma(G_k)$ with $G_k\in\ROh$.
-\begin{itemize}[leftmargin=*]
-\item Since $\MAX_d(\ones)=1$, some $G_{k_0}(\ones)>0$.
-\item Write $\sigma(G)=\frac12G+\frac12|G|$ and apply Lemma~\ref{lem:germ} at $q=\ones$. Then
-  $K=\{k:G_k(\ones)=0\}$ does not contain $k_0$.
-\item Since $\MAX_d(\ones+z)=1+\MAX_d(z)$, we get $\MAX_d=H+\sum_{k\in K}\frac{c_k}2|G_k'|$ near $0$, hence
-  everywhere by homogeneity. So $\mu(\MAX_d)\le w_2-1$.
-\end{itemize}
-
-\emph{(b)} Apply Lemma~\ref{lem:germ} directly to $N$ at $q=t\ones$, and use
-$\MAX_d(t\ones+z)=t+\MAX_d(z)$. This gives $\mu(\MAX_d)\le w_2$.
-Affine skip connections from the input and from the first hidden layer only add an $\RO$ term
-to the output, which is absorbed into~$h$.
-\end{proof}
+Starting from $\mu(\MAX_5)\ge2$, Lemma~\ref{lem:strata} gives $\mu(\MAX_{3m+2})\ge m+1$, i.e.\
+$\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$. Each step costs three coordinates per absolute value,
+because Lemma~\ref{lem:Y} needs three free coordinates. The proof of Theorem~\ref{thm:main} costs
+two, and by Example~\ref{ex:sharp} the parity argument cannot do better.
 
 \section{Remarks and open problems}\label{sec:remarks}
 
 \begin{enumerate}[leftmargin=*]
 \item \emph{Sanity checks.} The repository contains an exact network of widths $(16,8)$ for
-  $\MAX_5$, verified by exact rational arithmetic on all $120$ chambers.
-  On this network the number of $G_k$ vanishing on $L_T$ is $2,6,6$ for $|T|=3,4,5$.
-  The germ argument (Lemmas~\ref{lem:germ}, \ref{lem:maxgerm}) predicts that at least
-  $\mu(\MAX_{|T|})$ of them vanish there, i.e.\ at least $1,1,2$. The proof of Theorem~\ref{thm:C}(a)
-  needs some $G_k$ to be positive on the diagonal, and this holds.
-\item \emph{Formalization.} Theorems~\ref{thm:A}, \ref{thm:B} and \ref{thm:C}(a) are formalized in
-  Lean~4 with Mathlib, in the repository, with no \texttt{sorry}. The formal statements are
-  Proposition~\ref{prop:two}, $\mu(\MAX_5)\ge2$, $\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$ and
-  $w_2\ge\lfloor(d+4)/3\rfloor$ for networks exact on $\R^d$. Homogenization is done there by
-  taking the germ at $0$ instead of a limit. Theorem~\ref{thm:C}(b) is not formalized.
-\item \emph{Where the bound is lost.} Lemma~\ref{lem:main} follows a single chain of strata,
-  and each additional absolute-value term costs three coordinates. Any argument that splits
-  $\MAX_d$ into independent blocks (superadditivity of $\mu$) stays linear. A superlinear bound
-  needs an idea that couples many strata at once.
+  $\MAX_5$, verified by exact rational arithmetic on all $120$ chambers. Its eight homogenized
+  second-layer functions have odd parts of rank $5$, while Remark~\ref{rem:mu} requires rank at least
+  $\lceil5/2\rceil=3$. It also contains exact representations $h+\sum c_k|g_k|$ of $\MAX_5$ with
+  $6$ terms and of $\MAX_6$ with $39$ terms, found by integer programming and verified on all
+  chambers. Their odd parts have rank $4$ and $5$, while Theorem~\ref{thm:main} requires at
+  least~$2$. On the $(16,8)$ network the number of second-layer functions vanishing on $L_T$ is
+  $2,6,6$ for $|T|=3,4,5$; the proof of Lemma~\ref{lem:strata}(i) predicts at least
+  $\mu(\MAX_{|T|})\ge1,1,2$.
+\item \emph{Formalization.} The repository contains a Lean~4/Mathlib formalization with no
+  \texttt{sorry} and only the standard axioms. It covers Theorem~\ref{thm:sym}, by the elementary
+  proof; Theorem~\ref{thm:main}, including $\mu(\MAX_3)=\mu(\MAX_4)=1$; and Theorem~\ref{thm:net} for
+  networks exact on $\R^d$, through $w_2\ge\mu(\MAX_d)+1$. It also covers
+  Proposition~\ref{prop:two}, Lemma~\ref{lem:strata} and the bound $\lfloor(d+1)/3\rfloor$ of
+  \S\ref{sec:strata}. Homogenization is done there by taking the germ at $0$ instead of a limit.
+  Not formalized are Theorem~\ref{thm:net} for networks exact only near the diagonal or with skip
+  connections, and the results of \S\ref{sec:limits}.
 \item \emph{Exactness is essential.} Two hidden layers of width $d^2$ suffice for arbitrarily good
   $L^2$-approximation of $\MAX_d$ with respect to continuous distributions \cite{SRV24}
   (as summarized in \cite[\S1]{Saf26}). So an argument that survives approximation cannot prove
   more than $w_2\gtrsim d^2$; the conjectured $\Omega(d^2)$ would be exactly that ceiling.
-  Our argument reads off germs of the network at tie strata and uses exactness essentially.
+  Our argument compares exact values at antipodal points.
   Exactness already matters for the first width: $L^2$-closure needs first width only
   $\binom d2-\lfloor d^2/4\rfloor\approx d^2/4$ for $d\ge14$, whereas exact computation needs
   $\binom d2-\lfloor 4d/3\rfloor\approx d^2/2$ \cite{Lu26}.
 \end{enumerate}
 
 \begin{question}
-Is $w_2(\MAX_d)$ superlinear in $d$? Is it $\Omega(d^2)$? What are the exact values for $d=5,6$?
-Currently $3\le w_2(\MAX_5)\le8$ and $3\le w_2(\MAX_6)\le41$.
+Is $w_2(\MAX_d)$ superlinear in $d$? Is it $\Omega(d^2)$? What are the exact values for small $d$?
+For networks exact on $\R^d$, currently $2\le w_2(\MAX_4)\le3$, $3\le w_2(\MAX_5)\le8$ and
+$3\le w_2(\MAX_6)\le41$. Is $\mu(\MAX_6)=2$?
 \end{question}
 
 \begin{thebibliography}{BHRSY26}

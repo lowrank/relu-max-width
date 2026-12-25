@@ -4,8 +4,14 @@ Status: §0 is **proved** and formalized. The rest is exploratory; nothing there
 unless marked **proved**.
 
 Current bound: **μ(max_d) ≥ ⌈d/2⌉ − 1 and w₂ ≥ ⌈d/2⌉** (§0, formalized in
-`lean/ReluMax/Antipodal.lean`). This supersedes the paper's ⌊(d+1)/3⌋ and ⌊(d+4)/3⌋, which came
-from the antipodal-strata lemma μ_{D+3} ≥ μ_D + 1 (write μ_D = μ(max_D)).
+`lean/ReluMax/Antipodal.lean`). The paper now states this bound as Theorems 1.1–1.3. It supersedes
+the earlier ⌊(d+1)/3⌋ and ⌊(d+4)/3⌋, which came from the antipodal-strata lemma
+μ_{D+3} ≥ μ_D + 1 (write μ_D = μ(max_D); paper §7).
+
+Paper numbering used below (after the rewrite): Lemma 2.2 homogenization, Lemma 2.3 germs,
+Theorem 1.3 symmetric subspaces, Remark 5.1 w₂ ≥ μ + 1, Proposition 6.1 annihilators,
+Proposition 6.3 extremal shape, Lemma 7.1 triple ties (old Lemma Y), Proposition 7.2 two-branch
+selection (old Proposition 3.1), Lemma 7.3 antipodal strata (old Main Lemma 4.1).
 
 ## 0. Global antipodal bound (**proved**, formalized)
 
@@ -23,7 +29,7 @@ The strata argument compares L_T with B_T = −L_T one stratum at a time. Here x
    on V.
 3. Key lemma (below): if max + min is linear on a subspace V, then dim V ≤ ⌊d/2⌋ + 1. Hence
    d − m ≤ ⌊d/2⌋ + 1, i.e. m ≥ ⌈d/2⌉ − 1.
-4. Networks: w₂ ≥ μ + 1 (paper, Theorem 1.3(a)). Directly: after homogenization
+4. Networks: w₂ ≥ μ + 1 (paper, Remark 5.1). Directly: after homogenization
    max_d = Σ_k c_k σ(G_k) has no separate h, so max + min = 0 on V, dim V ≤ ⌊d/2⌋ and w₂ ≥ ⌈d/2⌉.
 
 **Key lemma.** Let V ≤ ℝ^d be a subspace.
@@ -57,11 +63,11 @@ case. So steps 1–3 alone can never give more than ⌈d/2⌉ − 1.
 | old w₂ ≥ ⌊(d+4)/3⌋ | 2 | 2 | 3 | 3 | 3 | 4 | 4 | 4 | 5 | 5 |
 
 Special cases with three-line proofs:
-- Lemma Y (d = 3, m = 0): max₃ + min₃ is not linear on ℝ³.
-- Theorem A (d = 5, m = 1): dim ker ℓ ≥ 4 > 3 = ⌊5/2⌋ + 1.
+- Lemma Y / paper Lemma 7.1 (d = 3, m = 0): max₃ + min₃ is not linear on ℝ³.
+- μ(max₅) ≥ 2, old Theorem A (d = 5, m = 1): dim ker ℓ ≥ 4 > 3 = ⌊5/2⌋ + 1.
 
-Proposition 3.1, the free-index argument and the strata induction are no longer needed for the
-bounds.
+Proposition 7.2 (old 3.1), the free-index argument and the strata induction are no longer
+needed for the bounds.
 
 **Sanity check** (exact data in `code/`):
 - The (16,8) network for max₅ has second-layer odd parts of rank 5 ≥ 3.
@@ -107,7 +113,7 @@ From |a+b| + |a−b| = 2 max(|a|,|b|) and |a+b| − |a−b| = 2 sgn(ab) min(|a|,
 - max + min = 2ℓ_h + 2 Σ_k c_k sgn(ℓ_k E_k) min(|ℓ_k|, |E_k|).
 
 Say k is in *E-mode* at x if |E_k(x)| > |ℓ_k(x)| (g_k(x), g_k(−x) have the same strict sign) and in
-*ℓ-mode* if |ℓ_k(x)| > |E_k(x)|. For m = 1 the proof of Proposition 3.1 reads: with a free index,
+*ℓ-mode* if |ℓ_k(x)| > |E_k(x)|. For m = 1 the proof of Proposition 7.2 reads: with a free index,
 E-mode is nowhere dense near q, so W = 2E_h + 2c|ℓ| ∈ R1 near q, contradicting the triple tie at q.
 
 ## 2. Route A: a "D+2" step (rate 1/2) — superseded by §0
@@ -115,7 +121,7 @@ E-mode is nowhere dense near q, so W = 2E_h + 2c|ℓ| ∈ R1 near q, contradicti
 §0 gives rate 1/2 directly, including μ(max₇) ≥ 3. The reduction below is kept for its
 structural information only.
 
-Proposition 3.1 is a D+2 step (D = 3, m = 1). A general step μ_{D+2} ≥ μ_D + 1 would give
+Proposition 7.2 is a D+2 step (D = 3, m = 1). A general step μ_{D+2} ≥ μ_D + 1 would give
 μ(max_d) ≥ ⌊(d−1)/2⌋ and w₂ ≥ ⌊(d+1)/2⌋. First new case: **μ(max₇) ≥ 3** (now known: ≥ 2).
 
 Reduction for d = 7, m = 2 (max₇ = h + c₁|g₁| + c₂|g₂|):
@@ -151,7 +157,7 @@ Check: `python3 code/negc3.py` (the asymmetry vanishes at c = 1/12; the atoms ar
 
 ## 4. Why the strata argument was stuck at 1/3 (historical)
 
-Main Lemma step (iii) needs three free coordinates (Lemma Y). Improving it requires vanishing of
+Lemma 7.3 step (iii) needs three free coordinates (Lemma 7.1). Improving it requires vanishing of
 g_k on L_T that is *uniform* on L_T. Uniformity is automatic only when all m terms are needed
 (μ_D ≥ m). With μ_D = m − 1, the set of vanishing terms may change between chambers of L_T, and
 the deep points (ties among free coordinates) lie on chamber boundaries.
