@@ -1,4 +1,8 @@
-import ReluMax.Max
+module
+
+public import ReluMax.Max
+
+@[expose] public section
 
 /-!
 # The antipodal-strata lemma

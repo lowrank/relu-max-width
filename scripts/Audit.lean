@@ -1,0 +1,38 @@
+module
+
+import all ReluMax.Basic
+import all ReluMax.AbsRep
+import all ReluMax.Max
+import all ReluMax.MainLemma
+import all ReluMax.Bounds
+import all ReluMax.Network
+import all ReluMax.Examples
+import all ReluMax.TheoremA
+import all ReluMax.Antipodal
+import all ReluMax
+import all Solution
+import Lean.Util.CollectAxioms
+
+open Lean
+
+/-! Audit every declaration of the proof development, private helpers included: each may depend
+only on `propext`, `Classical.choice` and `Quot.sound`. Run with
+`lake env lean -DwarningAsError=true scripts/Audit.lean`. -/
+run_cmd do
+  let env ← getEnv
+  let modules := env.allImportedModuleNames
+  if modules.contains `Challenge then
+    throwError "The solution imports the challenge statements"
+  let sources := #[`ReluMax.Basic, `ReluMax.AbsRep, `ReluMax.Max, `ReluMax.MainLemma,
+    `ReluMax.Bounds, `ReluMax.Network, `ReluMax.Examples, `ReluMax.TheoremA,
+    `ReluMax.Antipodal, `ReluMax, `Solution]
+  let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  let mut count : Nat := 0
+  for (name, _) in env.constants.toList do
+    if let some idx := env.getModuleIdxFor? name then
+      if sources.contains modules[idx.toNat]! then
+        for ax in ← collectAxioms name do
+          unless allowed.contains ax do throwError "{name} depends on {ax}"
+        count := count + 1
+  if count == 0 then throwError "Empty declaration audit"
+  logInfo m!"Checked {count} declarations for nonstandard axioms."

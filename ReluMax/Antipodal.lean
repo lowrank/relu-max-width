@@ -1,5 +1,9 @@
-import ReluMax.Network
-import Mathlib.Algebra.Module.Submodule.Union
+module
+
+public import ReluMax.Network
+public import Mathlib.Algebra.Module.Submodule.Union
+
+@[expose] public section
 
 /-!
 # The global antipodal bound: `μ(max_d) ≥ ⌈d/2⌉ - 1` and `w₂ ≥ ⌈d/2⌉`

@@ -1,4 +1,8 @@
-import ReluMax.MainLemma
+module
+
+public import ReluMax.MainLemma
+
+@[expose] public section
 
 /-!
 # Lower bounds on `μ(max_d)` (Theorem B)

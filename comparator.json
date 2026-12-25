@@ -1,0 +1,20 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "ReluMaxWidth.two_mul_finrank_le",
+    "ReluMaxWidth.finrank_le_of_maxd_odd",
+    "ReluMaxWidth.mu_maxd_half",
+    "ReluMaxWidth.mu_max3_max4_eq_one",
+    "ReluMaxWidth.absRep_of_exact",
+    "ReluMaxWidth.width_lower_half",
+    "ReluMaxWidth.not_two_branch_max5",
+    "ReluMaxWidth.main_lemma"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

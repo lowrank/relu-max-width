@@ -1,4 +1,8 @@
-import ReluMax.Basic
+module
+
+public import ReluMax.Basic
+
+@[expose] public section
 
 /-!
 # Representations with absolute values

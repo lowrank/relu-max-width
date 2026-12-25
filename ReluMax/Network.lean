@@ -1,4 +1,8 @@
-import ReluMax.Bounds
+module
+
+public import ReluMax.Bounds
+
+@[expose] public section
 
 /-!
 # Networks with two hidden layers (Theorem C)

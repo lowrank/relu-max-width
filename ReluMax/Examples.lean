@@ -1,4 +1,8 @@
-import ReluMax.Bounds
+module
+
+public import ReluMax.Bounds
+
+@[expose] public section
 
 /-!
 # Sanity checks: the definitions are not vacuous

@@ -1,5 +1,9 @@
-import ReluMax.Bounds
-import ReluMax.Network
+module
+
+public import ReluMax.Bounds
+public import ReluMax.Network
+
+@[expose] public section
 
 /-!
 # Theorem A: `μ(max₅) ≥ 2`, and the unconditional bounds

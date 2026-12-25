@@ -1,0 +1,173 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A lower bound of ceil(d/2) on the second hidden width of exact ReLU networks for the maximum"
+  description: >-
+    Two hidden ReLU layers suffice to compute max(x_1, ..., x_d) exactly, but
+    no growing lower bound on the second hidden width w2 was known. Let mu(f)
+    be the least m such that f = h + sum_{k <= m} c_k |g_k| with h and the g_k
+    one-hidden-layer ReLU functions. We formalize mu(max_d) >= ceil(d/2) - 1,
+    with equality for d = 3, 4, and w2 >= ceil(d/2) for every two-hidden-layer
+    network that computes max_d exactly on R^d, whatever the first width is.
+    The proof rests on a parity fact: the odd part of a bias-free
+    one-hidden-layer function is linear, so max_d + min_d is linear on a
+    subspace of codimension at most mu. We formalize that a subspace on which
+    max_d + min_d vanishes has dimension at most floor(d/2), and at most
+    floor(d/2) + 1 when it is only linear. An earlier strata argument is
+    formalized as well: no two bias-free one-hidden-layer functions on R^5
+    select max_5 pointwise, and mu(max_D) > m implies mu(max_d) > m + 1 for
+    d >= D + 3.
+  authors:
+    - "lowrank"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "lowrank"
+
+classification:
+  arxiv: ["cs.LG", "math.CO"]
+  msc2020: ["68T07", "41A30"]
+
+sources:
+  - title: "A lower bound of ceil(d/2) on the second hidden width of exact two-hidden-layer ReLU networks for the maximum"
+    type: original-proof
+    relationship: other
+    location: "paper/main.tex in this repository"
+    note: >-
+      Working draft, not peer reviewed. The theorems were developed together
+      with this formalization; theorem numbers in Challenge.lean refer to it.
+  - title: "Two ReLU layers is all you need"
+    authors: ["F. Brunck", "C. Hertrich", "K. Rueß", "J. Stade", "A. Yehudayoff"]
+    id: "arXiv:2610.28587"
+    type: "paper"
+    relationship: background
+    note: "Two hidden layers compute max_d exactly; this formalization bounds the second width from below."
+  - title: "Two hidden layers suffice: the caterpillar net"
+    authors: ["J. P. Zimmermann"]
+    id: "arXiv:2610.26795"
+    type: "paper"
+    relationship: background
+    note: "Explicit exact networks for max_d; Section 5 states that no growing lower bound on w2 was known."
+  - title: "A depth hierarchy for computing the maximum in ReLU networks via extremal graph theory"
+    authors: ["I. Safran"]
+    id: "arXiv:2601.01417"
+    type: "paper"
+    relationship: background
+    note: "Lower bounds on the first hidden width; compared with in the paper."
+  - title: "Towards lower bounds on the depth of ReLU neural networks"
+    authors: ["C. Hertrich", "A. Basu", "M. Di Summa", "M. Skutella"]
+    location: "SIAM J. Discrete Math. 37(2) (2023), 997-1029"
+    type: "article"
+    relationship: background
+    note: "Background on exact representation of max_d by ReLU networks."
+
+related_formalizations:
+  - id: "https://github.com/JayPiZimmermann/Max_Caterpillar"
+    relationship: other
+    note: >-
+      Lean code accompanying the caterpillar-net paper, on the upper-bound side
+      (exact two-hidden-layer networks for max_d). This repository proves lower
+      bounds and does not depend on it.
+
+status:
+  scope: >-
+    Proved: Theorem 1.1 (mu(max_d) >= ceil(d/2) - 1, and mu = 1 for d = 3, 4),
+    Theorem 1.2 for networks exact on all of R^d, Theorem 1.3 (both dimension
+    bounds), Remark 5.1 (a network exact on R^d gives mu(max_d) <= w2 - 1),
+    Proposition 7.2 and Lemma 7.3. Not formalized: Theorem 1.2 for networks
+    exact only on an open set containing a diagonal point, the variant with
+    affine skip connections, the sharpness examples for Theorem 1.3, the
+    trivial cases d = 1, 2 of the equality in Theorem 1.1, and Section 6
+    (annihilators of bias-free one-hidden-layer functions, extremal
+    representations).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: "Lean v4.35.0-rc2, Mathlib v4.35.0-rc2, Lake, compiler diagnostics, an axiom audit and lake comparator"
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "subscription-based"
+        hardware: "local development machine"
+      prompting_notes: >-
+        The repository owner posed the problem and directed the research.
+        Claude Code developed the proofs with the owner and wrote the Lean
+        development, the Palomar statements and the paper draft.
+  spend_usd: "subscription-based"
+  notes: >-
+    The mathematics was developed in conversation between the owner and the
+    agent, checked by exact computation on small cases (code/), then
+    formalized. The paper draft was rewritten to match the formalized results.
+
+fidelity:
+  divergences: >-
+    Theorem 1.2 is formalized only for networks that equal max_d on all of
+    R^d; the paper also covers networks exact on an open set containing a
+    diagonal point and networks with affine skip connections. Theorem 1.3
+    writes max_d + min_d = 0 as max_d(x) = max_d(-x) and "linear" as
+    max_d(x) - max_d(-x) = w . x, and states dim V <= floor(d/2) as
+    2 dim V <= d. Theorem 1.1 is stated as the nonexistence of a
+    representation with m terms whenever 2m + 3 <= d, which is equivalent to
+    mu(max_d) >= ceil(d/2) - 1. Networks have real weights, two hidden layers
+    and no skip connections.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    The statements in Challenge.lean were checked against the paper. Neither
+    the paper nor the formalization has been independently reviewed.
+
+alignment:
+  namespace: "ReluMaxWidth"
+  statements:
+    - source: "Theorem 1.3(i)"
+      lean: "ReluMaxWidth.two_mul_finrank_le"
+      module: "Solution"
+      status: "proved"
+      note: "A subspace on which max_d(x) = max_d(-x) has dimension at most d/2."
+    - source: "Theorem 1.3(ii)"
+      lean: "ReluMaxWidth.finrank_le_of_maxd_odd"
+      module: "Solution"
+      status: "proved"
+      note: "A subspace on which max_d(x) - max_d(-x) is linear has dimension at most floor(d/2) + 1."
+    - source: "Theorem 1.1, lower bound"
+      lean: "ReluMaxWidth.mu_maxd_half"
+      module: "Solution"
+      status: "proved"
+      note: "No representation with m absolute values when 2m + 3 <= d."
+    - source: "Theorem 1.1, equality for d = 3, 4"
+      lean: "ReluMaxWidth.mu_max3_max4_eq_one"
+      module: "Solution"
+      status: "proved"
+      note: "mu(max_3) = mu(max_4) = 1."
+    - source: "Remark 5.1"
+      lean: "ReluMaxWidth.absRep_of_exact"
+      module: "Solution"
+      status: "proved"
+      note: "A network exact on R^d gives a representation with w2 - 1 absolute values."
+    - source: "Theorem 1.2"
+      lean: "ReluMaxWidth.width_lower_half"
+      module: "Solution"
+      status: "partial"
+      note: "w2 >= ceil(d/2) for networks exact on all of R^d, with any first width; the local and skip-connection versions are not formalized."
+    - source: "Proposition 7.2"
+      lean: "ReluMaxWidth.not_two_branch_max5"
+      module: "Solution"
+      status: "proved"
+      note: "No two bias-free one-hidden-layer functions on R^5 select max_5 pointwise."
+    - source: "Lemma 7.3"
+      lean: "ReluMaxWidth.main_lemma"
+      module: "Solution"
+      status: "proved"
+      note: "mu(max_D) > m implies mu(max_d) > m + 1 for d >= D + 3."
+
+acknowledgements: >-
+  Mathlib; the Lean toolchain with lake comparator and the NanoDa and con-ron
+  kernels; the PalomarTemplate repository, from which the scripts and CI are
+  adapted.

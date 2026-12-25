@@ -4,7 +4,7 @@ Status: §0 is **proved** and formalized. The rest is exploratory; nothing there
 unless marked **proved**.
 
 Current bound: **μ(max_d) ≥ ⌈d/2⌉ − 1 and w₂ ≥ ⌈d/2⌉** (§0, formalized in
-`lean/ReluMax/Antipodal.lean`). The paper now states this bound as Theorems 1.1–1.3. It supersedes
+`ReluMax/Antipodal.lean`). The paper now states this bound as Theorems 1.1–1.3. It supersedes
 the earlier ⌊(d+1)/3⌋ and ⌊(d+4)/3⌋, which came from the antipodal-strata lemma
 μ_{D+3} ≥ μ_D + 1 (write μ_D = μ(max_D); paper §7).
 

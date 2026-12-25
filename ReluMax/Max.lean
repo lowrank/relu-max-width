@@ -1,4 +1,8 @@
-import ReluMax.AbsRep
+module
+
+public import ReluMax.AbsRep
+
+@[expose] public section
 
 /-!
 # The maximum function

@@ -53,4 +53,6 @@ if __name__=="__main__":
     if ok:
         P=pairs(d); names=["m%d%d"%p for p in P]+["x%d"%a for a in range(d)]
         print("  L =", " + ".join(f"({info[i]}){names[i]}" for i in range(len(names)) if info[i]!=0))
-    else: print(" ",info)
+    else:
+        print(" ",info)
+        sys.exit(1)
