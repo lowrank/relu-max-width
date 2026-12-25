@@ -14,3 +14,7 @@ import ReluMax
 #print axioms ReluMax.mu_max5
 #print axioms ReluMax.mu_maxd_lower
 #print axioms ReluMax.Net.width_lower
+#print axioms ReluMax.two_mul_finrank_le
+#print axioms ReluMax.finrank_le_of_maxd_odd
+#print axioms ReluMax.mu_maxd_half
+#print axioms ReluMax.Net.width_lower_half

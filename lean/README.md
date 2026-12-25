@@ -1,6 +1,6 @@
 # Lean 4 formalization
 
-Theorems A, B and C(a) of the paper are formalized in Lean 4 with Mathlib (toolchain and Mathlib both `v4.35.0-rc2`). It contains no `sorry` and no custom axioms. `AxiomAudit.lean` reports only `propext`, `Classical.choice` and `Quot.sound` for every headline theorem.
+Theorems A, B and C(a) of the paper are formalized in Lean 4 with Mathlib, together with the newer global antipodal bound `w₂ ≥ ⌈d/2⌉` (`notes/sharper.md` §0) (toolchain and Mathlib both `v4.35.0-rc2`). It contains no `sorry` and no custom axioms. `AxiomAudit.lean` reports only `propext`, `Classical.choice` and `Quot.sound` for every headline theorem.
 
 ```bash
 cd lean
@@ -29,6 +29,10 @@ lake env lean AxiomAudit.lean
 | `Net.width_ge` | **`w₂ ≥ ⌊d/3⌋ + 1`** for every network computing `max_d` exactly, whatever `w₁` is | Theorem 1.3(a), elementary form |
 | `Net.width_ge_of_five` | if `μ(max₅) ≥ 2`, then `w₂ ≥ ⌊(d+4)/3⌋` for `d ≥ 3` | Theorem 1.3(a) |
 | `Net.width_lower` | **`w₂ ≥ ⌊(d+4)/3⌋`** for every network computing `max_d` exactly on `ℝ^d`, `d ≥ 3`, whatever `w₁` is | Theorem 1.3(a) |
+| `two_mul_finrank_le` | if `max x + min x = 0` on a subspace `V ≤ ℝ^d`, then `2 dim V ≤ d` | notes §0, key lemma |
+| `finrank_le_of_maxd_odd` | if `max x + min x` is linear on `V`, then `dim V ≤ ⌊d/2⌋ + 1` | notes §0, key lemma |
+| `mu_maxd_half` | **`μ(max_d) ≥ ⌈d/2⌉ − 1`**: no representation with `m` terms when `2m + 3 ≤ d` | notes §0 |
+| `Net.width_lower_half` | **`w₂ ≥ ⌈d/2⌉`** for every network computing `max_d` exactly on `ℝ^d`, whatever `w₁` is | notes §0 |
 | `mu_max3_max4_eq_one` | `μ(max₃) = μ(max₄) = 1` (sanity check that the definitions are not vacuous) | §3 |
 
 ## Definitions
@@ -57,3 +61,4 @@ lake env lean AxiomAudit.lean
 | `ReluMax/Network.lean` | networks and Theorem C |
 | `ReluMax/Examples.lean` | `μ(max₃) = μ(max₄) = 1` |
 | `ReluMax/TheoremA.lean` | Theorem A (density, two branches, free index, slice) and the unconditional Theorems B and C |
+| `ReluMax/Antipodal.lean` | the global antipodal bound: symmetric subspaces have dimension `≤ d/2`, hence `μ(max_d) ≥ ⌈d/2⌉ − 1` and `w₂ ≥ ⌈d/2⌉` |

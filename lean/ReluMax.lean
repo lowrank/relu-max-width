@@ -6,3 +6,4 @@ import ReluMax.Bounds
 import ReluMax.Network
 import ReluMax.Examples
 import ReluMax.TheoremA
+import ReluMax.Antipodal

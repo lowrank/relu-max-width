@@ -2,6 +2,11 @@
 
 **Status:** working draft, not peer reviewed. Write-up: [`paper/main.pdf`](paper/main.pdf), source in [`paper/main.tex`](paper/main.tex).
 
+**New (2026-12-24): global antipodal bound.** μ(max_d) ≥ ⌈d/2⌉ − 1, and w₂ ≥ ⌈d/2⌉ for every network exact on ℝ^d. It is formalized as `Net.width_lower_half` in [`lean/ReluMax/Antipodal.lean`](lean/ReluMax/Antipodal.lean); see [`notes/sharper.md`](notes/sharper.md) §0.
+- Proof in brief: the odd parts ℓ_k of the inner functions are linear, so their common kernel V has codimension ≤ μ. On V every |g_k| is even, so max + min is linear on V.
+- That forces dim V ≤ ⌊d/2⌋ + 1, because the projection of the simplex to V must be centrally symmetric.
+- This supersedes Theorems B and C below. The paper still states the older bounds.
+
 **Lean:** Theorems A, B and C(a) are formalized in Lean 4/Mathlib in [`lean/`](lean/README.md), with no `sorry` and only the standard axioms. In particular `Net.width_lower` proves w₂ ≥ ⌊(d+4)/3⌋ for every two-hidden-layer network that computes max_d exactly on ℝ^d (d ≥ 3), whatever w₁ is. Only Theorem C(b) (exactness near a diagonal point, skip connections) is not formalized.
 
 ## Question
@@ -37,7 +42,7 @@ Proof idea. Suppose max_d = h + Σ_{k≤m} c_k |g_k|; by homogenization the bias
 
 **Theorem A for d = 5 (paper, Proposition 3.1).** In fact max₅ is not pointwise selected from two homogeneous one-hidden-layer functions A, B. Parity gives A(z) − A(−z) = ⟨w_A, z⟩ and similarly for B. Some index e is "free": w_A, w_B ≠ e_t + e_e for all t. Near a point whose unique minimum is at e and whose top tie is a triple, the points where max agrees with A at both x and −x lie on proper hyperplanes; elsewhere max x − min x ∈ {A(x) + B(−x), B(x) + A(−x)}, two branches differing by a linear function. Density and connectedness then make max − min a one-hidden-layer function near that point, which contradicts Lemma Y′ on the triple tie. For d = 4 no free index need exist, which is exactly the identity max₄ = max(max(x₀,x₁), max(x₂,x₃)).
 
-Each step of the induction costs three coordinates per extra term, which is why the bound is linear. We do not expect it to be sharp.
+Each step of the induction costs three coordinates per extra term. The global argument above costs two, and the symmetric-subspace lemma it rests on is sharp. Going further needs more than parity: every finitely supported linear test for one-hidden-layer functions only checks that the odd part is linear (notes §0). We do not expect ⌈d/2⌉ to be sharp.
 
 ## Comparison
 
@@ -45,8 +50,8 @@ Each step of the induction costs three coordinates per extra term, which is why 
 |---|---|---|---|
 | Safran, COLT 2026 (arXiv:2601.01417, Thm 2.1) | max(w₁, w₂) | exact on [0,1]^d | ≥ (1/8 − o(1)) d² |
 | Lu 2026 (doi:10.5281/zenodo.22728502, Thm 2.13) | w₁ | exact on [0,1]^d | ≥ C(d,2) − ⌊4d/3⌋ |
-| **this repo** | **w₂** | exact on ℝ^d | **≥ ⌊(d+4)/3⌋** |
-| **this repo** | **w₂** | exact on [0,1]^d | **≥ ⌊(d+1)/3⌋** |
+| **this repo** | **w₂** | exact on ℝ^d | **≥ ⌈d/2⌉** (notes §0; paper: ⌊(d+4)/3⌋) |
+| **this repo** | **w₂** | exact on [0,1]^d | **≥ ⌈d/2⌉ − 1** (paper's Theorem C(b) argument with the new μ bound; not formalized) |
 | Zimmermann 2026 (arXiv:2610.26795) | construction | all d | (O(d²), 2^{O(d log d)}) |
 | Myrisiotis 2026 (arXiv:2610.04256) | construction | d ≤ 6 | (17, 41) |
 | this repo, computer search | construction | d = 4, 5, 6 | (6, 3), (16, 8), w₂ = 41 |
