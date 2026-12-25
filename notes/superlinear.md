@@ -336,3 +336,99 @@ functions. With X = G₄ and Y = −G₃, the three mixed neurons contribute −
    sub-triangle of rank n − O(1) on a smaller support.
 3. Then splits: by rule 5 a split needs four neurons through one codimension-2 locus. Counting
    these loci against the content they must produce is the cascade of §7.
+
+## 9. An entropy–combinatorial route to Ω(d²) in the braid model (2026-12-25, later)
+
+The idea: flag counting (§8) fails only because of *cheap* neurons, stars and linear forms,
+which serve a fraction ~|U|/d of all flags. Two statements would then give d²:
+- (L), local: cheap neurons alone cannot carry degree-5 content.
+- (C), coverage: every other neuron serves only O(1/d²) of the flags. This is where entropy and
+  anti-concentration enter.
+
+**Definitions.** Restricted to 2^U, a neuron is *cheap* if it is
+- not mixed, or
+- a star Σ_{c∈U} w_c (x_c − x_b)₊ with b ∈ U, or
+- linear, Σ_{a∈U} α_a x_a.
+
+For |U| = 5, take a uniformly random flag (U, ρ). Let V_g be the event g ∈ N(U,ρ), and Q_g the
+event that g|_{2^U} is not cheap.
+
+**(L)** Every braid-model network for max₅ contains a mixed neuron that is neither a star nor
+linear. Equivalently, a cancelling (closed) system of stars and linear neurons has no degree-5
+content.
+
+**(C)** There is an absolute C with P(V_g ∩ Q_g) ≤ C/d² for every reduced quadratic g on [d].
+
+**Theorem (conditional; proved).** (L) and (C) imply w₂ ≥ d²/C for braid-model networks.
+
+*Proof.*
+1. Fix a flag (U, ρ). By the flag lemma, N(U,ρ) restricted to U is an exact braid network for
+   max_U.
+2. Its mixed neurons split into closed components. Conforming neurons have no degree-5 content
+   (GHL), and OR's coefficient at U is ±1, so some component carries content.
+3. By (L), that component contains a neuron k with V_{g_k} ∩ Q_{g_k}.
+4. Averaging over flags gives Σ_k P(V_{g_k} ∩ Q_{g_k}) ≥ 1. With (C), N ≥ d²/C. ∎
+
+**Evidence for (L): an exact LP** (scratch `starlp.py`). With a finite dictionary of neurons,
+(II) and the degree-5 content are linear in the coefficients. So "max content subject to (II)"
+is an LP.
+
+| dictionary | neurons | max degree-5 content |
+|---|---|---|
+| stars + linear, weights in [−1,1] | 195 | 0 |
+| stars + linear, weights in [−2,2] | 1495 | 0 |
+| stars + linear, weights in [−3,3] | 6245 | 0 (≈10⁻¹¹) |
+| [−2,2] plus the two non-star neurons of the d = 5 identity | 1497 | 2, using both |
+
+**Structure behind (L)** (proved first step; hand proof still open).
+- On the region R_β where x_β is the minimum, a star centred at β equals the linear form
+  w − (Σw)e_β, and stars centred elsewhere do not depend on x_β.
+- Cancelling the kinks in the x_β direction pairs each linear neuron α (with α_β ≠ 0 and α₋β of
+  both signs) with the star S_{β,α₋β} = Σ_c α_c (x_c − x_β)₊, with opposite coefficient. The
+  converse pairing also holds when Σw ≠ 0.
+- In the generic case the system is therefore Σ_α c_α Γ_α, with
+  Γ_α = σ(⟨α,x⟩) − Σ_{β∈B(α)} σ(S_{β,α₋β}). On each chamber, σ(⟨α,x⟩) cancels against the star
+  centred at the lowest element of supp α.
+- Γ_α depends only on x_{supp α}, so only full-support α can contribute top content. But a
+  single full-support gadget has nonzero content: −6 for every full-support α ∈ [−3,3]⁵ tested.
+- So the vanishing must come from the cancellation, between gadgets, of the partial stars on
+  chambers where β is not the minimum. Supports of size 3 are closed on their own.
+
+**(C) is the entropy part.** Write g = Σ α_a s_a + Σ q_ab s_a s_b and Γ = supp q. Given U, set
+W = [d]∖U and β_c = α_c + q(U,c). Then V means: g(U) = 0, and every new element c = ρ_j satisfies
+β_c + Σ_{b∈W before c} q_bc = 0 (the last step is automatic).
+- *Chain rule.* P(V | U) = E_tilt[Π_j Z_j/|W_j|]. Here Z_j counts the remaining elements that
+  satisfy their condition at step j, and the expectation is over the process that picks
+  uniformly among those.
+  - If c is adjacent to ρ_j, it fails at step j or at step j+1.
+  - So consecutive failure counts are at least deg(ρ_j → later).
+- *Lemma 1 (proved).* Let I ⊆ W be a set of non-isolated vertices of Γ_W, pairwise at distance
+  ≥ 3. Then P(V | U) ≤ (2/3)^{|I|}.
+  - Proof: realise ρ by i.i.d. uniform labels. The conditions at the c ∈ I depend on disjoint
+    sets of labels, so they are independent.
+  - Given the neighbours' labels, the condition at c holds on a set of gaps with no two adjacent,
+    since consecutive partial sums differ by some q ≠ 0. That is at most ⌈(D+1)/2⌉ of the D+1
+    exchangeable gaps, so probability ≤ 2/3.
+- *Lemma 2 (proved).* If c ∈ W is the centre of an induced star with D leaves in Γ_W, every
+  leaf's order relative to c is forced. So P(V | U) ≤ 1/(D+1).
+- *(C) for star-supported neurons (proved, C = 20).* Suppose Γ ⊆ star(b).
+  - If b ∉ U, g|_U is linear: cheap.
+  - If b ∈ U, put δ_c = α_c + q_bc. V forces δ_x = 0 on W (the last element too, via
+    g(U) = g([d]) = 0). Non-cheap needs some δ_e ≠ 0 with e ∈ U∖b; otherwise α_b = 0 and g|_U
+    is a star.
+  - So P(V ∩ Q) ≤ P(b, e ∈ U) ≤ 20/d².
+- *General (C), plan.*
+  - Lemmas 1–2 together with the chain rule should give a stability statement: if
+    P(V | U) ≥ d^{−o(1)}, then Γ_W is a bounded union of induced stars plus O(1) vertices.
+  - Averaging over U, a neuron with P(V) ≫ 1/d² then has Γ ⊆ edges at O(1) "centres", plus a
+    junta.
+  - Q forces a second special vertex (a second centre, a defect, or a junta vertex) into U, at a
+    cost of O(1/d) beyond the first.
+  - The sharp form of the stability step looks like a Kahn–Kim graph-entropy bound for linear
+    extensions of the forced orientation.
+
+**Status.** Ω(d²) in the braid model now reduces to:
+- (L), a finite statement on five elements, with strong LP evidence;
+- (C), an anti-concentration/entropy lemma for random flags, proved for star-supported neurons.
+
+Neither is proved in general.
