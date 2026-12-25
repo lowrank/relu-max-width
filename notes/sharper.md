@@ -81,7 +81,8 @@ to be a cross-polytope:
 - On V, max = (common pair sum)/2 + ‖y‖_∞, where y_i = (x_a − x_{a'})/2.
 
 The identity max₄ = ½(m₀₁+m₂₃) + ½|m₀₁−m₂₃| has exactly this shape, with ℓ ∝ e₀+e₁−e₂−e₃.
-First open case: **is μ(max₆) = 2?** It would need ℓ₁, ℓ₂ spanning span{s₀−s₁, s₁−s₂} for some
+Whether the bound is attained is open from d = 5 on (2 ≤ μ(max₅) ≤ 6, the upper bound from the
+6-term identity in `code/`). First even case: **is μ(max₆) = 2?** It would need ℓ₁, ℓ₂ spanning span{s₀−s₁, s₁−s₂} for some
 perfect matching.
 
 **Parity is the only linear obstruction** (proved). Let ν = Σ_i w_i δ_{x_i} be a finitely

@@ -39,7 +39,7 @@ For networks, take the germ at t·1. Second-layer neurons that are active there 
 - Every finitely supported linear test for membership in R₁ʰ only checks that the odd part is linear (Proposition 6.1).
 - The symmetric-subspace lemma is sharp, so parity alone stops at ⌈d/2⌉ − 1.
 - A representation attaining the bound for even d must have a rigid shape: a perfect matching, with odd parts spanning {s_A − s_B} (Proposition 6.3).
-- First open case: is μ(max₆) = 2?
+- Whether the bound is attained is open from d = 5 on (2 ≤ μ(max₅) ≤ 6). First even case: is μ(max₆) = 2?
 
 We do not expect ⌈d/2⌉ to be sharp.
 
