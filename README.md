@@ -70,6 +70,7 @@ Is w₂(max_d) superlinear in d? Is it Ω(d²)? Two hidden layers of width d² s
 |---|---|
 | `paper/` | LaTeX write-up (`main.tex`) and compiled `main.pdf` |
 | `notes/sharper.md` | Working notes for the ⌈d/2⌉ bound and attempts to go beyond it |
+| `notes/superlinear.md` | Working notes toward a superlinear bound: linear tests are exhausted, kink accounting, why covering counts stay linear |
 | `notes/w2_linear_bound.md` | Markdown version of the earlier strata argument, with literature comparison |
 | `notes/w2_theorem1.md` | First proof of μ(max₅) ≥ 2, via gradient jumps (superseded) |
 | `notes/w2_lower_bound.md` | Exploration log: structural lemmas, a Strassen-style flattening attempt and why it fails |
