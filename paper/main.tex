@@ -37,7 +37,7 @@ previous lower bound on the second hidden width that grows with $d$.
 The proof uses two facts. The odd part of a one-hidden-layer function is linear, and local
 germs at tie strata let us induct on~$d$.
 Along the way we show that $\MAX_d=h+c\,|g|$ with $h,g$ one-hidden-layer functions is possible
-if and only if $d\le 4$.
+if and only if $d\le 4$. The bounds on $\R^d$ are formally verified in Lean~4.
 \end{abstract}
 
 \maketitle
@@ -177,31 +177,6 @@ In particular $\mu(\MAX_s)\le\mu(\MAX_d)$ for $s\le d$: compose with
 $y\mapsto(y_1,\dots,y_s,y_1,\dots,y_1)$.
 \end{lemma}
 
-\begin{lemma}[jump criterion]\label{lem:jump}
-Let $H\subset\R^n$ be a hyperplane with unit normal $\nu$. For a piecewise-linear $f$ and $x\in H$ put
-$J_Hf(x)=f'(x;\nu)+f'(x;-\nu)$, where $f'(x;v)$ is the one-sided directional derivative.
-For every $\varphi\in\RO$ there are a constant $J_H(\varphi)$ and a finite union $E$ of proper
-affine subspaces of $H$ such that $J_H\varphi(x)=J_H(\varphi)$ for all $x\in H\setminus E$.
-Moreover $J_Hf(x)$ depends only on the restriction of $f$ to a neighbourhood of~$x$.
-\end{lemma}
-\begin{proof}
-For $s(x)=\sigma(\langle u,x\rangle+b)$ with $u\neq0$:
-\begin{itemize}
-\item $J_Hs(x)=0$ if $\langle u,x\rangle+b\ne0$;
-\item $J_Hs(x)=\sigma(\langle u,\nu\rangle)+\sigma(-\langle u,\nu\rangle)=|\langle u,\nu\rangle|$ if $\langle u,x\rangle+b=0$.
-\end{itemize}
-If the hinge hyperplane equals $H$, this is the constant $|u|$ on~$H$.
-Otherwise the hinge hyperplane meets $H$ in a proper affine subspace or not at all.
-Affine terms have $J_H=0$.
-\end{proof}
-
-For $\MAX_d$ and $H_{ab}=\{x_a=x_b\}$ with $\nu=(e_a-e_b)/\sqrt2$, at points of $H_{ab}$ where the
-remaining coordinates are pairwise distinct:
-\begin{itemize}
-\item $J_{H_{ab}}\MAX_d=\sqrt2$ where $x_a=x_b$ is the maximum (a \emph{max-tie});
-\item $J_{H_{ab}}\MAX_d=0$ where some other coordinate is larger.
-\end{itemize}
-
 \begin{lemma}\label{lem:Y}
 Let $U\subset\R^r$ be open, let $a,b,c$ be distinct coordinates, and let $y^0\in U$ with
 $y^0_a=y^0_b=y^0_c$. Then no $\varphi\in\RO(\R^r)$ agrees with $\max\{y_a,y_b,y_c\}$ on $U$.
@@ -217,7 +192,7 @@ The odd part $\Phi(z)-\Phi(-z)$ is linear. But
 $\max\{z_a,z_b,z_c\}-\max\{-z_a,-z_b,-z_c\}=\max\{z_a,z_b,z_c\}+\min\{z_a,z_b,z_c\}$
 equals $1$ at $z=e_a$, at $z=e_b$ and at $z=e_a+e_b$, so it is not additive.
 \end{proof}
-Thus Lemma~\ref{lem:Y} needs only germs and parity. The jump criterion is used only in \S3.
+Thus Lemma~\ref{lem:Y} needs only germs and parity. So does everything below, together with density and connectedness.
 
 \begin{lemma}[germs of the maximum]\label{lem:maxgerm}
 Let $L_T=\{x:x_i=\max x\ (i\in T),\ x_j<\max x\ (j\notin T)\}$ be the set where the top tie is exactly~$T$.
@@ -231,73 +206,67 @@ For $d=3,4$ write $m_{ij}=\max\{x_i,x_j\}=\frac{x_i+x_j}2+\frac{|x_i-x_j|}2\in\R
 \MAX_3=\tfrac12(m_{01}+x_2)+\tfrac12|m_{01}-x_2|,\qquad
 \MAX_4=\tfrac12(m_{01}+m_{23})+\tfrac12|m_{01}-m_{23}|.
 \]
-Now let $d\ge5$ and suppose $\MAX_d=h+c|g|$.
+By Lemma~\ref{lem:restr} it remains to show $\mu(\MAX_5)\ge2$. We prove more.
 
-\emph{Step 0 (setup).}
-\begin{itemize}[leftmargin=*]
-\item By Lemma~\ref{lem:hom} we may assume $h,g\in\ROh$. By Lemma~\ref{lem:Y}, $c\ne0$ and $g\not\equiv0$.
-\item Put $A=h+cg$ and $B=h-cg$. Then $\MAX_d(x)\in\{A(x),B(x)\}$ for every~$x$.
-\item Let $U_A=\{A=\MAX_d\}$ and $U_B=\{B=\MAX_d\}$. These are closed, with $U_A\cup U_B=\R^d$.
-\item Write $A=\ell_A+E_A$ and $B=\ell_B+E_B$. Let $W=\max-\min$.
-\end{itemize}
+\begin{proposition}\label{prop:two}
+There are no $A,B\in\ROh(\R^5)$ with $\MAX_5(x)\in\{A(x),B(x)\}$ for every $x\in\R^5$.
+\end{proposition}
 
-\emph{Step 1 (self-antipodal points).}
+This implies $\mu(\MAX_5)\ge2$: if $\MAX_5=h+c|g|$, then by Lemma~\ref{lem:hom} we may take
+$h,g\in\ROh$, and $A=h+cg$, $B=h-cg$ satisfy the hypothesis.
+
+\begin{proof}
+Coordinates are indexed by $\{0,\dots,4\}$, and $e_i$ is the $i$th unit vector.
+
+\emph{Step 1 (a free index).}
 \begin{itemize}[leftmargin=*]
-\item If $x,-x\in U_A$, then $2\ell_A(x)=A(x)-A(-x)=\max x+\min x$.
-\item For an unordered pair $\{p,q\}$, let $C_{pq}$ be the closed cone of points with
-  $\{x_p,x_q\}=\{\max x,\min x\}$.
-  On $C_{pq}$ we have $\max x+\min x=x_p+x_q$.
-\item These linear forms are distinct, so $2\ell_A=x_p+x_q$ for at most one pair $\pi_A$. Similarly
-  $\pi_B$ for~$B$.
-\item Let $G=\R^d\setminus(C_{\pi_A}\cup C_{\pi_B})$ (omitting undefined terms). It is open and $G=-G$.
-\item Every $x\in G$ lies in some $C_{pq}$ with $\{p,q\}\notin\{\pi_A,\pi_B\}$. Hence
-  $U_A\cap(-U_A)\cap G$ lies in the finite union $Z_A$ of the hyperplanes
-  $\{2\ell_A=x_p+x_q\}$, $\{p,q\}\ne\pi_A$. Define $Z_B$ likewise.
+\item The odd parts are linear: $A(z)-A(-z)=\langle w_A,z\rangle$ and $B(z)-B(-z)=\langle w_B,z\rangle$.
+\item Say that $w$ \emph{blocks} the index $e$ if $w=e_t+e_e$ for some $t$.
+  If $w=e_t+e_e$, every index blocked by $w$ lies in the support $\{t,e\}$ of $w$.
+  So $w_A$ and $w_B$ block at most two indices each.
+\item Hence some index is blocked by neither. Relabel the coordinates so that it is $0$.
 \end{itemize}
 
 \emph{Step 2 (pairing).}
 \begin{itemize}[leftmargin=*]
-\item Let $x\in G\setminus(Z_A\cup Z_B)$ with $x\in U_A$. Then $-x\notin U_A$, so $-x\in U_B$.
-\item From $A(x)=\max x$ and $B(-x)=-\ell_B(x)+E_B(x)=-\min x$ we get
-  \[\psi(x):=E_A(x)+E_B(x)=W(x)+\lambda(x),\qquad \lambda:=\ell_B-\ell_A.\]
-\item Symmetrically, $\psi=W-\lambda$ at points of $U_B$ in $G\setminus(Z_A\cup Z_B)$.
-\item The closed sets $F_\pm=\{\psi-W=\pm\lambda\}$ therefore cover the dense subset
-  $G\setminus(Z_A\cup Z_B)$ of~$G$, hence all of~$G$.
-\item Put $\Lambda=\{\lambda=0\}$ if $\lambda\not\equiv0$ (a hyperplane) and $\Lambda=\emptyset$ if $\lambda\equiv0$.
-  If $\lambda\equiv0$, then $W=\psi$ on~$G$.
-  If $\lambda\not\equiv0$, then $F_+\cap F_-\subseteq\Lambda$. On each connected component of the open set
-  $G\setminus\Lambda$, the two relatively closed sets $F_\pm$ are disjoint and cover it, so one of them is
-  the whole component, and $W$ equals $\psi-\lambda$ or $\psi+\lambda$ there.
-\item Either way, $W$ agrees near every point of $G\setminus\Lambda$ with an $\RO$ function whose
-  jumps equal those of~$\psi$, because $\lambda$ is linear.
+\item Let $q=(0,1,1,1,\frac12)$ and $N=\{x:|x_i-q_i|<\frac14\ \forall i\}$, a convex
+  neighbourhood of~$q$. On $N$ the minimum is $x_0$, so $\MAX_5(-x)=-x_0$.
+\item Put $W(x)=\MAX_5(x)+\MAX_5(-x)$ (this is $\max x-\min x$), $P(x)=A(x)+B(-x)$ and
+  $Q(x)=B(x)+A(-x)$. Then $P-Q=\lambda$ with $\lambda(x)=\langle w_A-w_B,x\rangle$.
+\item Let $x\in N$ with $\MAX_5(x)=A(x)$ and $\MAX_5(-x)=A(-x)$, and let $i$ be an argmax of~$x$. Then
+  \[\langle w_A,x\rangle=A(x)-A(-x)=\MAX_5(x)-\MAX_5(-x)=x_i+x_0,\]
+  so $x$ lies on the hyperplane $\{\langle w_A-e_i-e_0,x\rangle=0\}$. It is a proper hyperplane
+  because $w_A$ does not block~$0$. The same holds for~$B$.
+\item Let $Z$ be the union of these ten hyperplanes ($i\in\{0,\dots,4\}$, for $A$ and for $B$).
+  For $x\in N\setminus Z$, the values $\MAX_5(x)$ and $\MAX_5(-x)$ come from different functions,
+  so $W(x)\in\{P(x),Q(x)\}$.
+\item The set $N\setminus Z$ is dense in $N$ and all functions involved are continuous. Hence
+  $(W-P)(W-Q)=0$ on all of~$N$.
 \end{itemize}
 
-\emph{Step 3 (contradiction).}
+\emph{Step 3 (one branch).}
 \begin{itemize}[leftmargin=*]
-\item Fix $\{a,b\}$ with $H_{ab}\ne\Lambda$; this is possible since $\Lambda$ is empty or a single
-  hyperplane, and there are $\binom d2\ge10$ hyperplanes $H_{ab}$.
-\item By Lemma~\ref{lem:jump}, $J_{H_{ab}}W$ is constant on $H_{ab}\cap(G\setminus\Lambda)$ off a finite
-  union of proper affine subspaces.
-\item But $J_{H_{ab}}W=\sqrt2$ at max-ties with a unique minimum, and $J_{H_{ab}}W=0$ at middle ties.
-\item So it suffices to find nonempty relatively open subsets of $H_{ab}\cap G$ of both kinds.
-  Removing $\Lambda\cap H_{ab}$ (a proper affine subspace of $H_{ab}$ or empty) and the exceptional set
-  of Lemma~\ref{lem:jump} keeps them nonempty.
+\item Let $D=W-P$. Then $D(D+\lambda)=0$ on $N$.
+\item The sets $N_\pm=N\cap\{\pm\lambda>0\}$ are convex, hence connected. On each of them $D$ is
+  continuous with values in $\{0,-\lambda\}$, and these two values differ. So $D\equiv0$ or
+  $D\equiv-\lambda$ on $N_+$, and likewise on $N_-$. On $N\cap\{\lambda=0\}$ we have $D=0$.
+\item Hence $D$ agrees on $N$ with one of $0$, $\sigma(-\lambda)$, $-\sigma(\lambda)$, $-\lambda$.
+  All four lie in $\ROh$, so $W=P+D$ agrees on $N$ with a function in~$\RO$.
 \end{itemize}
 
-\emph{Step 4 (counting).}
+\emph{Step 4 (contradiction).}
 \begin{itemize}[leftmargin=*]
-\item \emph{Max-tie with minimum at $q\notin\{a,b\}$.} Such a point lies in $G$ iff neither
-  $\{a,q\}$ nor $\{b,q\}$ is excluded. Each excluded pair rules out at most one $q$, and there
-  are $d-2\ge3$ choices of~$q$.
-\item \emph{Middle tie with maximum at $p$ and minimum at $q$, $p,q\notin\{a,b\}$.} The $d-2\ge3$
-  indices give at least three pairs $\{p,q\}$, and at most two are excluded.
-\item In both cases the admissible points form nonempty relatively open subsets of $H_{ab}$. \qed
+\item For $y\in\R^3$ with all $|y_j|<\frac14$, the point $x(y)=(0,1+y_1,1+y_2,1+y_3,\frac12)$ lies
+  in~$N$, and $W(x(y))=1+\max\{y_1,y_2,y_3\}$.
+\item So $\max\{y_1,y_2,y_3\}$ agrees near $0$ with $y\mapsto(P+D)(x(y))-1\in\RO(\R^3)$. This
+  contradicts Lemma~\ref{lem:Y}.\qedhere
 \end{itemize}
+\end{proof}
 
 \begin{remark}
-For $d=4$ the counting in Step~4 can fail. If $\{\pi_A,\pi_B\}=\{\{0,1\},\{2,3\}\}$, then every
-hyperplane $H_{ab}$ lacks one of the two kinds of points. This is precisely the shape of the
-identity for $\MAX_4$ above: there $A=m_{01}$ and $B=m_{23}$, so $2\ell_A=x_0+x_1$ and $2\ell_B=x_2+x_3$.
+For $d=4$ the argument fails exactly in Step~1: $w_A$ and $w_B$ can block all four indices.
+This is the shape of the identity for $\MAX_4$ above, where $A=m_{01}$ and $B=m_{23}$, so
+$w_A=e_0+e_1$ and $w_B=e_2+e_3$. Steps 2--4 would go through at $q=(0,1,1,1)$.
 \end{remark}
 
 \section{Antipodal strata: proof of Theorem~\ref{thm:B}}
@@ -358,8 +327,8 @@ Suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$.
 
 \begin{remark}
 Lemma~\ref{lem:main} with $D=3$ already gives $\mu(\MAX_d)\ge2$ for $d\ge6$, i.e.\ an
-elementary proof of Theorem~\ref{thm:A} for $d\ge6$. The argument of \S3 is needed only for
-$d=5$, where it gains one unit in the final bound.
+proof of Theorem~\ref{thm:A} for $d\ge6$ without Proposition~\ref{prop:two}. The argument of \S3
+is needed only for $d=5$, where it gains one unit in the final bound.
 \end{remark}
 
 \section{Networks: proof of Theorem~\ref{thm:C}}
@@ -389,17 +358,11 @@ to the output, which is absorbed into~$h$.
   The germ argument (Lemmas~\ref{lem:germ}, \ref{lem:maxgerm}) predicts that at least
   $\mu(\MAX_{|T|})$ of them vanish there, i.e.\ at least $1,1,2$. The proof of Theorem~\ref{thm:C}(a)
   needs some $G_k$ to be positive on the diagonal, and this holds.
-\item \emph{Formalization.} Several results are formalized in Lean~4 with Mathlib, in the
-  repository, with no \texttt{sorry}:
-  \begin{itemize}
-  \item Lemma~\ref{lem:Y} at a triple tie, proved by parity;
-  \item Lemma~\ref{lem:main};
-  \item $\mu(\MAX_d)\ge\lfloor d/3\rfloor$, and $w_2\ge\lfloor d/3\rfloor+1$ in Theorem~\ref{thm:C}(a);
-  \item the bounds $\lfloor(d+1)/3\rfloor$ and $\lfloor(d+4)/3\rfloor$, conditional on
-    Theorem~\ref{thm:A}.
-  \end{itemize}
-  Homogenization is done there by taking the germ at $0$ instead of a limit. The
-  formalization of Theorem~\ref{thm:A} is open.
+\item \emph{Formalization.} Theorems~\ref{thm:A}, \ref{thm:B} and \ref{thm:C}(a) are formalized in
+  Lean~4 with Mathlib, in the repository, with no \texttt{sorry}. The formal statements are
+  Proposition~\ref{prop:two}, $\mu(\MAX_5)\ge2$, $\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$ and
+  $w_2\ge\lfloor(d+4)/3\rfloor$ for networks exact on $\R^d$. Homogenization is done there by
+  taking the germ at $0$ instead of a limit. Theorem~\ref{thm:C}(b) is not formalized.
 \item \emph{Where the bound is lost.} Lemma~\ref{lem:main} follows a single chain of strata,
   and each additional absolute-value term costs three coordinates. Any argument that splits
   $\MAX_d$ into independent blocks (superadditivity of $\mu$) stays linear. A superlinear bound

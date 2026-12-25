@@ -2,7 +2,7 @@
 
 **Status:** working draft, not peer reviewed. Write-up: [`paper/main.pdf`](paper/main.pdf), source in [`paper/main.tex`](paper/main.tex).
 
-**Lean:** the elementary chain is formalized in Lean 4/Mathlib in [`lean/`](lean/README.md), with no `sorry`. It covers Lemma Y′, the Main Lemma, μ(max_d) ≥ ⌊d/3⌋, and w₂ ≥ ⌊d/3⌋ + 1 for every exact network. The full bounds ⌊(d+1)/3⌋ and ⌊(d+4)/3⌋ are proved conditional on Theorem A (μ(max₅) ≥ 2), which is not yet formalized.
+**Lean:** Theorems A, B and C(a) are formalized in Lean 4/Mathlib in [`lean/`](lean/README.md), with no `sorry` and only the standard axioms. In particular `Net.width_lower` proves w₂ ≥ ⌊(d+4)/3⌋ for every two-hidden-layer network that computes max_d exactly on ℝ^d (d ≥ 3), whatever w₁ is. Only Theorem C(b) (exactness near a diagonal point, skip connections) is not formalized.
 
 ## Question
 
@@ -33,7 +33,9 @@ Let R₁ be the one-hidden-layer functions. Let μ(f) be the least m such that f
 Proof idea. Suppose max_d = h + Σ_{k≤m} c_k |g_k|; by homogenization the biases are zero. Let L_T be the set where the top tie is exactly T, with |T| = D.
 1. **Germs.** Near a point of L_T, max_d looks like max_T. So if some g_k were nonzero there, max_D would need only m − 1 terms. Hence every g_k vanishes on L_T.
 2. **Parity.** The odd part of a homogeneous one-hidden-layer function is linear. On the antipodal set B_T = −L_T, each g_k therefore equals twice its odd part, which is linear. So max_d is a one-hidden-layer function on B_T.
-3. **Contradiction.** On B_T, max_d is the maximum of the d − D ≥ 3 free coordinates. Near a triple tie, this is not a one-hidden-layer function: gradient jumps across hyperplanes are constant almost everywhere for such functions, and here they are not.
+3. **Contradiction.** On B_T, max_d is the maximum of the d − D ≥ 3 free coordinates. Near a triple tie this is not a one-hidden-layer function, again by parity: max + min of three coordinates is not additive (it equals 1 at e_a, at e_b and at e_a + e_b).
+
+**Theorem A for d = 5 (paper, Proposition 3.1).** In fact max₅ is not pointwise selected from two homogeneous one-hidden-layer functions A, B. Parity gives A(z) − A(−z) = ⟨w_A, z⟩ and similarly for B. Some index e is "free": w_A, w_B ≠ e_t + e_e for all t. Near a point whose unique minimum is at e and whose top tie is a triple, the points where max agrees with A at both x and −x lie on proper hyperplanes; elsewhere max x − min x ∈ {A(x) + B(−x), B(x) + A(−x)}, two branches differing by a linear function. Density and connectedness then make max − min a one-hidden-layer function near that point, which contradicts Lemma Y′ on the triple tie. For d = 4 no free index need exist, which is exactly the identity max₄ = max(max(x₀,x₁), max(x₂,x₃)).
 
 Each step of the induction costs three coordinates per extra term, which is why the bound is linear. We do not expect it to be sharp.
 
@@ -62,7 +64,7 @@ Is w₂(max_d) superlinear in d? Is it Ω(d²)? Two hidden layers of width d² s
 |---|---|
 | `paper/` | LaTeX write-up (`main.tex`) and compiled `main.pdf` |
 | `notes/w2_linear_bound.md` | Markdown version of the main argument, with literature comparison |
-| `notes/w2_theorem1.md` | Detailed proof of Theorem A |
+| `notes/w2_theorem1.md` | First proof of Theorem A, via gradient jumps (superseded by the shorter proof in the paper, §3) |
 | `notes/w2_lower_bound.md` | Exploration log: structural lemmas, a Strassen-style flattening attempt and why it fails |
 | `code/` | Exact constructions, exact verification, sanity checks of the theory; see [`code/README.md`](code/README.md) |
 | `lean/` | Lean 4 formalization; see [`lean/README.md`](lean/README.md) |
@@ -75,7 +77,7 @@ cd ../code
 python3 verify.py 5 triv_24                # exact check of the d=5 identity on all 120 chambers
 python3 verify.py 6 dih_24                 # exact check of the d=6 identity on all 720 chambers
 python3 stratacheck.py                     # germ/strata predictions on the explicit (16,8) network
-python3 comb.py                            # the counting step in the proof of Theorem A
+python3 comb.py                            # the counting step in the first (jump-based) proof of Theorem A
 cd ../lean && lake exe cache get && lake build && lake env lean AxiomAudit.lean   # Lean proofs
 ```
 

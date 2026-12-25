@@ -10,3 +10,7 @@ import ReluMax
 #print axioms ReluMax.Net.width_ge
 #print axioms ReluMax.Net.width_ge_of_five
 #print axioms ReluMax.mu_max3_max4_eq_one
+#print axioms ReluMax.not_two_branch_max5
+#print axioms ReluMax.mu_max5
+#print axioms ReluMax.mu_maxd_lower
+#print axioms ReluMax.Net.width_lower
