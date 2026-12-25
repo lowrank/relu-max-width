@@ -1,0 +1,4 @@
+numpy
+scipy>=1.9    # scipy.optimize.milp
+sympy
+# torch       # only for code/absfit.py

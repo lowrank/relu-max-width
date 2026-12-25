@@ -1,0 +1,438 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\RO}{\mathcal{R}_1}
+\newcommand{\ROh}{\mathcal{R}_1^{\mathrm{h}}}
+\newcommand{\MAX}{\mathrm{max}}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\ones}{\mathbf{1}}
+
+\title[Second-layer width for the maximum]{A linear lower bound on the second hidden width of\\ exact two-hidden-layer ReLU networks for the maximum}
+\author{[Authors to be added]}
+\date{Working draft, December 24, 2026. Not peer reviewed.}
+
+\begin{document}
+
+\begin{abstract}
+Every ReLU network with two hidden layers of widths $(w_1,w_2)$ that computes
+$\MAX_d(x)=\max\{x_1,\dots,x_d\}$ exactly on $\R^d$ satisfies
+$w_2\ge\lfloor (d+4)/3\rfloor$, whatever $w_1$ is.
+If the network is only required to be exact on an open set meeting the diagonal
+(for instance on $[0,1]^d$), then $w_2\ge\lfloor (d+1)/3\rfloor$.
+Quadratic lower bounds were known for the first hidden width and for the largest hidden width,
+but we are not aware of any
+previous lower bound on the second hidden width that grows with $d$.
+The proof uses two facts. The odd part of a one-hidden-layer function is linear, and local
+germs at tie strata let us induct on~$d$.
+Along the way we show that $\MAX_d=h+c\,|g|$ with $h,g$ one-hidden-layer functions is possible
+if and only if $d\le 4$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A ReLU network with two hidden layers computes
+\begin{equation}\label{eq:net}
+N(x)=c_0+\sum_{k=1}^{w_2}c_k\,\sigma\bigl(g_k(x)\bigr),\qquad
+g_k(x)=b_k+\sum_{j=1}^{w_1}B_{kj}\,\sigma\bigl(\langle a_j,x\rangle+a_{j0}\bigr),
+\end{equation}
+where $\sigma(t)=\max\{t,0\}$.
+Two hidden layers suffice to compute every continuous piecewise-linear function exactly
+\cite{BHRSY26}; in particular they suffice for $\MAX_d$.
+Explicit constructions for $\MAX_d$ are much wider in the second layer.
+Zimmermann's caterpillar net \cite{Zim26} uses
+$w_1=\binom d2+d+1$ and $w_2=3^{d-2}C_d-d(d-1)+2=2^{O(d\log d)}$, with zero biases.
+This gives, for instance, $(16,9702)$ at $d=5$ and $(22,315872)$ at $d=6$.
+Myrisiotis \cite{Myr26} gives a hand-checkable network of widths $(17,41)$ for every $d\le 6$.
+Wang and Basu \cite{WB26} give exact identities for $5\le d\le 8$.
+Rue{\ss} et al.\ \cite{Rue26} find two-hidden-layer networks for $\MAX_d$, $d\le12$, by exact linear
+algebra, and Cheng \cite{Che26} studies integer weights, where the obstruction is arithmetic.
+The depth of exact networks for $\MAX_d$ has a longer history \cite{HBDSS23,HHL23,BBHSY26}; for
+approximation see \cite{SRV24,Lu26}.
+
+\smallskip
+\noindent\textbf{Known lower bounds.}
+\begin{itemize}[leftmargin=*]
+\item Safran \cite[Thm.~2.1]{Saf26} shows that a two-hidden-layer network computing $\MAX_d$
+  exactly on $[0,1]^d$ has width at least $(\tfrac18-\tfrac1{4d}-\tfrac1{2d^2})d^2$.
+  Here width means the size of the largest hidden layer, i.e.\ $\max\{w_1,w_2\}$.
+  The proof works with a graph induced by the first hidden layer.
+\item Lu \cite[Thm.~2.13]{Lu26} shows that exact realization on $[0,1]^d$ with any finite
+  second width requires first width $w_1\ge\binom d2-\lfloor 4d/3\rfloor$, for $d\ge 4$.
+\item Zimmermann \cite[\S5]{Zim26} extends Lu's first-layer bound to networks with affine skip
+  connections. He states that no growing lower bound for the second hidden width is known.
+\end{itemize}
+Neither bound constrains $w_2$ alone, because a wide first layer can carry the whole cost.
+
+\smallskip
+\noindent\textbf{Results.} Let $\RO$ be the class of one-hidden-layer functions, and let
+$\mu(f)$ be the least $m$ such that $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO$.
+
+\begin{theorem}[one absolute value]\label{thm:A}
+$\mu(\MAX_d)=1$ for $d\in\{3,4\}$ and $\mu(\MAX_d)\ge 2$ for $d\ge 5$.
+\end{theorem}
+
+\begin{theorem}[rank bound]\label{thm:B}
+For every $d\ge 3$, $\mu(\MAX_d)\ge\lfloor (d+1)/3\rfloor$.
+Without Theorem~\ref{thm:A}, the same argument gives $\mu(\MAX_d)\ge\lfloor d/3\rfloor$.
+\end{theorem}
+
+\begin{theorem}[networks]\label{thm:C}
+Consider a two-hidden-layer ReLU network \eqref{eq:net} that computes $\MAX_d$ exactly.
+\begin{enumerate}[label=(\alph*)]
+\item If it is exact on all of $\R^d$, then $w_2\ge\mu(\MAX_d)+1\ge\lfloor (d+4)/3\rfloor$.
+\item If it is exact on an open set containing a point $t\ones$ (e.g.\ on $[0,1]^d$), then
+  $w_2\ge\mu(\MAX_d)\ge\lfloor (d+1)/3\rfloor$. This bound also holds if the output may use
+  affine skip connections from the input and from the first hidden layer.
+\end{enumerate}
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Source & Quantity & Setting & Bound\\
+\midrule
+Safran \cite[Thm.~2.1]{Saf26} & $\max\{w_1,w_2\}$ & exact on $[0,1]^d$ & $\ge(\tfrac18-o(1))d^2$\\
+Lu \cite[Thm.~2.13]{Lu26} & $w_1$ & exact on $[0,1]^d$ & $\ge\binom d2-\lfloor4d/3\rfloor$\\
+Theorem~\ref{thm:C} & $w_2$ & exact on $\R^d$ & $\ge\lfloor(d+4)/3\rfloor$\\
+Theorem~\ref{thm:C} & $w_2$ & exact on $[0,1]^d$ & $\ge\lfloor(d+1)/3\rfloor$\\
+\midrule
+Zimmermann \cite[Thm.~2]{Zim26} & $(w_1,w_2)$ & construction & $(O(d^2),\,2^{O(d\log d)})$\\
+Myrisiotis \cite{Myr26} & $(w_1,w_2)$ & construction, $d\le6$ & $(17,41)$\\
+this project & $(w_1,w_2)$ & construction, $d=4,5$ & $(6,3)$, $(16,8)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The bound is linear and almost certainly not sharp (see \S\ref{sec:remarks}). Its interest is
+that it is the first lower bound on the second hidden width alone. Its mechanism is also
+different from the graph-theoretic counting behind the first-layer bounds: it sees the second
+layer directly.
+
+\section{Preliminaries}
+
+\subsection{One-hidden-layer functions}
+$\RO(\R^n)$ is the set of functions
+\[\varphi(x)=\alpha+\langle w,x\rangle+\sum_{j=1}^r\beta_j\,\sigma(\langle u_j,x\rangle+b_j).\]
+It is a vector space, it is closed under composition with affine maps, and it contains every
+affine function.
+The homogeneous part $\ROh(\R^n)$ consists of the $\varphi$ with $\alpha=0$ and all $b_j=0$.
+Since $\sigma(t)=\tfrac12(t+|t|)$, every $F\in\ROh$ can be written as
+\[
+F(x)=\ell(x)+E(x),\qquad \ell \text{ linear},\quad E(x)=\sum_j\beta_j'\,|\langle u_j,x\rangle|.
+\]
+Here $\ell(x)=\tfrac12(F(x)-F(-x))$ is the odd part and $E$ the even part.
+\emph{The odd part of a homogeneous one-hidden-layer function is linear.}
+
+\begin{definition}
+For $f\colon\R^n\to\R$ let $\mu(f)\in\{0,1,2,\dots,\infty\}$ be the least $m$ such that
+$f=h+\sum_{k=1}^m c_k|g_k|$ on $\R^n$, for some $h,g_k\in\RO(\R^n)$ and $c_k\in\R$.
+\end{definition}
+
+\begin{lemma}[homogenization]\label{lem:hom}
+Let $f$ be positively $1$-homogeneous with $f=h+\sum_{k=1}^m c_k|g_k|$, where
+$h,g_k\in\RO$. Let $\varphi^\infty$ denote $\varphi$ with all biases deleted. Then
+$f=h^\infty+\sum_k c_k|g_k^\infty|$ with $h^\infty,g_k^\infty\in\ROh$.
+The same holds for networks~\eqref{eq:net}: $f=\sum_k c_k\,\sigma(g_k^\infty)$, where
+$g_k^\infty$ deletes the biases of both layers.
+\end{lemma}
+\begin{proof}
+Since $\sigma$ is $1$-Lipschitz, $|\varphi(\lambda x)/\lambda-\varphi^\infty(x)|\le C_\varphi/\lambda$.
+So $f(x)=f(\lambda x)/\lambda\to h^\infty(x)+\sum_kc_k|g_k^\infty(x)|$ as $\lambda\to\infty$.
+For networks, apply the same estimate twice, using $\sigma(g(\lambda x))/\lambda=\sigma(g(\lambda x)/\lambda)$.
+\end{proof}
+
+\begin{lemma}[germs]\label{lem:germ}
+Let $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO(\R^n)$, and let $q\in\R^n$. Put
+$K=\{k:g_k(q)=0\}$. There are $H\in\ROh$, $G_k\in\ROh$ $(k\in K)$ and $\varepsilon>0$ such that
+\[
+f(q+z)=f(q)+H(z)+\sum_{k\in K}c_k\,|G_k(z)|\qquad(|z|<\varepsilon).
+\]
+\end{lemma}
+\begin{proof}
+For $\varphi\in\RO$ and $|z|$ small, each hinge with $\langle u_j,q\rangle+b_j\ne0$ keeps its sign,
+so it contributes a constant plus a linear function of $z$. Each hinge with
+$\langle u_j,q\rangle+b_j=0$ contributes $\sigma(\langle u_j,z\rangle)$.
+Hence $\varphi(q+z)=\varphi(q)+\Phi(z)$ with $\Phi\in\ROh$.
+For $k\notin K$, the sign of $g_k$ is constant near $q$, so $|g_k|$ is affine-plus-$\ROh$ there
+and can be absorbed into $H$. For $k\in K$, $|g_k(q+z)|=|G_k(z)|$.
+\end{proof}
+
+\begin{lemma}[restriction]\label{lem:restr}
+If $A\colon\R^{n'}\to\R^n$ is affine, then $\mu(f\circ A)\le\mu(f)$.
+In particular $\mu(\MAX_s)\le\mu(\MAX_d)$ for $s\le d$: compose with
+$y\mapsto(y_1,\dots,y_s,y_1,\dots,y_1)$.
+\end{lemma}
+
+\begin{lemma}[jump criterion]\label{lem:jump}
+Let $H\subset\R^n$ be a hyperplane with unit normal $\nu$. For a piecewise-linear $f$ and $x\in H$ put
+$J_Hf(x)=f'(x;\nu)+f'(x;-\nu)$, where $f'(x;v)$ is the one-sided directional derivative.
+For every $\varphi\in\RO$ there are a constant $J_H(\varphi)$ and a finite union $E$ of proper
+affine subspaces of $H$ such that $J_H\varphi(x)=J_H(\varphi)$ for all $x\in H\setminus E$.
+Moreover $J_Hf(x)$ depends only on the restriction of $f$ to a neighbourhood of~$x$.
+\end{lemma}
+\begin{proof}
+For $s(x)=\sigma(\langle u,x\rangle+b)$ with $u\neq0$:
+\begin{itemize}
+\item $J_Hs(x)=0$ if $\langle u,x\rangle+b\ne0$;
+\item $J_Hs(x)=\sigma(\langle u,\nu\rangle)+\sigma(-\langle u,\nu\rangle)=|\langle u,\nu\rangle|$ if $\langle u,x\rangle+b=0$.
+\end{itemize}
+If the hinge hyperplane equals $H$, this is the constant $|u|$ on~$H$.
+Otherwise the hinge hyperplane meets $H$ in a proper affine subspace or not at all.
+Affine terms have $J_H=0$.
+\end{proof}
+
+For $\MAX_d$ and $H_{ab}=\{x_a=x_b\}$ with $\nu=(e_a-e_b)/\sqrt2$, at points of $H_{ab}$ where the
+remaining coordinates are pairwise distinct:
+\begin{itemize}
+\item $J_{H_{ab}}\MAX_d=\sqrt2$ where $x_a=x_b$ is the maximum (a \emph{max-tie});
+\item $J_{H_{ab}}\MAX_d=0$ where some other coordinate is larger.
+\end{itemize}
+
+\begin{lemma}\label{lem:Y}
+Let $U\subset\R^r$ be open, let $a,b,c$ be distinct coordinates, and let $y^0\in U$ with
+$y^0_a=y^0_b=y^0_c$. Then no $\varphi\in\RO(\R^r)$ agrees with $\max\{y_a,y_b,y_c\}$ on $U$.
+In particular $\MAX_s\notin\RO$ for $s\ge3$, i.e.\ $\mu(\MAX_s)\ge1$.
+\end{lemma}
+\begin{proof}
+Take $H=\{y_a=y_b\}$. Arbitrarily close to $y^0$ there are relatively open subsets of $H$ where
+$y_a=y_b>y_c$ (so $J_H=\sqrt2$) and where $y_a=y_b<y_c$ (so $J_H=0$).
+Neither is contained in a finite union of proper affine subspaces of $H$, which contradicts
+Lemma~\ref{lem:jump}.
+\end{proof}
+
+\begin{lemma}[germs of the maximum]\label{lem:maxgerm}
+Let $L_T=\{x:x_i=\max x\ (i\in T),\ x_j<\max x\ (j\notin T)\}$ be the set where the top tie is exactly~$T$.
+If $q\in L_T$, then $\MAX_d(q+z)=\MAX_d(q)+\max_{i\in T}z_i$ for all small~$z$.
+\end{lemma}
+
+\section{One absolute value: proof of Theorem~\ref{thm:A}}
+
+For $d=3,4$ write $m_{ij}=\max\{x_i,x_j\}=\frac{x_i+x_j}2+\frac{|x_i-x_j|}2\in\RO$. Then
+\[
+\MAX_3=\tfrac12(m_{01}+x_2)+\tfrac12|m_{01}-x_2|,\qquad
+\MAX_4=\tfrac12(m_{01}+m_{23})+\tfrac12|m_{01}-m_{23}|.
+\]
+Now let $d\ge5$ and suppose $\MAX_d=h+c|g|$.
+
+\emph{Step 0 (setup).}
+\begin{itemize}[leftmargin=*]
+\item By Lemma~\ref{lem:hom} we may assume $h,g\in\ROh$. By Lemma~\ref{lem:Y}, $c\ne0$ and $g\not\equiv0$.
+\item Put $A=h+cg$ and $B=h-cg$. Then $\MAX_d(x)\in\{A(x),B(x)\}$ for every~$x$.
+\item Let $U_A=\{A=\MAX_d\}$ and $U_B=\{B=\MAX_d\}$. These are closed, with $U_A\cup U_B=\R^d$.
+\item Write $A=\ell_A+E_A$ and $B=\ell_B+E_B$. Let $W=\max-\min$.
+\end{itemize}
+
+\emph{Step 1 (self-antipodal points).}
+\begin{itemize}[leftmargin=*]
+\item If $x,-x\in U_A$, then $2\ell_A(x)=A(x)-A(-x)=\max x+\min x$.
+\item For an unordered pair $\{p,q\}$, let $C_{pq}$ be the closed cone of points with
+  $\{x_p,x_q\}=\{\max x,\min x\}$.
+  On $C_{pq}$ we have $\max x+\min x=x_p+x_q$.
+\item These linear forms are distinct, so $2\ell_A=x_p+x_q$ for at most one pair $\pi_A$. Similarly
+  $\pi_B$ for~$B$.
+\item Let $G=\R^d\setminus(C_{\pi_A}\cup C_{\pi_B})$ (omitting undefined terms). It is open and $G=-G$.
+\item Every $x\in G$ lies in some $C_{pq}$ with $\{p,q\}\notin\{\pi_A,\pi_B\}$. Hence
+  $U_A\cap(-U_A)\cap G$ lies in the finite union $Z_A$ of the hyperplanes
+  $\{2\ell_A=x_p+x_q\}$, $\{p,q\}\ne\pi_A$. Define $Z_B$ likewise.
+\end{itemize}
+
+\emph{Step 2 (pairing).}
+\begin{itemize}[leftmargin=*]
+\item Let $x\in G\setminus(Z_A\cup Z_B)$ with $x\in U_A$. Then $-x\notin U_A$, so $-x\in U_B$.
+\item From $A(x)=\max x$ and $B(-x)=-\ell_B(x)+E_B(x)=-\min x$ we get
+  \[\psi(x):=E_A(x)+E_B(x)=W(x)+\lambda(x),\qquad \lambda:=\ell_B-\ell_A.\]
+\item Symmetrically, $\psi=W-\lambda$ at points of $U_B$ in $G\setminus(Z_A\cup Z_B)$.
+\item The closed sets $F_\pm=\{\psi-W=\pm\lambda\}$ therefore cover the dense subset
+  $G\setminus(Z_A\cup Z_B)$ of~$G$, hence all of~$G$.
+\item Put $\Lambda=\{\lambda=0\}$ if $\lambda\not\equiv0$ (a hyperplane) and $\Lambda=\emptyset$ if $\lambda\equiv0$.
+  If $\lambda\equiv0$, then $W=\psi$ on~$G$.
+  If $\lambda\not\equiv0$, then $F_+\cap F_-\subseteq\Lambda$. On each connected component of the open set
+  $G\setminus\Lambda$, the two relatively closed sets $F_\pm$ are disjoint and cover it, so one of them is
+  the whole component, and $W$ equals $\psi-\lambda$ or $\psi+\lambda$ there.
+\item Either way, $W$ agrees near every point of $G\setminus\Lambda$ with an $\RO$ function whose
+  jumps equal those of~$\psi$, because $\lambda$ is linear.
+\end{itemize}
+
+\emph{Step 3 (contradiction).}
+\begin{itemize}[leftmargin=*]
+\item Fix $\{a,b\}$ with $H_{ab}\ne\Lambda$; this is possible since $\Lambda$ is empty or a single
+  hyperplane, and there are $\binom d2\ge10$ hyperplanes $H_{ab}$.
+\item By Lemma~\ref{lem:jump}, $J_{H_{ab}}W$ is constant on $H_{ab}\cap(G\setminus\Lambda)$ off a finite
+  union of proper affine subspaces.
+\item But $J_{H_{ab}}W=\sqrt2$ at max-ties with a unique minimum, and $J_{H_{ab}}W=0$ at middle ties.
+\item So it suffices to find nonempty relatively open subsets of $H_{ab}\cap G$ of both kinds.
+  Removing $\Lambda\cap H_{ab}$ (a proper affine subspace of $H_{ab}$ or empty) and the exceptional set
+  of Lemma~\ref{lem:jump} keeps them nonempty.
+\end{itemize}
+
+\emph{Step 4 (counting).}
+\begin{itemize}[leftmargin=*]
+\item \emph{Max-tie with minimum at $q\notin\{a,b\}$.} Such a point lies in $G$ iff neither
+  $\{a,q\}$ nor $\{b,q\}$ is excluded. Each excluded pair rules out at most one $q$, and there
+  are $d-2\ge3$ choices of~$q$.
+\item \emph{Middle tie with maximum at $p$ and minimum at $q$, $p,q\notin\{a,b\}$.} The $d-2\ge3$
+  indices give at least three pairs $\{p,q\}$, and at most two are excluded.
+\item In both cases the admissible points form nonempty relatively open subsets of $H_{ab}$. \qed
+\end{itemize}
+
+\begin{remark}
+For $d=4$ the counting in Step~4 can fail. If $\{\pi_A,\pi_B\}=\{\{0,1\},\{2,3\}\}$, then every
+hyperplane $H_{ab}$ lacks one of the two kinds of points. This is precisely the shape of the
+identity for $\MAX_4$ above: there $A=m_{01}$ and $B=m_{23}$, so $2\ell_A=x_0+x_1$ and $2\ell_B=x_2+x_3$.
+\end{remark}
+
+\section{Antipodal strata: proof of Theorem~\ref{thm:B}}
+
+Let $B_T=-L_T$ be the set where the bottom tie is exactly $T$, and
+$V_T=\{x:x_i=x_{i'}\ \forall i,i'\in T\}$. Then $B_T$ is a nonempty open subset of the linear
+space~$V_T$.
+
+\begin{lemma}[antipodal strata]\label{lem:main}
+Let $m\ge1$ and $D\ge1$ with $\mu(\MAX_D)\ge m$. Then $\mu(\MAX_d)\ge m+1$ for every $d\ge D+3$.
+\end{lemma}
+
+\begin{proof}
+Suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$.
+\begin{itemize}[leftmargin=*]
+\item By Lemma~\ref{lem:hom} we may assume $h,g_k\in\ROh$. Write $g_k=\ell_k+E_k$ (linear plus even).
+\item Fix $T\subseteq[d]$ with $|T|=D$, and three indices $a,b,c\notin T$.
+\end{itemize}
+
+\emph{(i) Every $g_k$ vanishes on $L_T$.}
+\begin{itemize}[leftmargin=*]
+\item Let $q\in L_T$ and suppose $g_k(q)\ne0$ for some~$k$.
+\item By Lemmas~\ref{lem:germ} and~\ref{lem:maxgerm}, $\max_{i\in T}z_i=H(z)+\sum_{k\in K}c_k|G_k(z)|$
+  for small $z$, with $|K|\le m-1$ and $H,G_k\in\ROh$. By homogeneity this holds for all $z\in\R^d$.
+\item Restricting to $z\in\R^T$ (Lemma~\ref{lem:restr}) gives $\mu(\MAX_D)\le m-1$, a contradiction.
+\end{itemize}
+
+\emph{(ii) On $B_T$ every $g_k$ is linear.}
+\begin{itemize}[leftmargin=*]
+\item If $x\in B_T$, then $-x\in L_T$, so by~(i) $0=g_k(-x)=-\ell_k(x)+E_k(x)$.
+\item Hence $g_k(x)=\ell_k(x)+E_k(x)=2\ell_k(x)$, and so
+  \[\MAX_d(x)=\varphi(x):=h(x)+2\sum_{k}c_k|\ell_k(x)|\qquad(x\in B_T),\]
+  where $\varphi\in\RO$ because $|\ell_k|=\sigma(\ell_k)+\sigma(-\ell_k)$.
+\end{itemize}
+
+\emph{(iii) Contradiction.}
+\begin{itemize}[leftmargin=*]
+\item Parametrize $V_T$ by $\iota(s,y)=s\ones_T+\sum_{j\notin T}y_je_j$. Then
+  $\iota^{-1}(B_T)=\{y_j>s\ \forall j\}$, and there $\MAX_d\circ\iota=\max_jy_j$.
+\item At $y^0$ with $s=0$, $y^0_a=y^0_b=y^0_c=1$ and all other $y^0_j=\frac12$, the function
+  $\MAX_d\circ\iota$ coincides near $y^0$ with $\max\{y_a,y_b,y_c\}$.
+\item It also coincides there with $\varphi\circ\iota\in\RO$, which contradicts Lemma~\ref{lem:Y}.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+\begin{itemize}[leftmargin=*]
+\item By Lemma~\ref{lem:restr}, $\mu(\MAX_d)$ is nondecreasing in~$d$.
+\item Base cases: $\mu(\MAX_3)\ge1$ (Lemma~\ref{lem:Y}) and $\mu(\MAX_5)\ge2$ (Theorem~\ref{thm:A}).
+\item Claim: $\mu(\MAX_{3m+2})\ge m+1$ for all $m\ge1$. The case $m=1$ is Theorem~\ref{thm:A}. If the
+  claim holds for $m$, then Lemma~\ref{lem:main} with $D=3m+2$ gives $\mu(\MAX_{3m+5})\ge m+2$.
+\item For $d\ge5$ take $m=\lfloor(d-2)/3\rfloor$. Then $\mu(\MAX_d)\ge m+1=\lfloor(d+1)/3\rfloor$.
+  For $d=3,4$ the bound reads $\mu\ge1$.
+\item Starting instead from $\mu(\MAX_3)\ge1$ alone, the same induction with $D=3m$ gives
+  $\mu(\MAX_{3m})\ge m$, i.e.\ $\mu(\MAX_d)\ge\lfloor d/3\rfloor$.
+\end{itemize}
+\end{proof}
+
+\begin{remark}
+Lemma~\ref{lem:main} with $D=3$ already gives $\mu(\MAX_d)\ge2$ for $d\ge6$, i.e.\ an
+elementary proof of Theorem~\ref{thm:A} for $d\ge6$. The argument of \S3 is needed only for
+$d=5$, where it gains one unit in the final bound.
+\end{remark}
+
+\section{Networks: proof of Theorem~\ref{thm:C}}
+
+\begin{proof}
+\emph{(a)} By Lemma~\ref{lem:hom}, $\MAX_d=\sum_{k=1}^{w_2}c_k\sigma(G_k)$ with $G_k\in\ROh$.
+\begin{itemize}[leftmargin=*]
+\item Since $\MAX_d(\ones)=1$, some $G_{k_0}(\ones)>0$.
+\item Write $\sigma(G)=\frac12G+\frac12|G|$ and apply Lemma~\ref{lem:germ} at $q=\ones$. Then
+  $K=\{k:G_k(\ones)=0\}$ does not contain $k_0$.
+\item Since $\MAX_d(\ones+z)=1+\MAX_d(z)$, we get $\MAX_d=H+\sum_{k\in K}\frac{c_k}2|G_k'|$ near $0$, hence
+  everywhere by homogeneity. So $\mu(\MAX_d)\le w_2-1$.
+\end{itemize}
+
+\emph{(b)} Apply Lemma~\ref{lem:germ} directly to $N$ at $q=t\ones$, and use
+$\MAX_d(t\ones+z)=t+\MAX_d(z)$. This gives $\mu(\MAX_d)\le w_2$.
+Affine skip connections from the input and from the first hidden layer only add an $\RO$ term
+to the output, which is absorbed into~$h$.
+\end{proof}
+
+\section{Remarks and open problems}\label{sec:remarks}
+
+\begin{enumerate}[leftmargin=*]
+\item \emph{Sanity checks.} The repository contains an exact network of widths $(16,8)$ for
+  $\MAX_5$, verified by exact rational arithmetic on all $120$ chambers.
+  On this network the number of $G_k$ vanishing on $L_T$ is $2,6,6$ for $|T|=3,4,5$.
+  The germ argument (Lemmas~\ref{lem:germ}, \ref{lem:maxgerm}) predicts that at least
+  $\mu(\MAX_{|T|})$ of them vanish there, i.e.\ at least $1,1,2$. The proof of Theorem~\ref{thm:C}(a)
+  needs some $G_k$ to be positive on the diagonal, and this holds.
+\item \emph{Where the bound is lost.} Lemma~\ref{lem:main} follows a single chain of strata,
+  and each additional absolute-value term costs three coordinates. Any argument that splits
+  $\MAX_d$ into independent blocks (superadditivity of $\mu$) stays linear. A superlinear bound
+  needs an idea that couples many strata at once.
+\item \emph{Exactness is essential.} Two hidden layers of width $d^2$ suffice for arbitrarily good
+  $L^2$-approximation of $\MAX_d$ with respect to continuous distributions \cite{SRV24}
+  (as summarized in \cite[\S1]{Saf26}). So an argument that survives approximation cannot prove
+  more than $w_2\gtrsim d^2$; the conjectured $\Omega(d^2)$ would be exactly that ceiling.
+  Our argument reads off germs of the network at tie strata and uses exactness essentially.
+  Exactness already matters for the first width: $L^2$-closure needs first width only
+  $\binom d2-\lfloor d^2/4\rfloor\approx d^2/4$ for $d\ge14$, whereas exact computation needs
+  $\binom d2-\lfloor 4d/3\rfloor\approx d^2/2$ \cite{Lu26}.
+\end{enumerate}
+
+\begin{question}
+Is $w_2(\MAX_d)$ superlinear in $d$? Is it $\Omega(d^2)$? What are the exact values for $d=5,6$?
+Currently $3\le w_2(\MAX_5)\le8$ and $3\le w_2(\MAX_6)\le41$.
+\end{question}
+
+\begin{thebibliography}{BHRSY26}
+\bibitem[BBHSY26]{BBHSY26} E.~Bakaev, F.~Brunck, C.~Hertrich, J.~Stade, A.~Yehudayoff,
+  \emph{Better neural network expressivity: subdividing the simplex}, STOC 2026, 500--507;
+  arXiv:2505.14338.
+\bibitem[BHRSY26]{BHRSY26} F.~Brunck, C.~Hertrich, K.~Rue{\ss}, J.~Stade, A.~Yehudayoff,
+  \emph{Two ReLU layers is all you need}, arXiv:2610.28587 (v2, Nov.~2026).
+\bibitem[Che26]{Che26} P.~Cheng, \emph{Integral multipliers and arithmetic obstructions for
+  two-hidden-layer ReLU maxima}, arXiv:2611.27018 (Nov.~2026).
+\bibitem[HBDSS23]{HBDSS23} C.~Hertrich, A.~Basu, M.~Di~Summa, M.~Skutella,
+  \emph{Towards lower bounds on the depth of ReLU neural networks},
+  SIAM J.\ Discrete Math.\ 37(2) (2023), 997--1029.
+\bibitem[HHL23]{HHL23} C.~Haase, C.~Hertrich, G.~Loho,
+  \emph{Lower bounds on the depth of integral ReLU neural networks via lattice polytopes},
+  ICLR 2023; arXiv:2302.12553.
+\bibitem[Lu26]{Lu26} S.~Lu, \emph{Sharp closure thresholds for two-hidden-layer ReLU networks},
+  preprint v1, Sept.~2026, doi:10.5281/zenodo.22728502.
+\bibitem[Myr26]{Myr26} D.~Myrisiotis, \emph{A hand-checkable proof that two hidden ReLU layers
+  compute the maximum of six numbers}, arXiv:2610.04256 (Oct.~2026).
+\bibitem[Rue26]{Rue26} K.~Rue{\ss} et al., \emph{Shallower ReLU network representations via exact
+  linear algebra}, arXiv:2607.21651 (2026).
+\bibitem[Saf26]{Saf26} I.~Safran, \emph{A depth hierarchy for computing the maximum in ReLU
+  networks via extremal graph theory}, COLT 2026, PMLR 336, 5721--5742; arXiv:2601.01417.
+  (Theorem numbers follow the arXiv version; in the PMLR version Thm.~2.1 is Thm.~3.)
+\bibitem[SRV24]{SRV24} I.~Safran, D.~Reichman, P.~Valiant,
+  \emph{How many neurons does it take to approximate the maximum?}, SODA 2024, 3156--3183; arXiv:2307.09212.
+\bibitem[WB26]{WB26} Z.~Wang, A.~Basu, \emph{Representing MAX functions using
+  two-hidden-layer ReLU networks}, arXiv:2608.25221 (Aug.~2026).
+\bibitem[Zim26]{Zim26} J.~P.~Zimmermann, \emph{Two hidden layers suffice: the caterpillar net},
+  arXiv:2610.26795 (Oct.~2026); Lean code at
+  \url{https://github.com/JayPiZimmermann/Max_Caterpillar}.
+\end{thebibliography}
+
+\end{document}
