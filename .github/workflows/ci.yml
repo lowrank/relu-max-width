@@ -74,6 +74,7 @@ jobs:
           python verify.py 6 dih_24
           python stratacheck.py
           python comb.py
+          python verify_L.py
 
   paper:
     name: Build the paper

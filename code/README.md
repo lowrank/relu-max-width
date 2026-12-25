@@ -19,6 +19,12 @@ Stored results:
 - `net_5_triv_24.npz`: the corresponding network, max_5(x) = w3 · relu(W2 · relu(W1 x)). W1 is 16×5, W2 is 8×16, w3 has length 8, so the widths are (16, 8).
 - `milp[c]_6_dih_24.npy`: the d = 6 identity, 39 gates plus L, so w₂ = 41. `verify.py 6 dih_24` prints `PASS`.
 
+## Proof checks
+
+| File | What it proves |
+|---|---|
+| `verify_L.py` | The finite identity (★) behind the local statement (L) of `notes/superlinear.md` §10: for every star and every reduced additive neuron on 5 elements, content = Σ_π κ(sign pattern)·\|pivot\|. It checks all 1701 faces of the resonance arrangement exactly, and certifies the face list complete with Zaslavsky's formula on all 117 flats. Prints `PASS` in about 35 s. |
+
 ## Sanity checks of the theory
 
 These are checks, not proofs.

@@ -353,7 +353,7 @@ which serve a fraction ~|U|/d of all flags. Two statements would then give d²:
 For |U| = 5, take a uniformly random flag (U, ρ). Let V_g be the event g ∈ N(U,ρ), and Q_g the
 event that g|_{2^U} is not cheap.
 
-**(L)** Every braid-model network for max₅ contains a mixed neuron that is neither a star nor
+**(L)** (**proved, §10**) Every braid-model network for max₅ contains a mixed neuron that is neither a star nor
 linear. Equivalently, a cancelling (closed) system of stars and linear neurons has no degree-5
 content.
 
@@ -428,7 +428,109 @@ W = [d]∖U and β_c = α_c + q(U,c). Then V means: g(U) = 0, and every new elem
     extensions of the forced orientation.
 
 **Status.** Ω(d²) in the braid model now reduces to:
-- (L), a finite statement on five elements, with strong LP evidence;
+- (L), a finite statement on five elements, with strong LP evidence (**proved in §10**);
 - (C), an anti-concentration/entropy lemma for random flags, proved for star-supported neurons.
 
-Neither is proved in general.
+
+## 10. (L) is proved: a certificate for the cancellation (2026-12-25, later)
+
+**Theorem L.** A closed system of stars and reduced linear neurons on [5] (conforming neurons
+allowed as well) has degree-5 content 0. Hence every braid-model network for max₅ has a mixed
+neuron that is neither a star nor linear. With §9, braid-model w₂ ≥ d²/C now follows from
+**(C) alone**.
+
+**Chain vectors.** For a chamber π = (π₁, …, π₅) put S_j = {π₁, …, π_j} and
+v_g(π) = (g(S₁), …, g(S₄)) ∈ R⁴. On π, L(g) is the linear form with these chain values. So:
+- two neurons are proportional on π iff their chain vectors are;
+- a neuron is mixed on π iff v_g(π) has entries of both signs.
+
+Condition (II) says: on each π, for each line ℓ ⊂ R⁴, the mixed neurons with v_k(π) = λ_k u ∈ ℓ
+satisfy Σ c_k |λ_k| = 0.
+
+**Certificate lemma (trivial).** Suppose Y : R⁴ → R is even and 1-homogeneous
+(Y(λv) = |λ|Y(v)), vanishes on non-mixed vectors, and satisfies
+
+  (★) content(g) = Σ_{π∈S₅} Y(v_g(π)) for every g in a class 𝒦.
+
+Then every closed system built from 𝒦 and conforming neurons has content 0.
+
+*Proof.* Conforming neurons have content 0 (GHL), and Y vanishes on all their chains. So
+Σ_k c_k content(g_k) = Σ_π Σ_ℓ Y(u_ℓ) · Σ_{k∈ℓ} c_k|λ_k| = 0. ∎
+
+**The certificate.** Y(v) = κ(sgn v) · |first nonzero entry of v|, where κ depends only on the
+sign pattern (mod ±), and κ = 0 on non-mixed patterns.
+- *Generic patterns.* Suppose v₁ ≠ 0 and there are no zeros before the last nonzero entry v_m.
+  Then κ is linear in the indicators:
+
+    Y(v) = (v₁/24) · Σ_{j≤m} c_j^{(m)} [v_j > 0],
+    c^{(4)} = (1, −6, 9, −4),  c^{(3)} = (3, −6, 3),  c^{(2)} = c^{(1)} = 0.
+
+  Each c^{(m)} sums to 0, so Y is even and vanishes on non-mixed chains.
+- *Leading zero* (v₁ = 0): Y = 0.
+- *Interior zeros* (a zero followed by a later nonzero entry): an explicit table of 7 values,
+  free up to 3 parameters (code/verify_L.py, K24).
+
+**Proof of (★) in the generic case (by hand).** Two tools.
+- *Euler.* If f is additive on a down-closed family, then
+  σ(f(S)) = Σ_{a∈S} f({a}) [f(S) > 0] there.
+- *Counting.* #{π : π₁ = a, S_j = S} = (j−1)!(5−j)!.
+
+1. *Linear α, all proper subset sums nonzero.* Write Σ_k = Σ_{|S|=k} σ(α(S)). Then
+
+     Σ_π Y = (1/24) Σ_j c_j^{(4)} (j−1)!(5−j)! Σ_j = Σ₁ − (3/2)Σ₂ + (3/2)Σ₃ − Σ₄.
+
+   Complementation, σ(α(Sᶜ)) = σ(−α(S)) = σ(α(S)) − α(S), together with Σ_{|S|=k} α(S) = 0,
+   gives Σ_k = Σ_{5−k}. So Σ_π Y = 0.
+   - The same symmetry gives content(α) = −content(α) = 0. *Linear neurons have no top content
+     in odd dimension.*
+2. *Star (b,w), all w(S) ≠ 0.* On chambers with b = π_{m+1} the chain is
+   (w(S₁), …, w(S_m), 0, …, 0), so c^{(m)} applies.
+   - For every m ≥ j: #{π : π₁ = a, S_j = S, b = π_{m+1}} = (j−1)!(4−j)!.
+   - Hence the weight of S is (j−1)!(4−j)! · Σ_{m≥j} c_j^{(m)} = (6,2,2,6)·(4,−12,12,−4)
+     = 24(1,−1,1,−1).
+   - So Σ_π Y = Σ_{S∌b} (−1)^{|S|+1} σ(w(S)) = content(g).
+3. *Trailing-zero boundary cases.*
+   - Star with Σw = 0: chambers with b last now use c^{(3)}. The discrepancy is
+     (Σ₁ − Σ₃)/2, which vanishes by complementation within [5]∖b.
+   - Linear α with one α_e = 0: chambers with e last use c^{(3)}. The two sums cancel
+     term by term.
+4. *Interior zeros* (w(S) = 0 or α(S) = 0 for some 2 ≤ |S| ≤ 3). Both sides of (★) are linear
+   on each face of the resonance arrangement {w(S) = 0 : S ⊆ [4]}.
+   - `code/verify_L.py` checks (★) exactly on all 1701 faces (370 regions, 117 flats), for stars
+     and for linear neurons. Each face has an exact rational witness, and the face list is
+     certified complete by Zaslavsky's formula on every flat.
+   - Output `PASS`, 35 s. It is now part of CI.
+
+**The coefficients are forced.**
+- The linear identities allow c_j^{(4)}(j−1)!(5−j)! = (24+u, −24−t, 24+t, −24−u). (The two
+  complement relations Σ₁ = Σ₄ and Σ₂ = Σ₃ are the only freedom.)
+- Vanishing on non-mixed chains: 3(24+u) = 2(24+t).
+- The star identity at |S| = 4: c₄^{(4)} = −4.
+- Hence u = 0, t = 12, and c^{(4)} = (1, −6, 9, −4). Then c^{(3)}, c^{(2)} follow up to a
+  parameter x, which degenerate linear neurons force to 0.
+- A least-squares fit over all sign patterns found the same values: unique on generic patterns,
+  3 free parameters on interior-zero patterns.
+
+**What the certificate means.** It is Euler's formula for additive functions plus
+complementation, normalised so that non-mixed chains get weight 0.
+- Stars and linear forms are exactly the quadratic neurons that are additive on a down-closed
+  family (the sets avoiding b) and zero elsewhere.
+- (★) fails for every other natural family tested: co-stars Σ w_c(x_b − x_c)₊ (56% of random
+  instances), star + linear (87%), star + star with different centres (79%), random quadratics
+  (91%).
+- This matches the d = 5 identity, whose two non-cheap neurons are sums of two tripod stars.
+- So the cheap class of §9 cannot be enlarged with this certificate. Co-stars are harmless for
+  (C) anyway: a co-star lies in N(U,ρ) only if all its leaves lie in U.
+
+**Side facts found on the way** (scratch fullsupp.py, minsys.py).
+- In the R = 2 dictionary, the only full-support neurons in closed systems are stars with Σw = 0.
+  The minimal such system is the antisymmetrisation Σ_{τ∈S₅} sgn(τ) σ(G∘τ) of a single star
+  with weights (2,1,−1,−2). Any antisymmetric braid-linear function has f ≡ 0, so its content
+  is trivially 0.
+- The gadgets Γ_α of §9 have nonzero content individually. The certificate shows how their
+  contents cancel: chamber by chamber, through (II), with no global pairing argument.
+
+**Status.** In the braid model:
+- (L) is proved: hand proof for generic weights, exact finite check for the degenerate faces;
+- Ω(d²) ⟸ (C);
+- (C) is proved for star-supported neurons. The general case is the remaining gap.
