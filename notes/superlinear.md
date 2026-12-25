@@ -534,3 +534,114 @@ complementation, normalised so that non-mixed chains get weight 0.
 - (L) is proved: hand proof for generic weights, exact finite check for the degenerate faces;
 - Ω(d²) ⟸ (C);
 - (C) is proved for star-supported neurons. The general case is the remaining gap.
+
+## 11. Progress on (C) (2026-12-25, later)
+
+**Setting.** Fix U and realise ρ by i.i.d. uniform labels λ_v on W. Element c is inserted
+validly iff β_c + q(c, R_c) = 0, where R_c = {v ∈ W : λ_v < λ_c}. Only the W-neighbours of c
+matter, and crossing a neighbour's label changes the left side by q ≠ 0.
+
+**Lemma 1\* (conditional product bound; proved).** Take any X ⊆ W and fix λ_X. Let I ⊆ W∖X be
+a set of vertices, each with a neighbour in W∖X, pairwise at distance ≥ 3 in Γ[W∖X]. Then
+
+  P(V | U, λ_X) ≤ Π_{c∈I} (1 − 1/(4 deg_W c)).
+
+*Proof.*
+- As λ_c varies, c's condition is constant on the cells cut out by the labels of its
+  W-neighbours. These labels are random for neighbours outside X and fixed for those in X.
+- The two cells adjacent to the label of a random neighbour v cannot both be valid.
+- Given the other cut points J₁, …, J_{k+1}, the label λ_v is uniform, so the missing mass is
+  at least E[distance to the nearest cut point] = Σ|J_i|²/4 ≥ 1/(4 deg_W c).
+- The label sets {c} ∪ N_{W∖X}(c) are disjoint for c ∈ I, so the events are independent.
+  (A Monte-Carlo check shows the constant is tight.) ∎
+
+The unconditional Lemma 1 of §9 gets 2/3 per vertex, from exchangeability of the gaps.
+
+**Lemma H (hub cost without logarithm; proved).** Take h ∈ W, any X ⊆ W∖h with λ_X fixed, and
+L ⊆ N_W(h)∖X such that the sets {c} ∪ (N_W(c)∖(X∪{h})), c ∈ L, are pairwise disjoint. Then
+P(V | U, λ_X) ≤ 2/|L|.
+
+*Proof.*
+1. Each c ∈ L requires h absent (r_c = A) or present (r_c = P), never both, since q_ch ≠ 0.
+   The requirement is a function of λ_c and the labels of its own outer neighbourhood.
+2. Given λ_h = t, the events are independent. So P(V | λ_h = t) ≤ Π(1 − x_c(t)), with
+   x_c(t) = P(λ_c < t, r_c ≠ A) + P(λ_c > t, r_c ≠ P).
+3. For t < t′, every λ_c ∈ (t, t′) is counted in x_c(t) or in x_c(t′). So, with X(t) = Σ_c x_c(t),
+   X(t) + X(t′) ≥ |L| · |t − t′|.
+4. Hence the set {X ≤ K} has measure ≤ 2K/|L|, and ∫₀¹ e^{−X} = ∫₀^∞ e^{−K} |{X ≤ K}| dK ≤ 2/|L|. ∎
+
+This recovers Lemma 2 of §9 (1/(D+1)) up to a factor 2. It does not need an induced star, and
+other hubs can be absorbed into X.
+
+**Prop. C1 (bounded degree; proved).** If max deg Γ ≤ Δ, then P(V∩Q) ≤ C(1+Δ)⁴/d².
+
+*Proof.*
+1. V∩Q forces q|_U ≠ 0, otherwise g|_U is reduced linear. Let M be the set of non-isolated
+   vertices and m = |M|. Then |U∩M| ≥ 2, which has probability ≤ 10m²/(d(d−1)).
+2. Given U, Γ_W has ≥ m − 5 − 5Δ non-isolated vertices. A greedy distance-3 choice gives
+   |I| ≥ (m − 5 − 5Δ)/(1 + Δ²), and Lemma 1 gives P(V | U) ≤ (2/3)^{|I|}.
+3. Maximise m² (2/3)^{(m−5−5Δ)/(1+Δ²)} over m. ∎
+
+**Prop. C2 (all high-degree vertices in U; proved).** Let H = {deg > Δ}. Then
+P(V ∩ Q ∩ {H ⊆ U}) ≤ C(1+Δ)⁴/d².
+
+*Proof.*
+- |H| ≥ 2: the bound is 20/d².
+- |H| = 0: this is C1.
+- |H| = 1, H = {b}. Put δ_c = α_c + q_bc. Let M′ be the non-isolated vertices of Γ − b, and
+  E = {c ∉ M′ ∪ b : δ_c ≠ 0}.
+  - V forces E ⊆ U, because such c has no W-neighbour and its condition reads δ_c = 0.
+  - If U∖b misses E ∪ M′, then g|_U = (1 − s_b)ψ + α_b s_b, and g(U) = 0 forces α_b = 0, so
+    g|_U is a star.
+  - So Q forces U∖b to meet E or M′. The first case costs ≤ 20/d². The second costs
+    ≤ (5/d)(4m′/d)(2/3)^{(m′−4−4Δ)/(1+Δ²)}, by Lemma 1 on Γ′_W. ∎
+
+**Prop. C3 (one hub plus bounded degree; proved).** Suppose Γ = star(b) ∪ Γ′, where Γ′ has
+max degree ≤ Δ and b has arbitrary degree. Then P(V∩Q) ≤ C(1+Δ)⁶/d².
+
+*Proof.*
+- b ∈ U: this is C2 with threshold Δ + 1.
+- b ∈ W: Q needs a Γ′-edge inside U, so |U∩M′| ≥ 2. Condition on λ_b (X = {b}). Lemma 1\*
+  charges each vertex of a distance-3 set of Γ′_W at least 1/(4(Δ+1)), and
+  |I| ≥ (m′ − 5 − 5Δ)/(1+Δ²).
+- So P ≤ 10m′²/d² · exp(−(m′ − 5 − 5Δ)/(4(Δ+1)(1+Δ²))) ≤ C(1+Δ)⁶/d². ∎
+
+With §9: braid-model networks whose mixed second-layer neurons all have this shape (one hub plus
+a Δ-sparse remainder, which includes stars and linear forms) need w₂ ≥ c d²/(1+Δ)⁶.
+
+**Relocation lemma (proved; no structure of g needed).** Write the flag as a permutation τ, with
+U = {τ₁, …, τ₅} and P_s = {τ₁, …, τ_s}, and put μ_x(s) = α_x + q(x, P_s∖x).
+- Take x at position p and p′ > p. Moving x to position p′ gives a valid flag iff μ_x vanishes
+  on (max(p,5), p′]. (The new prefix sets are P_{s}∖x, and g(P_s∖x) = −μ_x(s).)
+- If μ_x(p′) ≠ 0, the moved flag's last failure is at level p′ − 1. This identifies x and p′
+  from the moved flag alone.
+
+**Double switching (proved).** Call x ∈ U *loud* if N_x = #{s ∈ [6,d] : μ_x(s) ≠ 0} ≥ cd. Then
+
+  P(V ∩ {U has two loud elements}) ≤ 20/(c²d² − cd).
+
+*Proof.*
+1. Move the two loudest elements x, y ∈ U to positions where their μ is nonzero. This gives
+   ≥ c²d² − cd target flags.
+2. From a target flag, the last failure identifies the later of the two moved elements. Undo
+   that move; the last failure of the result identifies the other one.
+3. The only ambiguity is which two elements of the new U were ρ₁ and ρ₂, at most 20 choices. ∎
+
+**What remains for (C).**
+1. *Dense high-degree cores in W.* Lemma H needs ≫ Δ² low-degree private neighbours, and
+   Lemma 1\* loses when a vertex has many fixed (hub) neighbours. One needs either a multi-scale
+   choice of Δ or a separate bound for dense cores, which are very constrained but not yet
+   handled.
+2. *Non-cheap valid flags with at most one loud element in U.* The second special element is
+   then quiet because early W-elements compensate it.
+   - Example: a star at b ∈ U, a defect e ∈ U and y ∈ W with δ_e = −q_ey and δ_y = −q_ye. Here
+     μ_e = 0 exactly after y arrives, and P(V∩Q) ≈ P(b, e ∈ U) is still ≈ 20/d².
+   - Moving y later is a valid relocation that makes e loud. This is a transport argument from
+     few-loud to two-loud flags. The general version needs a description of quiet elements.
+3. Losses of polylog d, or even d^ε, would already give a superlinear braid-model bound.
+
+**Status (braid model).**
+- (L) is proved (§10).
+- (C) is proved for bounded degree, for all high-degree vertices in U, and for one hub plus
+  bounded degree.
+- The general (C) is open, and it is the only remaining step to w₂ = Ω(d²) in the braid model.
