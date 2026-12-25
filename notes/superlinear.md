@@ -829,7 +829,7 @@ is the inequality in item 3: witnesses in U against φ of the rest.
 - For a reflected neuron, P(V | U) = Π_K φ(K) over the components K of Γ − U, with β ≡ 0 except
   β_y = c (§12, items 1–2).
 
-**Conjecture Φ′.** There is C₀ with φ_β(K) ≤ C₀/e(K) for every connected K with an edge and every
+**Conjecture Φ′ (now proved with C₀ = 3: Theorem Ψ′, §15).** There is C₀ with φ_β(K) ≤ C₀/e(K) for every connected K with an edge and every
 β that vanishes off a single vertex.
 
 **Theorem H2 (two-level hub argument; proved).** If Φ′ holds, then every reflected neuron on
@@ -1047,8 +1047,123 @@ the first superlinear bound.
   - The maxima: per-vertex count ≤ 1.25, LI ratio 1, φ/ψ 1.
   - No violation of the 4/3 bound or of the theorem.
 
-**What remains for d².**
+**What remains for d².** (Superseded: §15 proves exponent 1, with a potential that also counts
+unbalanced pendant vertices.)
 - Φ′ (exponent 1) would give w₂ = Ω(d²) by the same chain.
 - One-step peeling cannot reach it. The windmill configurations are exactly where φ is far below
   ψ (φ = 0 there), so a two-step argument might.
 - Any exponent θ ∈ (3/4, 1] gives w₂ = Ω(d^{2θ}).
+
+## 15. Φ′ is true, and the braid model needs w₂ = Ω(d²) (2026-12-25, later)
+
+§14 lost the exponent at one configuration. Removing a fixer leaves its triangle partner as a
+pendant leaf, and the potential e + u charges that leaf only once. Charging unbalanced pendant
+vertices twice fixes this, and then exponent 1 goes through with no Bernoulli loss.
+
+Notation: ℓ(K) is the number of unbalanced vertices of degree 1, and X(K) = e(K) + u(K) + ℓ(K).
+X is additive over components.
+
+**Theorem Ψ′ (proved).** Let K be a weighted graph, and let β vanish off at most one vertex y. Then
+
+  φ_β(K) ≤ Π_{components C} 3/(3 + e(C) + u(C) + ℓ(C)) ≤ 3/(3 + e(K)).
+
+Equality holds for every star K_{1,D} with β ≡ 0 and balanced centre (φ = 1/(D+1)), and for a
+single edge with β at one end (φ = 1/2).
+
+*Proof.* Put ψ(S) = Π_C 3/(3 + X(C)).
+1. *Induction.* This is exactly as in §14: the backward recursion keeps β, so it suffices to prove
+   LI, Σ_{v balanced in K} ψ(K − v) ≤ k·ψ(K), for connected K with k ≥ 2 vertices. Write B and U
+   for the balanced and unbalanced vertices, X = X(K), X_v = X(K − v), and d_w = deg w.
+2. *Merging.* Π(1 + x_C/3) ≥ 1 + Σx_C/3 gives ψ(K − v) ≤ 3/(3 + X_v). Since k = |B| + u, LI
+   follows from
+
+     R := Σ_{v∈B} (X − X_v)/(3 + X_v) ≤ u.
+
+3. *Exact bookkeeping.* Fix v ∈ B, and say v *fixes* w ∈ N(v) ∩ U if w is balanced in K − v
+   (f_vw = 1).
+   - Vertices not adjacent to v keep their degree and status.
+   - A balanced neighbour x becomes unbalanced, with degree d_x − 1. Its net change in X is
+     −1 + 1 + [d_x = 2].
+   - An unbalanced neighbour w changes X by −1 − f_vw − [d_w = 1] + [d_w = 2, f_vw = 0].
+
+   Hence
+
+     X − X_v = Σ_{w ∈ N(v)∩U} c_vw − a_v,
+
+   with c_vw = 1 + f_vw + [d_w = 1] − [d_w = 2, f_vw = 0] and a_v = #{x ∈ N(v)∩B : d_x = 2}.
+4. *Charging.* Each pair (v, x) counted by a_v has exactly one other neighbour w of x. Charge
+   −1/(3 + X_v) to that w if w ∈ U, and keep only the charges with v ∈ N(w) (the rest only lower
+   R). For w ∈ U let
+
+     λ^w_v = #{x ∈ N(w) ∩ B : N(x) = {w, v}}  (v ∈ N_B(w) := N(w) ∩ B).
+
+   Then R ≤ Σ_{w∈U} D_w, with D_w = Σ_{v∈N_B(w)} (c_vw − λ^w_v)/(3 + X_v). It remains to show
+   D_w ≤ 1.
+5. *Degree 1.* c_vw ≤ 3, so D_w ≤ 3/(3 + X_v) ≤ 1.
+6. *Degree 2.* c_vw = 2f_vw. A fixer v leaves w with one neighbour v′ and β_w + q_wv′ = 0, so
+   w = y. In K − v, w keeps the edge wv′, so X_v ≥ 1. Hence D_w ≤ 2·2/4 = 1.
+7. *Degree d ≥ 3.* Here c_vw = 1 + f_v. Put κ_v = 1 + f_v − λ_v and a = |N(w) ∩ U|. Call a
+   *w-fan* a component of K − w that is a tree with ≥ 2 vertices, lies in N(w), and is balanced
+   in K. Let τ be the number of w-fans.
+   - (a) X_v ≥ 2d − 2 − f_v − τ_v. Here τ_v is the number of tree components of K − v − w lying
+     inside B′_v, the set of x ∈ N(w)∖v that are balanced in K − v with deg_{K−v} x ≥ 2.
+     - K − v keeps the d − 1 edges at w, and w counts 1 − f_v in u.
+     - Each x ∈ N(w)∖v is either unbalanced in K − v (counted in u) or in B′_v. A balanced
+       x ≠ y has q(x, N(x)∖v) = 0 with q_xw ≠ 0, so it has a neighbour off {v, w}. The only
+       exception is y as a balanced pendant, costing 1.
+     - In K − v − w, each component C meeting B′_v has ≥ |C ∩ B′_v| edges, unless C ⊆ B′_v is
+       a tree, where it has one fewer. (Every vertex of B′_v has degree ≥ 1 there.)
+     - Total: X_v ≥ (d−1) + (1−f_v) + (d−2) − τ_v.
+   - (b) τ_v ≤ τ + a. Take a tree component C counted by τ_v.
+     - If no vertex of C is adjacent to v, then C is a component of K − w, balanced in K, so it
+       is a w-fan.
+     - Otherwise a vertex x ∈ C adjacent to v is balanced in K − v, hence unbalanced in K
+       (q_xv ≠ 0), so C meets N(w) ∩ U.
+     - Distinct C are disjoint.
+   - (c) Σ_v κ_v⁺ ≤ 2(d − a) − τ. Always κ_v ≤ 2. A w-fan T has a leaf x whose neighbours are w
+     and its parent v ∈ T. Then x is balanced and N(x) = {w, v}, so λ_v ≥ 1 and κ_v ≤ 1. Fans
+     are disjoint, so these v are distinct.
+   - Combining: 3 + X_v ≥ 2d + 1 − f_v − τ − a ≥ 2d − a − τ > 0, so
+
+       D_w ≤ Σ_v κ_v⁺/(3 + X_v) ≤ (2(d − a) − τ)/(2d − a − τ) ≤ 1. ∎
+
+**Main Theorem (braid model; proved).** There is an absolute c > 0 such that every exact
+two-hidden-layer braid-model network for max_d has w₂ ≥ c·d².
+
+*Proof.*
+1. Theorem Ψ′ is Φ′ with C₀ = 3, already in product form: φ(Γ − U) ≤ 3/(3 + e(Γ − U)). So
+   Step 1 of Theorem H2 holds directly with C₁ = 3.
+2. Theorem H2 then gives F(h) ≤ C/(m(m−1)) for every reflected neuron on m ≥ 6 elements.
+3. Theorem R (§12) extends this to F(g) ≤ (C + 20)/(n(n−1)) for every reduced quadratic g.
+4. (L) (§10) and the flag argument (§9) give Σ_k F(g_k) ≥ 1, hence w₂ ≥ d(d−1)/(C + 20). ∎
+
+The constants in H2 are crude (C is of order 10⁴) and were not optimized.
+
+**Remarks.**
+- *Why ℓ.* With X = e + u, the windmill configurations of §13 defeat exponent 1. With ℓ, the
+  pendant leaf left by removing a fixer is charged twice. Then the degree-2 case contributes
+  c_vw = 2f_vw instead of 1 + f_vw, and §14's per-vertex constant 4/3 drops to 1.
+- *Charging ℓ three times fails.* Replacing ℓ by 2ℓ gives LI ratio 1.27 (scratch `ell_test.py`,
+  B = 3, λ = 2). B = 3 is forced by the star.
+- *Compared with Φ⁺.* Φ⁺ (2/(e+u+2), §13) remains open. It would improve constants only.
+- *Sanity checks (computation is confirmation only).*
+  - Every induced subgraph of about 600 random, balance-rich and windmill graphs with k ≤ 10,
+    in both β-modes, plus the gadget families (scratch `ell_test.py`, `ell_perw.py`,
+    `perw_steps.py`): φ ≤ ψ, LI, the identity of Step 3, (a), (b), (c) and D_w ≤ 1.
+  - An exact rational check of R ≤ u at the top level on 3015 graphs with k ≤ 18, including
+    windmills and gadgets up to F = 14 (scratch `ell_exact_big.py`).
+  - No violations. Equality occurs (stars).
+- *Scope.* This is the braid model of §7: first-layer hyperplanes x_a = x_b plus linear terms.
+  - For general first layers the bound is still w₂ ≥ ⌈d/2⌉ (Lean, sharper.md).
+  - Known constructions are exponential (README), so whether d² is the truth in the braid model
+    is open.
+
+**Chain of dependencies for the Main Theorem.**
+- §7: the braid dictionary and exactness (I)+(II).
+- §9: flags, Σ_k P(V_k ∩ Q_k) ≥ 1 given (L).
+- §10: (L), with `code/verify_L.py` covering the degenerate faces.
+- §12: Lemma R and Theorem R.
+- §13: Theorem H2.
+- §15: Theorem Ψ′.
+
+Every link is marked proved. The chain has not yet had an independent read.
