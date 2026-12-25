@@ -1167,3 +1167,87 @@ The constants in H2 are crude (C is of order 10⁴) and were not optimized.
 - §15: Theorem Ψ′.
 
 Every link is marked proved. The chain has not yet had an independent read.
+
+## 16. General first layers: the random-restriction method (2026-12-25, later)
+
+The braid proof is a probabilistic method: a random restriction. Restrict the network to a
+uniformly random flag point. max_d becomes max_U with |U| = 5, so some surviving neuron must carry
+degree-5 content. Every neuron survives non-cheaply with probability O(1/d²). This section records
+what carries over to arbitrary first layers.
+
+**Lemma G1 (translation reduction; proved).** If max_d = Σ_{k≤w₂} c_k σ(G_k) + H with G_k, H ∈ R1h,
+then there is an identity of the same form, with at most w₂ neurons, in which every first-layer
+normal has zero sum and every G_k is translation invariant.
+
+*Proof.* Take the germ at 1. Since max_d(1 + εz) = 1 + ε max_d(z), only neurons with G_k(1) = 0
+survive non-affinely, with germ Ĝ_k(z) = Σ_{⟨w_i,1⟩=0} a_ki σ(⟨w_i,z⟩) + ⟨λ_k,z⟩. Also
+Ĝ_k(1) = G_k(1) = 0 by homogeneity, so ⟨λ_k, 1⟩ = 0. ∎
+
+**Lemma G2 (restriction to a face; proved).** Let F_U = {x_U constant, x_U > x_c for c ∉ U} and
+L_U = span F_U. For p ∈ F_U off every first-layer hyperplane not containing L_U:
+
+  max_U(z) ≡ Σ_{k : G_k(p)=0} c_k σ(Ĝ^p_k(z))  (mod R1h on ℝ^U),
+
+where Ĝ^p_k(z) = Σ_{i∈I_U} a_ki σ(⟨w_i, z⟩) + ⟨λ^p_k, z⟩ and I_U = {i : supp w_i ⊆ U}.
+- Only first-layer neurons with zero-sum normal supported in U survive.
+- λ^p_k depends on the cell of p. In the braid model it does not depend on the order below U.
+- For generic p, G_k(p) = 0 iff G_k vanishes on a neighbourhood of p in L_U.
+
+*Proof.* As for the flag lemma (§8): the other neurons are affine near p, and max_d(p + εz) =
+max_d(p) + ε max_U(z_U). ∎
+
+**Lemma G3 (lexicographic flag points; proved).** Fix a flag (U, ρ) and p(t) = Σ_j t_j 1_{F_j}.
+- On the open cone t₀ > K t₁ > K² t₂ > ⋯ > 0 with K large, every ⟨w_i, p(t)⟩ has the sign of the
+  first nonzero term among w_i(F₀), w_i(F₁), …. So the cell of p(t) depends only on (U, ρ), and
+  G(p(t)) = Σ_j t_j D_j(G; U, ρ), with D_j = Σ_i a_i [w_i ≻ 0] w_i(F_j).
+- Vanishing at a random lexicographic flag point is the combinatorial event D_j = 0 for all j, as
+  in the braid model, where D_j = g(F_j).
+- The insertion condition at c = ρ_j is Σ_{i ∋ c} a_i [w_i ≻ 0] w_ic = 0. For |supp w_i| ≥ 3,
+  [w_i ≻ 0] depends on which element of supp w_i ∖ U comes first. So the random-order constraints
+  of §13–15 become hypergraph constraints.
+
+**Lemma G4 (content survives at odd level; proved).** For a translation-invariant f, put
+κ_n(f) = Σ_{S⊆[n]} (−1)^{n−|S|} f(1_S).
+- If n is odd, κ_n vanishes on every R1h function with zero-sum normals.
+- κ₅(max₅) = ±1.
+
+*Proof.* f(1_{S^c}) = f(−1_S) by translation invariance, and for odd n the signs of S and S^c are
+opposite. So κ_n(f) = ½ Σ_S (−1)^{n−|S|} (f(1_S) − f(−1_S)) depends only on the odd part of f. For
+f = σ(⟨w,·⟩) the odd part is ½⟨w,·⟩, whose top coefficient vanishes. ∎
+- Checked by brute force (scratch `raycontent.py`): all zero-sum w ∈ [−3,3]ⁿ for n = 3, 5, and
+  [−2,2]ⁿ for n = 7, give 0. For even n many give nonzero values: 114 of 230 for n = 4.
+- So the content bookkeeping of §9 at |U| = 5 is not special to the braid model. It is the parity
+  functional of §1, applied after the restriction.
+
+**Lemma G5 (the cheap first-layer pieces; proved).** For zero-sum w, σ(⟨w,x⟩) vanishes on all of
+F_U iff w_c ≥ 0 for every c ∉ U, that is, iff supp w⁻ ⊆ U.
+
+*Proof.* On F_U, ⟨w, x⟩ = Σ_{c∉U} w_c (x_c − x_U), and the x_c − x_U < 0 are free. ∎
+- Call H ∈ R1h *b-dead* if H ≤ 0 wherever x_b is maximal. Examples: generalized stars,
+  Σ_i a_i σ(⟨w_i,x⟩) with every supp w_i⁻ = {b}, and max(x_a, x_b) − x_c (c-dead).
+- A b-dead neuron survives at every 5-face U ∋ b, a fraction 5/d. So, as in the braid model, the
+  cheap class must contain the b-dead germs.
+
+**The general template (conditional; the proof of §9 verbatim).** Let 𝒞 be a class of germs.
+Suppose:
+- (L_gen) max₅ ∉ span{σ(H) : H ∈ 𝒞} + R1h(ℝ⁵), where R1h has arbitrary hyperplanes. Better, the
+  analogue for closed systems: their κ₅ vanishes.
+- (C_gen) every translation-invariant G ∈ R1h has
+  P(G(p) = 0 and Ĝ^p ∉ 𝒞) ≤ C/d² over a random lexicographic flag point.
+
+Then every network for max_d has w₂ ≥ d²/C.
+
+**What does not carry over.**
+1. (L) of §10 used the braid structure: stars centred elsewhere do not depend on x_β on R_β.
+   For generalized stars this fails, because a normal with w_β > 0 sees x_β. The b-dead class is
+   much larger than braid stars. Whether it can carry degree-5 content is the first open question.
+   If it can, 5-faces alone cannot beat linear for general networks.
+2. Theorem R and H2 used that g is quadratic, so that the bad levels are reflections of a graph.
+   Lemma G3 replaces graphs by hypergraphs, with constraints of the form "c is the first element
+   of supp w_i ∖ U".
+3. Theorem Ψ′ is pairwise. Its proof is a one-step potential argument, and a hypergraph version is
+   plausible but not attempted.
+
+**Order of work.** First decide (L_gen) for 𝒞 = b-dead germs, a statement in dimension 4. Then
+attempt (C_gen), starting from the bounded-support model: every first-layer normal has support at
+most s, so that the hypergraph constraints have bounded rank.
