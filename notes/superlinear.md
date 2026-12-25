@@ -1340,7 +1340,9 @@ one-sided derivative at r_a towards r_b. Put
   In each case the braid constraints leave certificates, and adding random generalized stars kills
   them all. In the last family their probe vectors span only a 250-dimensional space, which
   contains max₅'s probe vector. Scratch: `cert.py`, `cert3.py`, `cert4.py`, `cert5.py`.
-- So a proof of (L_gen) needs a non-local or continuous certificate. Alternatively, (L_gen) fails
+- So a proof of (L_gen) needs either probes at finer levels than {0,1,2}⁵ or a non-local
+  (continuous) certificate. Note that the span tests do separate, using values at integer points
+  of [−60,60]⁵. Alternatively, (L_gen) fails
   for richer stars than the dictionaries above. In that case random 5-faces cannot beat linear
   for general networks. The natural follow-up question would then be whether generalized stars
   can compute max_d globally with few second-layer neurons.
