@@ -815,3 +815,139 @@ is the inequality in item 3: witnesses in U against φ of the rest.
 - (C) is proved for bounded degree, all hubs in U, and one hub plus bounded degree (§11).
 - (C) now reduces exactly to reflected neurons (Theorem R). For those, flag validity depends only
   on the weighted graph Γ − U and factorises over its components.
+
+## 13. Reflected (C) reduces to one inequality about random orders (2026-12-25, later)
+
+**Setting.**
+- K is a graph with nonzero real edge weights q, and β : V(K) → ℝ. Write N(v) for the
+  neighbourhood of v.
+- An order of V(K) is *valid* if every v has β_v + q(v, Pred(v)) = 0, where Pred(v) is the set of
+  neighbours of v that come before v.
+- φ_β(K) is the probability that a uniform order is valid.
+- Put δ_v = β_v + q(v, N(v)). Vertex v is *balanced* if δ_v = 0; only a balanced vertex can come
+  last. Write u(K) for the number of unbalanced vertices and w(K) for #{v : β_v ≠ 0}.
+- For a reflected neuron, P(V | U) = Π_K φ(K) over the components K of Γ − U, with β ≡ 0 except
+  β_y = c (§12, items 1–2).
+
+**Conjecture Φ′.** There is C₀ with φ_β(K) ≤ C₀/e(K) for every connected K with an edge and every
+β that vanishes off a single vertex.
+
+**Theorem H2 (two-level hub argument; proved).** If Φ′ holds, then every reflected neuron on
+n ≥ 6 elements has F(g) = P(V ∩ Q) ≤ C/(n(n−1)). With Theorem R and the conditional theorem of
+§9, braid-model networks then need w₂ ≥ c d².
+
+*Proof.*
+1. *Product form.* By Lemma 1 of §9, φ(K) ≤ 2/3 for every component with an edge. So Φ′ gives
+   φ(Γ − U) ≤ (4/3)C₀/e(Γ − U) =: C₁/e(Γ − U) whenever Γ − U has an edge (max_r r(2/3)^{r−1} = 4/3).
+2. *Q needs an edge in U.* If q|_U = 0, then g|_U is linear (§12, item 3). So
+   P(Q) ≤ 20e/(n(n−1)), where e = e(Γ).
+3. *Hubs.* Let H = {v : deg v ≥ e/10}. Then |H| ≤ 20.
+   - |U ∩ H| ≥ 2: probability at most C(20,2)·20/(n(n−1)).
+   - U ∩ H = ∅: e(Γ − U) ≥ e − 5e/10 = e/2. The contribution is at most
+     (20e/(n(n−1)))·(2C₁/e) = 40C₁/(n(n−1)).
+4. *One hub in U.* Let h ∈ U ∩ H. Put Γ′ = Γ − h, e′ = e(Γ′), M′ = the non-isolated vertices of
+   Γ′, m′ = |M′|, and H′ = {v : deg_{Γ′} v ≥ e′/10} (H′ = ∅ if e′ = 0).
+   - If U∖h avoids M′ ∪ {y}, every x ∈ U∖h has N(x) ⊆ {h} and κ_x = 0. Then g|_U is a star at h
+     or linear, so Q fails. Hence Q forces U∖h to meet M′ ∪ {y}.
+   - U∖h meets H′: probability at most 20·20/(n(n−1)).
+   - Otherwise e(Γ − U) ≥ e′ − 4e′/10 ≥ e′/2 ≥ m′/4. Also P(h ∈ U, U∖h meets M′ ∪ {y}) ≤
+     20(m′+1)/(n(n−1)). Together with φ ≤ 4C₁/m′ this gives ≤ 160C₁/(n(n−1)). (If m′ = 0, only
+     y remains, at cost ≤ 20/(n(n−1)).)
+   - Sum over the ≤ 20 choices of h. ∎
+
+*Weaker inputs still give superlinear bounds.* The same proof shows:
+- φ ≤ C₀L(e)/e with L increasing gives F ≤ C L(n²)/n², hence w₂ ≥ c d²/L(d²).
+- φ ≤ C₀ e^{−θ} with θ > 1/2 gives F ≤ C n^{−2θ}, hence w₂ ≥ c d^{2θ}.
+  - The hub-free case costs 20e·C₁e^{−θ}/n² ≤ C n^{−2θ}.
+  - The hub case costs C(m′+1)m′^{−θ}/n² ≤ C n^{−1−θ}.
+
+So, given Theorem R and (L), the braid-model Ω(d²) is now equivalent in strength to one
+anti-concentration statement about random orders of weighted graphs. That statement no longer
+involves neurons, flags or the cheap class.
+
+**Tools for φ (all proved; any β).**
+- *Window lemma.* Fix the labels of all vertices other than v. The set of λ_v that make the order
+  valid is empty, or exactly one gap of {λ_c : c ∈ N(v)}.
+  - Inside a gap nothing changes: v's Pred is the same, and v enters or leaves no neighbour's Pred.
+  - Crossing a neighbour c toggles v ∈ Pred(c), which changes q(c, Pred(c)) by q_cv ≠ 0.
+- *Orientation form.* Validity depends only on the acyclic orientation the order induces. So
+  φ = Σ_{valid O} e(O)/k!, where e(O) counts linear extensions. Reversing any single edge of a
+  valid orientation makes it invalid.
+- *Reversal symmetry.* Reversing the order shows φ_β = φ_{β̃}, with β̃ = −δ. This swaps u and w.
+- *Two recursions.* Write β^{(v)} = β + q(·, v) on N(v).
+  - Backward: φ_β(K) = (1/k) Σ_{δ_v=0} φ_β(K − v). It keeps β and changes balance.
+  - Forward: φ_β(K) = (1/k) Σ_{β_v=0} φ_{β^{(v)}}(K − v). It keeps every δ, so it keeps every
+    balance status. This is why general β is the natural class.
+- *Lemma H, unconditional form.* For every vertex h and every independent L ⊆ N(h), φ ≤ 2/|L|.
+  Take X = V ∖ (L ∪ {h}) in Lemma H of §11. So φ ≤ 2/α(K[N(h)]).
+- *Multi-hub form H\*.* Take distinct hubs h_i and disjoint sets L_i ⊆ N(h_i), with ⋃L_i
+  independent and no c ∈ L_i adjacent to h_j for j ≠ i. Then φ ≤ Π_i 2/|L_i|. The proof is
+  Lemma H applied hub by hub, after fixing all other labels.
+- *Lemma F (forest).*
+  - Setup: L is independent, and each c ∈ L has N(c) ⊆ X with |N(c)| ∈ {1, 2}. Build a multigraph
+    on X ∪ {∂}: each c with two neighbours u, v gives an edge uv, and each c with one neighbour u
+    gives an edge u∂.
+  - Claim: for every forest F in the underlying simple graph, φ ≤ Π_{e∈F} 2/(m_e + 1), where m_e
+    is the multiplicity of e.
+  - Proof: given λ_u and λ_v, a leaf on uv is valid on at most max(D, 1 − D) of [0,1], where
+    D = |λ_u − λ_v|. And min(D, 1 − D) is the circular distance from λ_u to λ_v, which is uniform
+    on [0, ½] whatever λ_u is. Integrating F from its leaves gives at most
+    2∫₀^{½}(1−t)^m dt ≤ 2/(m+1) per edge.
+  - The extra-neighbour-free hypothesis is needed.
+  - Checked by Monte Carlo (scratch `forest_check.py`).
+- *Exact K_{2,M}.* The hub weights are ±1 balanced and each leaf has weights (1, −1).
+  - The hubs must be adjacent in the order, and the leaves before them must have zero net weight,
+    so φ = (2/(M+2))·(1/(M+1))·Σ_j z_j, where z_j is the probability that a random j-subset is
+    balanced.
+  - Hence φ(K_{2,M}) ~ √(2π)·M^{−3/2}. Numerically, M^{3/2}φ = 1.42, 2.13, 2.31, 2.40, 2.45, 2.48
+    for M = 4, …, 256 (scratch `k2m_exact.py`).
+
+**Conjecture Φ⁺ (sharp form).** For every weighted graph K and every β,
+
+  φ_β(K) ≤ Π_{components C} 2/(e(C) + u(C) + 2).
+
+By reversal, the same bound holds with w in place of u.
+- Equality holds for a star with balanced centre (1/(D+1)), the cherry (1/3), the balanced 4-cycle
+  (1/3), a single edge with one balanced end (1/2), and an isolated balanced vertex.
+- Φ⁺ implies Φ′ with C₀ = 2, hence (via Theorem H2) the braid-model Ω(d²).
+- Evidence: exact subset DP on about 2100 graphs with k ≤ 11, checking every connected induced
+  subgraph (scratch `phiplus_test.py`).
+  - The graphs: random graphs; balance-rich graphs whose weights are sums of alternating closed
+    walks; and windmills.
+  - Three β-modes: β ≡ 0, one exceptional vertex, and general β.
+  - The maximum of φ·(e+u+2)/2 was exactly 1.
+
+**Why one-step peeling does not prove Φ⁺ (proved by examples).**
+- Induction on the backward recursion would need LI:
+  Σ_{v balanced} ψ(K − v) ≤ |K|·ψ(K), where ψ is the right side of Φ⁺.
+- Since Π 2/(x_i + 2) ≤ 2/(Σx_i + 2), LI follows from its merged form SI (one fraction for K − v).
+  For a fully balanced K, SI holds with equality.
+- LI holds on almost all tested graphs, but not on all.
+  - *2-connected windmill* (β ≡ 0):
+    - Structure: a hub w, F fixers v_i with q_{wv_i} = 1, paired by edges of weight −1, and a
+      compensator z, a, b with q_{wz} = −(F−1)/2, q_{wa} = q_{wb} = −(F−1)/4 and
+      q_{za} = q_{zb} = (F−1)/4.
+    - Here u = 1, and every v_i fixes w.
+    - The LI ratio is 1.004, 1.006, 1.008, 1.008, 1.007 for F = 8, 10, 16, 20, 30
+      (scratch `gadget2.py`), while φ = 0.
+  - *Exceptional hub*: a windmill whose hub is y, with β_y = 1 − F. The LI ratio is 1.029 at F = 4,
+    and φ = 0 again.
+- No potential of the form A/(e + c·u + B) satisfies LI for all graphs. In the windmill family,
+  each of the F fixers lowers e + cu by exactly 2, for every c. The other terms are O(1/F²), so to
+  leading order the fixers cost 8/(9F) against a budget of u/(e+…) ≈ 6/(9F).
+- SI alone is weaker still. It fails for the windmill with a pendant triangle as compensator
+  (ratio 1.005 at F = 12), where LI still holds thanks to the split of K − z (scratch `gadget.py`).
+- So Φ⁺ needs a non-local argument. Candidates:
+  1. Multi-step or two-sided peeling.
+  2. The deterministic path version: for every valid peeling, Π_j b_j/j ≤ C·ψ(K). This held with
+     C < 3 in tests; a credit argument along the path might prove it.
+  3. A stability statement: φ ≳ 1/e only for near-stars. Lemma H and H\* handle hubs, and Lemma 1
+     handles spread-out graphs. Dense cores with shared neighbourhoods (as in K_{t,M}) are the
+     remaining obstacle.
+
+**Status (braid model).**
+- (L) is proved (§10).
+- (C) ⟸ reflected (C) (Theorem R, §12) ⟸ Φ′ (Theorem H2).
+- So w₂ = Ω(d²) in the braid model follows from Φ′, and even φ ≤ C e^{−θ} with θ > 1/2 would give
+  w₂ = Ω(d^{2θ}).
+- Φ′ and its sharp form Φ⁺ are open.
