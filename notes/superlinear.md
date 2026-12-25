@@ -932,7 +932,8 @@ By reversal, the same bound holds with w in place of u.
       (scratch `gadget2.py`), while φ = 0.
   - *Exceptional hub*: a windmill whose hub is y, with β_y = 1 − F. The LI ratio is 1.029 at F = 4,
     and φ = 0 again.
-- No potential of the form A/(e + c·u + B) satisfies LI for all graphs. In the windmill family,
+- No potential of the form A/(e + c·u + B) satisfies LI for all graphs. (With exponent θ ≤ 3/4
+  instead of 1 it does; see §14.) In the windmill family,
   each of the F fixers lowers e + cu by exactly 2, for every c. The other terms are O(1/F²), so to
   leading order the fixers cost 8/(9F) against a budget of u/(e+…) ≈ 6/(9F).
 - SI alone is weaker still. It fails for the windmill with a pendant triangle as compensator
@@ -951,3 +952,103 @@ By reversal, the same bound holds with w in place of u.
 - So w₂ = Ω(d²) in the braid model follows from Φ′, and even φ ≤ C e^{−θ} with θ > 1/2 would give
   w₂ = Ω(d^{2θ}).
 - Φ′ and its sharp form Φ⁺ are open.
+
+## 14. An unconditional superlinear bound in the braid model: w₂ = Ω(d^{3/2}) (2026-12-25, later)
+
+The barrier of §13 only rules out exponent 1. With exponent 3/4, one-step peeling works, and a
+four-line count closes the induction.
+
+**Theorem Ψ (proved).** Let K be a weighted graph, and let β vanish off at most one vertex. Then
+
+  φ_β(K) ≤ Π_{components C} (1 + (e(C) + u(C))/2)^{−3/4}.
+
+In particular, φ_β(K) ≤ (1 + e(K)/2)^{−3/4} ≤ (2/e(K))^{3/4}.
+
+*Proof.* Put θ = 3/4, x_C = e(C) + u(C), ψ(C) = (1 + x_C/2)^{−θ} and ψ(S) = Π_C ψ(C).
+1. *Induction.* The backward recursion φ(S) = (1/|S|) Σ_{v balanced} φ(S − v) keeps β, so at most
+   one exceptional vertex stays throughout. The base case ψ(∅) = 1 is trivial. It suffices to prove
+   LI:
+
+     Σ_{v balanced in S} ψ(S − v) ≤ |S|·ψ(S).
+
+   - LI for S follows from LI for each component, because the sum splits over components.
+   - An isolated vertex is trivial.
+   - So let K be connected with k ≥ 2 vertices. Write X = e(K) + u(K), X_v = e(K−v) + u(K−v) and
+     s_v = X − X_v.
+2. *Merging.* Π(1 + x_i/2) ≥ 1 + Σx_i/2, so ψ(K − v) ≤ (1 + X_v/2)^{−θ}. It therefore suffices
+   that Σ_{v∈B} ((2+X)/(2+X_v))^θ ≤ k = |B| + u. Bernoulli gives (1 + t)^θ ≤ 1 + θt with
+   t = s_v/(2 + X_v). So it suffices that
+
+     θ·R ≤ u,  where R = Σ_{v∈B} s_v/(2 + X_v).
+
+3. *Bookkeeping.* Removing a balanced v makes every balanced neighbour unbalanced and leaves
+   every non-neighbour unchanged. An unbalanced neighbour becomes balanced exactly when v *fixes*
+   it. Hence
+
+     s_v = Σ_{w ∈ N(v)∩U} c_vw,  with c_vw = 2 if v fixes w and c_vw = 1 otherwise,
+
+   so R = Σ_{w∈U} R_w, where R_w = Σ_{v ∈ N(w)∩B} c_vw/(2 + X_v).
+4. *Per-vertex count.* Fix w ∈ U with d = deg w and v ∈ N(w) ∩ B. The following objects of K − v
+   are distinct:
+   - the d − 1 edges at w;
+   - w itself, which is unbalanced in K − v unless v fixes w;
+   - for each x ∈ N(w)∖{v, y}: if x is unbalanced in K − v, x counts once. If x is balanced in
+     K − v, then β_x = 0 and q(x, N(x)∖v) = 0 with q_xw ≠ 0, so x has an edge xz with z ∉ {v, w}.
+     Such edges are shared by at most two such x.
+
+   Hence X_v ≥ (d − 1) + [v does not fix w] + (d − 2)/2. Let F ≤ d be the number of fixers. Then
+
+     R_w ≤ F·2/(2 + (3d−4)/2) + (d − F)·1/(2 + (3d−2)/2) ≤ (2d + 2F)/(3d) ≤ 4/3.
+
+   So R ≤ (4/3)u, and θR ≤ u. ∎
+
+**Corollary (reflected (C) with exponent 3/2; proved).** Every reflected neuron on m ≥ 6 elements
+has F(h) ≤ C m^{−3/2}.
+
+*Proof.* Theorem H2 with θ = 3/4. By Theorem Ψ, φ(Γ − U) ≤ (1 + e(Γ − U)/2)^{−3/4}, directly
+for the product over components.
+- Hub-free U: (20e/m²)·(4/e)^{3/4} ≤ C e^{1/4}/m² ≤ C m^{−3/2}.
+- One hub h ∈ U: (20(m′+1)/m²)·(8/m′)^{3/4} ≤ C m′^{1/4}/m² ≤ C m^{−7/4}.
+- The remaining cases cost O(1/m²). ∎
+
+**Theorem R with powers (proved).** If every reflected neuron on m ≥ 6 elements has
+F ≤ C m^{−2θ} with 0 < θ ≤ 1, then every reduced quadratic g on [n] has F(g) ≤ (C + 20) n^{−2θ}.
+
+*Proof.* As in Theorem R. On {T = m} the levels above m are good, so they contribute at most
+m(m−1)/(n(n−1)). The total is
+Σ_m P_tilt(T = m)·(m(m−1)/(n(n−1)))·C m^{−2θ} + 20/(n(n−1)) ≤ (C + 20)·n^{2−2θ}/(n(n−1)).
+(Up to the harmless factor n/(n−1).) ∎
+
+**Main Theorem (braid model; proved).** There is an absolute c > 0 such that every exact
+two-hidden-layer braid-model network for max_d (the first layer's hyperplanes are x_a = x_b plus
+linear terms) has
+
+  w₂ ≥ c·d^{3/2}.
+
+*Proof.*
+1. By (L) (§10) and the flag argument (§9), Σ_k P(V_{g_k} ∩ Q_{g_k}) ≥ 1, so w₂ ≥ 1/max_g F(g).
+2. By the Corollary and Theorem R with powers, F(g) ≤ C d^{−3/2} for every reduced quadratic g.
+   ∎
+
+Compare: the general bound is w₂ ≥ ⌈d/2⌉ (§0 of sharper.md, Lean). In the braid model this is
+the first superlinear bound.
+
+**Sharpness of the method.** Exponent 3/4 is optimal for one-step peeling with potentials
+(1 + (e+u)/B)^{−θ}.
+- In the windmill families of §13, the F fixers give R/u → 4/3, and the one-step inequality
+  needs θ·(4/3) ≤ 1 + O(1/F).
+- Measured R/u (top level, exact; scratch `theta_big.py`): y-hub windmill 1.14, 1.23, 1.26 for
+  F = 4, 8, 12; 2-connected windmill 0.90, 1.05, 1.12.
+- Each step of the proof is used near equality there: the per-vertex count, Bernoulli, and the
+  merging of components.
+- Sanity checks (scratch `theta_test.py`): about 800 random, balance-rich and windmill graphs with
+  k ≤ 11, in β ≡ 0 and one-exceptional-vertex modes, plus the gadget families, over every induced
+  subgraph.
+  - The maxima: per-vertex count ≤ 1.25, LI ratio 1, φ/ψ 1.
+  - No violation of the 4/3 bound or of the theorem.
+
+**What remains for d².**
+- Φ′ (exponent 1) would give w₂ = Ω(d²) by the same chain.
+- One-step peeling cannot reach it. The windmill configurations are exactly where φ is far below
+  ψ (φ = 0 there), so a two-step argument might.
+- Any exponent θ ∈ (3/4, 1] gives w₂ = Ω(d^{2θ}).
