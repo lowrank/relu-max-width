@@ -1081,8 +1081,10 @@ single edge with β at one end (φ = 1/2).
 
 3. *Exact bookkeeping.* Fix v ∈ B, and say v *fixes* w ∈ N(v) ∩ U if w is balanced in K − v
    (f_vw = 1).
+   - Each removed edge vz is attributed to its other endpoint z. Below, "change" means X_v − X.
    - Vertices not adjacent to v keep their degree and status.
-   - A balanced neighbour x becomes unbalanced, with degree d_x − 1. Its net change in X is
+   - A balanced neighbour x becomes unbalanced, since δ_x(K−v) = −q_xv ≠ 0 whatever β is. It
+     becomes unbalanced, with degree d_x − 1. Its net change in X is
      −1 + 1 + [d_x = 2].
    - An unbalanced neighbour w changes X by −1 − f_vw − [d_w = 1] + [d_w = 2, f_vw = 0].
 
@@ -1090,7 +1092,7 @@ single edge with β at one end (φ = 1/2).
 
      X − X_v = Σ_{w ∈ N(v)∩U} c_vw − a_v,
 
-   with c_vw = 1 + f_vw + [d_w = 1] − [d_w = 2, f_vw = 0] and a_v = #{x ∈ N(v)∩B : d_x = 2}.
+   with c_vw = 1 + f_vw + [d_w = 1] − [d_w = 2, f_vw = 0] ≥ 0 and a_v = #{x ∈ N(v)∩B : d_x = 2}.
 4. *Charging.* Each pair (v, x) counted by a_v has exactly one other neighbour w of x. Charge
    −1/(3 + X_v) to that w if w ∈ U, and keep only the charges with v ∈ N(w) (the rest only lower
    R). For w ∈ U let
@@ -1101,16 +1103,20 @@ single edge with β at one end (φ = 1/2).
    D_w ≤ 1.
 5. *Degree 1.* c_vw ≤ 3, so D_w ≤ 3/(3 + X_v) ≤ 1.
 6. *Degree 2.* c_vw = 2f_vw. A fixer v leaves w with one neighbour v′ and β_w + q_wv′ = 0, so
-   w = y. In K − v, w keeps the edge wv′, so X_v ≥ 1. Hence D_w ≤ 2·2/4 = 1.
+   w = y. So there are at most two fixers, and non-fixers contribute −λ ≤ 0. In K − v, w keeps
+   the edge wv′, so X_v ≥ 1. (In fact X_v ≥ 3, since v′ ≠ y is then an unbalanced pendant.)
+   Hence D_w ≤ 2·2/4 = 1.
 7. *Degree d ≥ 3.* Here c_vw = 1 + f_v. Put κ_v = 1 + f_v − λ_v and a = |N(w) ∩ U|. Call a
    *w-fan* a component of K − w that is a tree with ≥ 2 vertices, lies in N(w), and is balanced
    in K. Let τ be the number of w-fans.
    - (a) X_v ≥ 2d − 2 − f_v − τ_v. Here τ_v is the number of tree components of K − v − w lying
      inside B′_v, the set of x ∈ N(w)∖v that are balanced in K − v with deg_{K−v} x ≥ 2.
      - K − v keeps the d − 1 edges at w, and w counts 1 − f_v in u.
-     - Each x ∈ N(w)∖v is either unbalanced in K − v (counted in u) or in B′_v. A balanced
-       x ≠ y has q(x, N(x)∖v) = 0 with q_xw ≠ 0, so it has a neighbour off {v, w}. The only
-       exception is y as a balanced pendant, costing 1.
+     - Each x ∈ N(w)∖v is either unbalanced in K − v (counted in u) or in B′_v. An x ≠ y that
+       is balanced in K − v has q(x, N(x)∖v) = 0 with q_xw ≠ 0, so it has a neighbour off
+       {v, w}. The only exception is y as a balanced pendant. The count below charges 1 for it
+       whether or not it occurs.
+     - The edges of K − v − w are disjoint from the d − 1 edges at w.
      - In K − v − w, each component C meeting B′_v has ≥ |C ∩ B′_v| edges, unless C ⊆ B′_v is
        a tree, where it has one fewer. (Every vertex of B′_v has degree ≥ 1 there.)
      - Total: X_v ≥ (d−1) + (1−f_v) + (d−2) − τ_v.
@@ -1119,11 +1125,15 @@ single edge with β at one end (φ = 1/2).
        is a w-fan.
      - Otherwise a vertex x ∈ C adjacent to v is balanced in K − v, hence unbalanced in K
        (q_xv ≠ 0), so C meets N(w) ∩ U.
-     - Distinct C are disjoint.
+     - This gives an injection: a C of the first kind maps to itself as a w-fan (it has ≥ 2
+       vertices, since B′_v has degree ≥ 1 in K − v − w), and a C of the second kind maps to a
+       vertex of C ∩ N(w) ∩ U (C ⊆ B′_v ⊆ N(w)). Distinct C are disjoint.
    - (c) Σ_v κ_v⁺ ≤ 2(d − a) − τ. Always κ_v ≤ 2. A w-fan T has a leaf x whose neighbours are w
-     and its parent v ∈ T. Then x is balanced and N(x) = {w, v}, so λ_v ≥ 1 and κ_v ≤ 1. Fans
-     are disjoint, so these v are distinct.
-   - Combining: 3 + X_v ≥ 2d + 1 − f_v − τ − a ≥ 2d − a − τ > 0, so
+     and its parent v ∈ T ⊆ N_B(w). Then x is balanced and N(x) = {w, v}, so λ_v ≥ 1 and
+     κ_v⁺ ≤ 1. Fans are disjoint, so these v are distinct. Sum over the d − a = |N_B(w)| vertices
+     v.
+   - Combining, with f_v ≤ 1 and τ ≤ (d − a)/2: 3 + X_v ≥ 2d + 1 − f_v − τ − a ≥ 2d − a − τ > 0
+     uniformly in v, so
 
        D_w ≤ Σ_v κ_v⁺/(3 + X_v) ≤ (2(d − a) − τ)/(2d − a − τ) ≤ 1. ∎
 
@@ -1166,7 +1176,22 @@ The constants in H2 are crude (C is of order 10⁴) and were not optimized.
 - §13: Theorem H2.
 - §15: Theorem Ψ′.
 
-Every link is marked proved. The chain has not yet had an independent read.
+Every link is marked proved.
+
+**Independent check of Theorem Ψ′ (2026-12-25).** A separate referee pass checked §15 line by line
+and found no gap. The clarifications above came from it. It also checked everything exactly by
+computer: φ ≤ ψ, the identity of Step 3, R ≤ u, D_w ≤ 1, (a), (b) and (c).
+- All connected graphs on ≤ 6 vertices with weights in {±1, ±2} and β_y ∈ {0, ±1, ±2, ±3}, y at
+  every vertex: about 2·10⁹ instances.
+- All connected 7-vertex graphs with weights ±1, and those with e ≤ 9 and weights in {±1, ±2}.
+- About 145k adversarial instances (windmills, pendants at y, K_{a,b}, fans) and 22k hill climbs
+  on D_w.
+
+There were no violations. Every maximum equals 1, reached only at stars. Under the ℓ-potential the
+windmills are far from tight (R/u = 8/15 for the y-hub windmill with F = 8). Scratch:
+`referee/core.py`, `exh.c`, `exh2.c`.
+
+The other links (§7, §9, §10, §12, §13) have not had an independent read.
 
 ## 16. General first layers: the random-restriction method (2026-12-25, later)
 
