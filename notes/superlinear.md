@@ -1276,3 +1276,71 @@ Then every network for max_d has w₂ ≥ d²/C.
 **Order of work.** First decide (L_gen) for 𝒞 = b-dead germs, a statement in dimension 4. Then
 attempt (C_gen), starting from the bounded-support model: every first-layer normal has support at
 most s, so that the hypergraph constraints have bounded rank.
+
+### 16.1 (L_gen): what is now known (2026-12-25, later)
+
+**Reductions (proved).**
+1. *Braid stars are already handled.* Theorem L (§10) allows reduced linear neurons σ(⟨α,x⟩), and
+   these span R1h with arbitrary hyperplanes. So max₅ ∉ span{σ(braid stars), σ(conforming)} +
+   R1h(all hyperplanes). (L_gen) is only about stars with non-braid normals.
+2. *The surviving cheap class is exactly the generalized stars.* A neuron that survives at every
+   face U ∋ e must vanish on R^e, not merely be ≤ 0 there. If H ≤ 0 on R^e but H ≢ 0 near F_U,
+   then H(p) < 0 and the neuron is inactive at p.
+   - Claim: an R1h function vanishes on R^e iff it is a generalized star
+     Σ_v a_v σ(⟨v, x − x_e1⟩) with v ≥ 0.
+   - Proof: a hyperplane meeting int R^e carries no jump, so every hyperplane with nonzero jump
+     has a normal of constant sign on R^e. Orient each so that its ReLU vanishes on R^e. The
+     remaining linear term vanishes on the full-dimensional cone R^e, so it is 0. ∎
+3. *Ray values do not see the difference.* For x = 1_S, ⟨v, 1_S − [e∈S]1⟩ = v(S) − [e∈S]|v|, so
+   a generalized star has the same ray values as its braid shadow Σ_c w_c σ(x_c − x_e),
+   w = Σ_v a_v v. Hence it has the same κ₅. They differ only inside chambers.
+   - Example: σ(x₁+x₂+x₃−3x₀) is dead near the face 1_{01} (x₀ = x₁ on top), while its shadow
+     Σ_c σ(x_c − x₀) is kinked there.
+4. *No shortcut through level 4.* Restriction to F_{[5]∖β} maps generalized stars to generalized
+   stars, so (L_gen) at level 4 would imply it at level 5. But max₄ ∈ span{σ(braid stars)} + R1h
+   (exact rank test, scratch `lgen/spann.py`). The obstruction lives at level 5, as Lemma G4's
+   parity suggests.
+
+**A compact certificate for Theorem L (found by computer; checked; hand proof pending).** For f
+translation invariant, let r_k = 1_{[k]} in the chamber x₁ ≥ ⋯ ≥ x₅, and let ∂_{a→b} be the
+one-sided derivative at r_a towards r_b. Put
+
+  Λ(f) = Σ_{τ∈S₅} [ ⅛(∂_{3→1} − ∂_{3→2}) − (1/12)(∂_{4→1} − ∂_{4→3}) ] (f∘τ)
+         + (1/24) Σ_{τ∈S₅} (f(τr₂) − f(τr₄)).
+
+- On chamber-linear functions, Λ = κ₅. So Λ(max₅ − mean) = 1, and Λ kills conforming neurons
+  (GHL).
+- Λ vanishes on all 624 braid stars with weights in [−2,2]⁴, degenerate ones included, and on all
+  624 ReLUs of zero-sum normals in that box (scratch `lgen/checkcert.py`).
+- In the 16-parameter S₅-symmetric family of ray values and edge derivatives at rays, it is the
+  unique solution up to scale (`lgen/cert.py`).
+- In fold form, a chamber with chain vector v contributes
+  T(v) = ⅛([v₃>0](v₁⁻−v₂⁻) + [v₃<0](v₁⁺−v₂⁺)) − (1/12)([v₄>0](v₁⁻−v₃⁻) + [v₄<0](v₁⁺−v₃⁺)).
+  T is even, 1-homogeneous and zero on non-mixed chains, so it can replace the Y of §10, which
+  needed tables at interior zeros. A hand proof of (★) for T, by Euler and counting as in §10,
+  is the next step.
+- Every term is a parity functional of a germ: κ₅ at the 5-face, and the germs at the 3-face
+  1_{[3]} and the 4-face 1_{[4]}. So each term kills R1h separately, and stars cancel only in
+  the sum.
+
+**(L_gen) for generalized stars: open, with mixed evidence.**
+- *Exact span tests* (S₅ orbit sums, rank mod p on integer points; `lgen/span5.py`, `span6.py`).
+  max₅ is not in span{σ(dictionary)} + R1h for:
+  - all two-term generalized stars with normals in {0,1,2}⁴, all three-term ones with normals in
+    {0,1}⁴, and braid stars with 3 or 4 terms (3155 orbit representatives);
+  - 1213 random stars with 2 to 4 terms and normals in {0,1,2}⁴.
+
+  These are evidence for (L_gen).
+- *Local certificates fail.* Natural families of certificates cannot separate generalized stars
+  from max₅:
+  - ray values plus edge derivatives at rays (16 parameters);
+  - all directions in {0,1,2}⁵ at the face points 1_{[k]} (216 parameters);
+  - germs at all multi-level points of {0,1,2}⁵ (972 parameters).
+
+  In each case the braid constraints leave certificates, and adding random generalized stars kills
+  them all. In the last family their probe vectors span only a 250-dimensional space, which
+  contains max₅'s probe vector. Scratch: `cert.py`, `cert3.py`, `cert4.py`, `cert5.py`.
+- So a proof of (L_gen) needs a non-local or continuous certificate. Alternatively, (L_gen) fails
+  for richer stars than the dictionaries above. In that case random 5-faces cannot beat linear
+  for general networks. The natural follow-up question would then be whether generalized stars
+  can compute max_d globally with few second-layer neurons.
