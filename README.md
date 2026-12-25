@@ -2,6 +2,8 @@
 
 **Status:** working draft, not peer reviewed. Write-up: [`paper/main.pdf`](paper/main.pdf), source in [`paper/main.tex`](paper/main.tex).
 
+**Lean:** the elementary chain is formalized in Lean 4/Mathlib in [`lean/`](lean/README.md), with no `sorry`. It covers Lemma Y′, the Main Lemma, μ(max_d) ≥ ⌊d/3⌋, and w₂ ≥ ⌊d/3⌋ + 1 for every exact network. The full bounds ⌊(d+1)/3⌋ and ⌊(d+4)/3⌋ are proved conditional on Theorem A (μ(max₅) ≥ 2), which is not yet formalized.
+
 ## Question
 
 A two-hidden-layer ReLU network computes
@@ -63,6 +65,7 @@ Is w₂(max_d) superlinear in d? Is it Ω(d²)? Two hidden layers of width d² s
 | `notes/w2_theorem1.md` | Detailed proof of Theorem A |
 | `notes/w2_lower_bound.md` | Exploration log: structural lemmas, a Strassen-style flattening attempt and why it fails |
 | `code/` | Exact constructions, exact verification, sanity checks of the theory; see [`code/README.md`](code/README.md) |
+| `lean/` | Lean 4 formalization; see [`lean/README.md`](lean/README.md) |
 
 ## Reproduce
 
@@ -73,6 +76,7 @@ python3 verify.py 5 triv_24                # exact check of the d=5 identity on 
 python3 verify.py 6 dih_24                 # exact check of the d=6 identity on all 720 chambers
 python3 stratacheck.py                     # germ/strata predictions on the explicit (16,8) network
 python3 comb.py                            # the counting step in the proof of Theorem A
+cd ../lean && lake exe cache get && lake build && lake env lean AxiomAudit.lean   # Lean proofs
 ```
 
 Python requirements are in `requirements.txt`. `torch` is needed only by `code/absfit.py`.

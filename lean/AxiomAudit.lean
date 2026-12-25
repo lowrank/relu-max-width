@@ -1,0 +1,12 @@
+import ReluMax
+
+/-! Axiom audit for the headline declarations. Expected: only `propext`, `Classical.choice`,
+`Quot.sound`. -/
+
+#print axioms ReluMax.not_R1_near_zero_max3
+#print axioms ReluMax.main_lemma
+#print axioms ReluMax.mu_maxd_ge
+#print axioms ReluMax.mu_maxd_ge_of_five
+#print axioms ReluMax.Net.width_ge
+#print axioms ReluMax.Net.width_ge_of_five
+#print axioms ReluMax.mu_max3_max4_eq_one
