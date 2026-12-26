@@ -1920,3 +1920,259 @@ So the choice is between recursion (reverse-lex) and rigidity (continuous or lex
 - Open:
   - Φ″, or a chain rule for the continuous model;
   - (L_gen,k) for some k (§16.6).
+
+## 18. Pair traces: two-way weights are harmless, and the hub-robust bound holds up to logs (2026-12-26)
+
+This section treats the first case left open by §17: every live trace is a pair. The reflected charge
+rule then becomes a random-order problem on a *mixed* weighted graph.
+
+**Setting.**
+- q_{z←x} is the charge z receives when x lies below z.
+  - The in-neighbours of z are N⁻(z) = {x : q_{z←x} ≠ 0}, with r_z = |N⁻(z)|.
+  - The out-neighbours of x are N⁺(x) = {z : q_{z←x} ≠ 0}, with d⁺_x = |N⁺(x)|.
+  - The number of arcs is A = Σ_z r_z, and N⁻[z] = {z} ∪ N⁻(z).
+- An order is valid if β_z + Σ_{x ∈ N⁻(z) below z} q_{z←x} = 0 for every z. φ_β(K) is the
+  probability that a uniform order is valid.
+  - The backward recursion φ(S) = (1/|S|) Σ_{δ_v = 0} φ(S − v) holds as in §13.
+  - Reversal gives φ_β = φ_{−δ} with the same arcs. So asymmetry cannot be reversed away.
+- A pair trace {a, b} of §17 gives q_{b←a} = Σ_w a_w|w_b| and q_{a←b} = Σ_w a_w|w_a|, summed
+  over the normals w with that trace and opposite signs at a and b.
+  - An arc is *two-way* if both directions are nonzero, and *one-way* otherwise.
+  - A single normal always gives a two-way arc.
+  - A one-way arc needs a cancellation between at least two normals with the same trace and
+    different ratios |w_a| : |w_b|. So at least one of them has w(U) ≠ 0 and support ≥ 3.
+
+**18.1 Theorem Ψ′_bi (proved).** Suppose every arc is two-way: the support is symmetric, and the
+weights in the two directions are arbitrary and nonzero. Suppose β vanishes off at most one vertex.
+Then
+
+  φ_β(K) ≤ Π_C 3/(3 + e(C) + u(C) + ℓ(C)) ≤ 3/(3 + e(K)),
+
+with e, u and ℓ computed as in §15 on the support graph.
+
+*Proof.* The proof of Theorem Ψ′ never uses q_{xv} = q_{vx}. It uses the weights only through
+"q_{x←v} ≠ 0 for every neighbour x of v", which is exactly the two-way condition. The places are:
+- Step 1: removing the top vertex keeps β, which holds for any charges.
+- Step 3: a balanced neighbour x of v becomes unbalanced, because δ_x(K − v) = −q_{x←v} ≠ 0.
+  A non-neighbour is unaffected, because q_{x←v} = 0.
+- Step 6: a fixer leaves w with the single in-neighbour v′, so β_w + q_{w←v′} = 0.
+- Step 7(a): an x ≠ y that is balanced in K − v, with q_{x←w} ≠ 0, has another in-neighbour. That
+  in-neighbour is a neighbour off {v, w}.
+- Step 7(b): an x adjacent to v that is balanced in K − v is unbalanced in K, since q_{x←v} ≠ 0.
+  In the "first kind" case, a non-neighbour x of v has q_{x←v} = 0, so C stays balanced in K. ∎
+
+Checks, in exact arithmetic (scratch `cgen/bi_exh.py`, `cgen/bi_rand.py`):
+- all 328 104 two-way instances on 4 vertices, with weights ±1 in each direction and
+  β_y ∈ {0, ±1, ±2, 3};
+- 27 500 random instances on 5–7 vertices, with weights in {±1, ±2}.
+
+In both, max φ/ψ = 1 and the max LI ratio is 1. So unequal weights cost nothing; only one-way
+arcs, which need a cancellation, matter.
+
+**18.2 The in-star does not need its anchor in U (exact).** Take the in-star of §17, but with
+u ∈ W′. Its traces are now {h, x_j} and {h, x_j, u}.
+- The charges are:
+  - x_j receives ε_j·[u < h < x_j];
+  - h receives ±Σ_{x_j < h} ε_j, with sign + if u is below h and − otherwise;
+  - u receives −Σ_{x_j > h} ε_j when h < u.
+- If u is above h, the leaves are free, and the order is valid iff Σ_{x_j < h} ε_j = 0. If u is
+  below h, every leaf must lie below h.
+- As in §17, half the ε_j are +1 and half are −1, so Σ_j ε_j = 0. This is used in h's charge when
+  u < h: the normals 2e_h − e_x − e_u then add −2Σε_j = 0. Without this balance the formula fails.
+- Hence
+
+    φ = 1/(D+2) + Σ_j (D+1−j)·z_j / ((D+1)(D+2)) ≍ D^{−1/2},
+
+  where z_j is the probability that a random j-set of leaves is balanced.
+- Direct gradients give 7/12, 13/30 and 99/280 for D = 2, 4, 6, which match the formula
+  (scratch `cgen/instar_uW.py`).
+- *Consequence.* The obstruction also lives in 3-traces. It is not an artefact of conditioning on
+  U, and averaging over U does not remove it. Only its pair form needs the anchor in U. (This
+  qualifies the "Slack" remark of §17.)
+- Q still fails, since every normal contains h.
+
+**18.3 One-step peeling fails for one-way arcs (by examples).**
+- *Potentials that count u at an in-hub fail.* Take the fixer in-star: a hub charged +1 by m
+  sources and 1 − m by one more source. It has m fixers.
+  - With X = e_two-way + u + ℓ, LI fails for m ≥ 4: the ratios are 1.056, 1.095, 1.125 and 1.148
+    for m = 4, …, 7 (scratch `cgen/fixer.py`).
+  - Y = A − r_max + u fails in the same way (`cgen/arcpot.py`).
+- *Potentials that ignore one-way arcs fail.* Take three vertices:
+  - a source s with q_{z←s} = −1;
+  - a two-way edge z–w with q_{w←z} = −1 and q_{z←w} = 1;
+  - β_w = 1.
+
+  All three vertices are balanced, and the LI ratio is 10/9. In truth K − w has φ = 1/2, but the
+  potential gives 1 (`cgen/mixpot2.py`).
+- Still, φ ≤ Π 3/(3 + e_two-way + u′ + ℓ′) held in every test, where u′ and ℓ′ ignore vertices with
+  one-way in-arcs. So, as for Φ⁺ in §13, the bound may be true but needs another proof. The
+  argument below avoids potentials altogether.
+
+**18.4 Anti-concentration lemmas (proved, for every β and every mixed graph).** Realise the order
+by i.i.d. uniform labels λ.
+
+- *Lemma E (exchangeability).* If r_z ≥ 1, then P(z valid) ≤ 2/3. Conditions at vertices whose
+  closed in-neighbourhoods N⁻[z] are pairwise disjoint are independent.
+  - Proof: given the relative order of N⁻(z), z's slot among the r + 1 slots is uniform, and z's
+    condition depends only on that slot. Consecutive slots differ by some q_{z←x} ≠ 0, so no two
+    adjacent slots are both valid (as in Lemma 1 of §9).
+
+- *Lemma W (window over out-neighbours).* For every v, with d = d⁺_v,
+
+    φ ≤ H_{d+1}/(d+1) ≤ (1 + ln(d+1))/(d+1).
+
+  - Proof: fix all other labels. Suppose two positions of v are valid and an out-neighbour c lies
+    between them. Then c's charge differs by q_{c←v} ≠ 0 between the two orders, so c is invalid
+    in one of them. Hence the valid λ_v lie in one gap of {λ_c : c ∈ N⁺(v)}. The expected largest
+    of the d + 1 gaps is H_{d+1}/(d+1).
+  - In-neighbours do not constrain v this way. That is why the in-hub of the in-star is cheap.
+  - Checked by brute force: 4603 configurations, 0 violations (scratch `cgen/window_check.py`).
+
+- *Lemma LO₁ (one in-hub).* For every z, φ ≤ 4√2/√r_z.
+  - Given λ_z = s, the indicators [λ_x < s] for x ∈ N⁻(z) are i.i.d. Bernoulli(s). z needs
+    Σ q_{z←x}[λ_x < s] = −β_z.
+  - Write a Bernoulli(p) variable with p ≤ ½ as η·b, where η ~ Bernoulli(2p) and b is a fair
+    coin. For p > ½, use 1 − ξ instead.
+  - Given η, Erdős's Littlewood–Offord bound gives at most C(m, ⌊m/2⌋)·2^{−m} ≤ m^{−1/2}, where
+    m = #{η = 1} ~ Bin(r_z, 2p).
+  - With Chernoff, P(z valid | s) ≤ e^{−rp/4} + (rp)^{−1/2} ≤ 2(r·min(s, 1−s))^{−1/2}. Integrate
+    over s. ∎
+  - The in-star of §17 shows that the exponent ½ is sharp.
+
+- *Lemma LO₂ (two in-hubs).* For distinct z₁ and z₂, put r_i′ = |N⁻(z_i) ∖ {z₁, z₂}|. Then
+
+    φ ≤ C/min(r₁′, r₂′),  with C ≤ 110.
+
+  - Work on the event λ_{z₁} = s₁ < s₂ = λ_{z₂}, and reveal L = {x : λ_x < s₁}.
+  - L decides z₁'s condition. By LO₁ its probability is ≤ 2(r₁′·min(s₁, 1−s₁))^{−1/2}.
+  - Given L, each x ∈ N⁻(z₂) ∖ L is below z₂ independently, with probability
+    p = (s₂ − s₁)/(1 − s₁). LO₁ gives ≤ 2(m₂·min(p, 1−p))^{−1/2}, where
+    m₂ = |N⁻(z₂) ∖ (L ∪ {z₁, z₂})| ~ Bin(r₂′, 1 − s₁).
+  - On the event m₂ ≥ r₂′(1 − s₁)/2, substitute s₂ = s₁ + (1 − s₁)p. The product integrates to
+    ≤ 32√2/√(r₁′r₂′).
+  - The complement has probability ≤ e^{−r₂′(1−s₁)/8}, which integrates to ≤ 8/r₂′.
+  - Add the case s₂ < s₁. ∎
+  - In-K_{2,D}, where φ = 2/(D+2) (§17), shows the bound is sharp up to the constant.
+
+- *Lemma LO_t (many in-hubs).* Let z₁, …, z_t each have at least r in-neighbours outside
+  Z = {z₁, …, z_t}. Then
+
+    φ ≤ e^{−t/16} + t·e^{−r/16} + (16π(t+1)/r)^{t/8}.
+
+  *Proof.*
+  1. Condition on the labels of Z, and keep the t₀ = ⌈t/4⌉ lowest. All of them lie below ½,
+     except with probability ≤ e^{−t/16}.
+  2. Call their labels s₁ < s₂ < ⋯, and put g_j = s_j − s_{j−1} with s₀ = 0. Reveal [λ_x < s_j]
+     for j = 1, 2, … in turn.
+  3. Given rounds 1, …, j−1, each in-neighbour x ∉ Z of z_j that lies above s_{j−1} falls below
+     s_j independently, with probability p_j = g_j/(1 − s_{j−1}) ∈ [g_j, ½].
+  4. Put m_j = #{x ∈ N⁻(z_j)∖Z : λ_x > s_{j−1}} and G_j = {m_j ≥ r/4}. Each G_j is measurable
+     with respect to rounds 1, …, j−1. On the event of step 1, s_{j−1} < ½. So the event "each z_j
+     has ≥ r/4 in-neighbours outside Z above ½" is contained in ∩_j G_j, and its complement has
+     probability ≤ t·e^{−r/16}. Since E[1_{G_j}·1_{z_j valid} | rounds < j] ≤ 4(r·g_j)^{−1/2} by
+     LO₁, the tower property gives P(∩_j (G_j ∩ {z_j valid})) ≤ Π_j 4(r·g_j)^{−1/2}.
+  5. The spacings are Dirichlet(1, …, 1), so
+
+       E Π_{j≤t₀} g_j^{−1/2} = Γ(t+1)·Γ(½)^{t₀} / Γ(t+1−t₀/2) ≤ (π(t+1))^{t₀/2}.
+
+     If 16π(t+1)/r ≤ 1, then (16π(t+1)/r)^{t₀/2} ≤ (16π(t+1)/r)^{t/8}. Otherwise the bound exceeds
+     1 and is vacuous. ∎
+
+  - So many in-hubs cost exponentially.
+  - Precisely: suppose φ = λ, and put t* = ⌈16 ln(6/λ)⌉ and r₀ = 32π(t* + 1). Then fewer than t*
+    vertices have in-degree ≥ 2r₀. (Otherwise apply LO_t with t = t* and r = r₀: the right side
+    is < λ.)
+
+**18.5 Theorem Φ‴_log (proved).** Let h* be a vertex of maximum in-degree, and let
+A′ = A − r_{h*} be the number of arcs not entering h*. For every mixed pair graph K and every β,
+
+  φ_β(K) ≤ C·log⁴(2 + A′) / (1 + A′),
+
+with an absolute constant C.
+
+*Proof.* Put λ = φ_β(K) and L = ln(e/λ). Every O(·) below is absolute.
+1. *Out-degrees.* By Lemma W, every d⁺_v is O(L/λ).
+2. *Second in-hub.* By LO₂ applied to h* and z, every z ≠ h* has r_z = O(1/λ).
+3. *Medium in-hubs.* By LO_t, fewer than t* = O(L) vertices have r_z ≥ 2r₀ = O(L). Those other
+   than h* receive O(L/λ) arcs in total.
+4. *Low in-hubs.* Z′ = {z ≠ h* : 1 ≤ r_z < 2r₀} receives at least A′ − O(L/λ) arcs. So
+   |Z′| ≥ (A′ − O(L/λ))/(2r₀).
+5. *Greedy.* Say z′ ∈ Z′ conflicts with z ∈ Z′ if N⁻[z] ∩ N⁻[z′] ≠ ∅. For a fixed z, there are at
+   most Σ_{x ∈ N⁻[z]} (1 + d⁺_x) ≤ (2r₀ + 1)(1 + O(L/λ)) = O(L²/λ) such z′. So some I ⊆ Z′ has pairwise
+   disjoint closed in-neighbourhoods and |I| ≥ λ(A′ − O(L/λ))/O(L³).
+6. *Conclusion.* By Lemma E, λ ≤ (2/3)^{|I|}, so |I| = O(L). Hence A′ = O(L⁴/λ), that is,
+   λ = O(log⁴(2 + A′)/(1 + A′)). ∎
+
+*Corollaries and remarks.*
+- *Hub-robust form.* min_h e(K − h) ≤ e(K − h*) ≤ A′. So Conjecture Φ″ of §17 holds for pair
+  traces, up to log⁴. The bound is also robust to any further set of hubs H ∋ h*:
+  φ ≤ C·log⁴/(1 + e(K − H)).
+  - Here e must count traces with nonzero charge, that is, support pairs that carry an arc.
+  - A live trace whose normals cancel in both directions carries no arc. If such traces are
+    counted, e(K − h*) ≤ A′ can fail.
+  - They impose no condition, so they should not be counted.
+- *Braid graphs, any β.* For symmetric weights, A = 2e and A′ = 2e − Δ ≥ e. So
+  φ ≤ C·log⁴(2 + e)/(1 + e) for every β. (f(x) = log⁴(2+x)/(1+x) is decreasing up to a constant
+  factor, which C absorbs; the same applies in the hub-robust form.)
+  - This is Φ′ up to logs, with no restriction on β, by an argument that uses no potential.
+  - Ψ′ stays the sharp form when β vanishes off one vertex.
+  - The new ingredient compared with §§11–13 is LO_t. It handles the dense high-degree cores that
+    Lemma H and Lemma 1* could not.
+- *Sharpness.*
+  - The in-star shows that A′ cannot be replaced by A: there A = D and φ ≍ D^{−1/2}.
+  - Stars show that the order 1/A′ is right.
+  - Whether the log⁴ can be removed is open. Numerically, φ(1 + A′) ≤ 2.33 on every graph
+    tested (scratch `cgen/asym.py`, `cgen/asym_hill.py`).
+
+**18.6 What this gives, and what remains for (C_gen).**
+- *What it gives.* For pair traces, §17's plan needed Φ″. It is now available up to log⁴
+  (Theorem Φ‴_log), and with C₀ = 3 when every arc is two-way (Ψ′_bi). In H2, φ ≤ C₀L(e)/e gives
+  F ≤ C·L(n²)/n² (§13). So a log⁴ loss would cost only a factor log⁴ d in w₂.
+- *Why that is not yet (C_gen).* Pair traces are not a class of neurons.
+  - The only zero-sum normals of support 2 are braid normals. So a non-braid normal has a pair
+    trace only when the rest of its support lies in U.
+  - 18.2 shows that the in-star obstruction also occurs with 3-traces.
+  - So the general reflected problem has hyperedge traces.
+- *Where the proof uses pairs.*
+  1. Lemma W: when v crosses c, c's charge changes by a sum over the normals w ∋ v, c in which v
+     and c are the two lowest elements. Whether a crossing is active therefore depends on the
+     labels of the other elements of w.
+  2. LO₁, LO₂, LO_t: the terms of z's charge from different normals can share tail elements, so
+     they are not independent given λ_z. Conditioning on shared tail elements restores
+     independence in sunflower-like configurations, but no general argument has been written.
+- *Next.*
+  - Extend Lemmas W, LO₁, LO₂ and LO_t to trace hypergraphs. Replace r_z by the size of a family
+    of normals at z with pairwise disjoint tails, and d⁺ by an expected number of active crossings.
+  - Then write the hub argument (H2″) for general supports.
+
+**Independent check of §18 (2026-12-26).** A separate referee pass checked §18 line by line and
+found no gap. It verified:
+- Ψ′_bi, including one unlisted use of the two-way condition, in Step 7(b), now added;
+- Lemmas E, W, LO₁ and LO₂, with every constant recomputed;
+- LO_t, where measurability in Step 4 needed the predictable events G_j, now written out;
+- every step of Φ‴_log, and both corollaries;
+- the exact formula of 18.2, which needs Σε_j = 0, now stated.
+
+Its numerical checks:
+- about 46k random two-way instances (n ≤ 9, weights in ±{1,2,3} in each direction): max LI ratio
+  exactly 1;
+- 3k further two-way instances: max φ/ψ exactly 1;
+- random mixed graphs: max φ(1 + A′) = 1.67 and max φ·min(r₁′, r₂′) = 1.0, with 0 violations of
+  Lemma W;
+- in-K_{2,D}: φ = 2/(D+2) exactly for D ≤ 12;
+- the in-star with u ∉ U: φ√D → √(2π)/4.
+
+Scratch: `referee18/`.
+
+**Status after §18.**
+- Proved:
+  - Ψ′ for two-way weights;
+  - Lemmas E, W, LO₁, LO₂ and LO_t;
+  - Theorem Φ‴_log, for all mixed pair graphs and all β;
+  - braid Φ′ up to log⁴ for all β.
+- Shown:
+  - the in-star obstruction persists with 3-traces;
+  - one-step peeling fails for one-way arcs.
+- Open:
+  - hyperedge traces (the extension of the lemmas, then H2″);
+  - (L_gen,k) for some k (§16.6).
