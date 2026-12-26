@@ -13,3 +13,5 @@ public import ReluMax.Local
 public import ReluMax.Sharp
 public import ReluMax.Braid.Cert
 public import ReluMax.Braid.TheoremL
+public import ReluMax.Braid.Psi
+public import ReluMax.Braid.Closed

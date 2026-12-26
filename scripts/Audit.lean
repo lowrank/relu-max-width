@@ -19,6 +19,11 @@ import all ReluMax.Braid.CertSound
 import all ReluMax.Braid.Cert
 import all ReluMax.Braid.Fold
 import all ReluMax.Braid.TheoremL
+import all ReluMax.Braid.Psi
+import all ReluMax.Braid.PhiFirst
+import all ReluMax.Braid.Flag
+import all ReluMax.Braid.Reduce
+import all ReluMax.Braid.Closed
 import all ReluMax
 import all Solution
 import Lean.Util.CollectAxioms
@@ -37,8 +42,9 @@ run_cmd do
     `ReluMax.Bounds, `ReluMax.Network, `ReluMax.Examples, `ReluMax.TheoremA,
     `ReluMax.Antipodal, `ReluMax.Local, `ReluMax.Sharp, `ReluMax.Braid.Graph, `ReluMax.Braid.Defs,
     `ReluMax.Braid.CertCheck, `ReluMax.Braid.CertData, `ReluMax.Braid.CertSound,
-    `ReluMax.Braid.Cert, `ReluMax.Braid.Fold, `ReluMax.Braid.TheoremL, `ReluMax,
-    `Solution]
+    `ReluMax.Braid.Cert, `ReluMax.Braid.Fold, `ReluMax.Braid.TheoremL, `ReluMax.Braid.Psi,
+    `ReluMax.Braid.PhiFirst, `ReluMax.Braid.Flag, `ReluMax.Braid.Reduce, `ReluMax.Braid.Closed,
+    `ReluMax, `Solution]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut count : Nat := 0
   for (name, _) in env.constants.toList do
