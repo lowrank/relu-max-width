@@ -3253,7 +3253,8 @@ generic rational points of all 25 braid planes (about 1500 points per seed, thre
   - measures (N′);
   - hyperplane-jump integrals over countably many hyperplanes (Prop. (codim 1));
   - defect functionals along countably many 2-planes, with arbitrary finitely additive weights
-    (Theorem B, which contains Prop. (codim 2)).
+    (Theorem B, which contains Prop. (codim 2)), and their sums with finite germ functionals
+    (Theorem BN below).
 - *What a certificate must do.* No countable set of planes supports it: every normal form of a
   certificate has uncountably many nonzero μ_P. These include planes where max₅ has no defect.
   By (D5), only reachable planes matter. (Heuristically, the relevant planes move with the
@@ -3265,18 +3266,15 @@ generic rational points of all 25 braid planes (about 1500 points per seed, thre
     {x_b = x_e, v_c y_c + v_d y_d = 0}, {x_c = x_e, y_b = αv_d y_d} and
     {y_b = y_c, v_c y_c + v_d y_d = 0}.
   - For any countable 𝒫 they can be made to avoid 𝒫.
-- *Mixtures with germ functionals are not covered* (heuristic remarks).
-  - Theorem N's densifying stars are balanced at the probe points and put defects on planes
-    through them, which may lie in 𝒫.
-  - Conversely, the germ of σ(G_π) at a fixed point need not converge to the germ of σ(g) as
-    α, α′ → 0, where g = σ(y_c) − σ(y_b). Take p with y_b = 0 > y_c and
-    α σ(v_c y_c + v_d y_d) > 0. Then G_π(p) > 0, so the germ is that of G_π, which tends to
-    −σ(z_b − z_e) plus a linear term. The germ of σ(g) is 0. (The referee checked exactly that
-    the germ converges, to the wrong limit.) So the germ map is discontinuous at α = α′ = 0, and
-    the two arguments do not simply add.
-  - Mixtures with measures: a measure is sup-norm continuous, and as α, α′ → 0, σ(G_π) → σ(g)
-    uniformly. But the defect of σ(g) fills the whole circle P_ebc, not only τ_ebc, so the limit
-    does not reproduce the test neuron's braid data.
+- *Mixtures with germ functionals.* These are covered by Theorem BN below. The two arguments do not
+  simply add. The germ of σ(G_π) at a fixed point need not converge to the germ of σ(g) as
+  α, α′ → 0, where g = σ(y_c) − σ(y_b).
+  - Take p with y_b = 0 > y_c and α σ(v_c y_c + v_d y_d) > 0. Then G_π(p) > 0, so the germ is that
+    of G_π, which tends to −σ(z_b − z_e) plus a linear term. The germ of σ(g) is 0.
+  - The referee checked exactly that this germ converges, but to the wrong limit.
+- *Mixtures with measures (heuristic; not covered).* A measure is sup-norm continuous, and as
+  α, α′ → 0, σ(G_π) → σ(g) uniformly. But the defect of σ(g) fills the whole circle P_ebc, not
+  only τ_ebc, so the limit does not reproduce the test neuron's braid data.
 - *The compact certificate of §16.1 cannot be repaired by a countable-plane term* (exact
   computation, scratch `skel/repair_probe.py`, `fullsupport_probe.py`).
   - On the test neurons, Λ_compact(σ(G_π)) = −1/2 for every π tried. This is consistent with a
@@ -3285,11 +3283,189 @@ generic rational points of all 25 braid planes (about 1500 points per seed, thre
     whose normals all have full support. Such stars have no braid-plane defects, since no
     full-support normal is orthogonal to a braid plane. For generic parameters they have none on
     any fixed countable set of planes. So Λ_B vanishes on them, and Λ_compact + Λ_B fails.
-  - The general mixed case (finite germ functional plus countable-plane functional) would follow
-    from a *relative Theorem N*: germ probes of 𝒫-invisible generalized stars span those of
-    𝒫-invisible functions. This is not proved. The difficulty is the base points where the needed
-    balanced stars use braid normals (centre e at a tied minimum).
+  - The general mixed case (finite germ functional plus countable-plane functional) is Theorem BN
+    below.
 - Like N and N′, Theorem B is a density statement. It does not decide (L_gen).
+
+**Theorem BN (finite germs plus countably many planes; proved).** Let Λ = Λ_N + Λ_B, where Λ_N
+is a finite germ functional (as in Theorem N) and Λ_B is supported on a countable set 𝒫 of
+2-planes. If Λ kills R1h and σ(G) for every generalized star G, then Λ(max₅) = 0.
+
+*Proof.* Enlarge 𝒫 to contain the 25 braid planes. Λ_B kills R1h by (D1), so Λ_N does too.
+Write Λ_N = Σ_p Λ_p over pairwise non-proportional base points p ≠ 0. A germ at 0 is a value, and
+a value is a germ at another point.
+
+*Step 1 (structure of Λ_N).* Claim:
+- Λ_p = 0 unless p ∈ ℝ_{>0}1_S with |S| ∈ {2, 3}.
+- For |T| = 3, Λ_{1_T}(f) = Ψ_T(s_T f). Here s_T f(h) = f′(1_T; h) for h ∈ ℝ^T (zero off T), and
+  Ψ_T is a finite combination of point values of functions on ℝ^T that kills linear functions.
+- For S = {a, b}, Λ_{1_S}(f) = κ_S γ_S(f), where γ_S(f) = f′(1_S; e_a − e_b) + f′(1_S; e_b − e_a)
+  and κ_S is a scalar.
+
+To prove it, rerun the proof of Theorem N (§16.2) with three changes.
+- (i) *Families.*
+  - Theorem N uses, for one centre e, the stars G_a = ⟨a, φ⟩ with a ∈ ℝ^V. Here each step uses
+    its own family V. Each V consists of rich generic full-support vectors plus at most one of the
+    following special kinds. (Putting e_c with e_{c′}, or K with e_c, in one family would make
+    |B| = 2 on a braid plane.)
+    - nothing more;
+    - generic vectors in the relative interior of the balanced cone {v ≥ 0 : ⟨v, y_p⟩ = 0}.
+      These have full support when p has values on both sides of p_e;
+    - generic support-3 vectors in S∖e, for dead points with Top = S, |S| = 4, and generic
+      vectors on S^c∖e for live p = 1_S, |S| = 1, e ∉ S (also support 3);
+    - the braid vector e_z, for live p = 1_T, |T| = 3, e ∉ T, with T^c = {e, z};
+    - two generic vectors K supported on S^c∖e, for live p = 1_S with |S| = 2 and e ∉ S. This
+      is the only *visible* family.
+  - A full-support or support-3 vector has w_v orthogonal to no braid plane. For generic V and a
+    fixed non-braid P ∈ 𝒫, no w_v is orthogonal to P. So B = {v : w_v ⊥ P} has |B| ≤ 1 for every
+    P ∈ 𝒫, except B = K on P_{S^c} in the visible family. By (D5) there are two mechanisms.
+    - A = ∅ with |B| = 2 (a mixed-sign face restriction). This occurs only in the visible family,
+      on P_{S^c}, for every a.
+    - ℓ_q ≠ 0. This confines a to the linear subspaces E_{P,A} below.
+  - There the defect on P_{S^c} is D(σ(g₀(a_K))) on a sector σ_V ⊇ τ_{S^c} that depends only on
+    V. Here K is the pair of vectors supported on S^c∖e.
+  - In every other family, the a for which σ(G_a) is visible on some P ∈ 𝒫 form a countable union
+    of linear subspaces Σ_{v∈A} a_v w_v|_P = 0, one for each P and each possible active set
+    A ≠ ∅ (with |B| ≤ 1, A = ∅ gives no defect).
+    - None of them contains a wall W_p, by the two-equation argument in (ii) below.
+    - Λ_N(σ(G_a)) is piecewise linear on a finite fan. So it vanishes on every open cell and at
+      generic points of every wall.
+    - These are the only values the proof of Theorem N uses: crossing walls, (1) by continuity on
+      W_p, and D ≡ 0 by continuity.
+- (ii) *Crossing walls in the visible family.*
+  - Here Λ_N(σ(G_a)) = −Λ_B(σ(G_a)) = −h(a_K) for generic a.
+  - Theorem N crosses W_p = φ(p)^⊥ at a generic a₀. Cross instead along a direction δ with
+    δ_K = 0 and ⟨δ, φ(p)⟩ ≠ 0. It exists because φ(p) ≠ 0 vanishes on K: those vectors are
+    balanced at p = 1_S.
+  - Choose a₀ generic in W_p.
+    - Each extra defect condition (on a plane P ∈ 𝒫, with active set A ≠ ∅) consists of at most
+      two linear equations in a. With only one, the condition forces ℓ_q = 0, which is harmless.
+    - If both were multiples of the wall functional ⟨a, φ(p)⟩, then A = A_p and
+      ⟨w_v, u − c(u)p⟩ = 0 for all v ∈ A_p and u ∈ P. The active w_v span X* (V is rich), so
+      P ⊆ ℝp, which is absurd.
+    - So a₀ lies on none of these subspaces. A generic line a₀ + ℝδ then meets their union in
+      countably many points.
+  - Along the line, Λ_N(σ(G_a)) = −h(a₀_K) off a countable set, and it is piecewise linear with
+    finitely many pieces. So it is constant, also at s = 0. The remainder of Λ_N(σ(G_a)) − Λ_p(σ(G_a)) is
+    linear near a₀. Λ_p is 0 on one side and ⟨a, U_p⟩ on the other.
+  - Hence ⟨a₀, U_p⟩ = 0 and ⟨δ, U_p⟩ = 0. The a₀ range over a dense subset of W_p, so
+    U_p ∈ ℝφ(p), and ⟨δ, φ(p)⟩ ≠ 0 gives U_p = 0. Then on the wall Λ_p(σ(G_{a₀})) equals
+    the value on the zero side, which is 0. This is (1) of Theorem N.
+- (iii) *Base points 1_T with |T| = 3.*
+  - Theorem N uses centres e ∉ T (live) and e ∈ T (dead, whose face restrictions at T are
+    visible on P_T). Use only e ∉ T.
+  - The balanced vector there is e_z, z ∈ T^c∖e. Face restrictions with one term have no
+    defect, so this family is invisible.
+  - Steps 1–2 of Theorem N give ν̄_p ray-null outside A_T = {h constant on T^c}. So, by (F1),
+    Λ_{1_T}(f) = Ψ̃(s_T f) + β f(1_T).
+  - U_p = 0, applied to the inner ReLUs σ(⟨v, y⟩) with v ∈ V touching T (active; y_h = h on
+    ℝ^T, since e ∉ T), gives Ψ̃(⟨v|_T, ·⟩) + β v(T) = 0. V contains at least three such vectors
+    whose restrictions to T are independent.
+  - So Ψ_T := Ψ̃ + β·(evaluation at 1_T) kills linear functions, and Λ_{1_T}(f) = Ψ_T(s_T f),
+    since s_T f(1_T) = f(1_T).
+
+The other base points are treated in this order.
+- *p with ≥ 3 values.* The middle centre, with full-support balanced vectors (invisible), gives
+  V_p^⊥ = 0 and then β_p = 0, as in Theorem N.
+- *1_S with |S| = 1.* Live centres e ∉ S, with support-3 balanced vectors (invisible), give ν̄_p
+  ray-null outside A_S/ℝp = 0. So Λ_p = β f(p), and U_p = 0 gives β = 0.
+- *1_S with |S| = 4.* Dead centres e ∈ S, with support-3 vectors in S∖e (invisible, |B| = 0),
+  give (2) for T = S. Dead points with |Top| ≤ 3 have φ′ = 0 in this family, so they do not
+  interfere. Over all e ∈ S this gives ν̄_p ray-null. The live centre e ∉ S (V_p = ∅) gives
+  β = 0.
+- *1_S with |S| = 2, S = {a, b}.* Use live centres e ∉ S only, with the visible family and (ii).
+  - Steps 1–2 of Theorem N give ν̄_p ray-null outside A_S/ℝp = ℝ(e_a − e_b). So
+    Λ_p(f) = ν₊ f′(p; e_a − e_b) + ν₋ f′(p; e_b − e_a) + β f(p).
+  - U_p = 0 on active inner ReLUs, as in (iii), gives ν₊(v_a − v_b) + ν₋(v_b − v_a) + β(v_a + v_b)
+    = 0 for (v_a, v_b) spanning ℝ². So β = 0 and ν₊ = ν₋ = κ_S.
+  - *Do not use dead centres e ∈ S here.* With {e_c} (S = {c, e}), the dead points 1_{ce},
+    1_{cc′e} and 1_{cc′c″e} all have φ′ on the ray ℝ₊e_c. So (2) only gives
+    κ_{ce} + Σ_{c′} Ψ_{cc′e}(σ(h_c − h_e)) = 0. Separating them, as Theorem N does, needs a vector
+    on {c, c′}, which with e_c makes |B| = 2 on P_{ecc′} (the referee checked this defect).
+
+*Step 2 (Ψ_T kills two-dimensional ReLUs).*
+- Let u be zero-sum on T with all three entries nonzero. Take n = u + s(e_d − e_f), where
+  T^c = {d, f} and s is generic. Then n is zero-sum and ⟨n, 1_{T′}⟩ ≠ 0 for the other nine
+  triples: for T′ ⊇ {d, f} it is the entry u_c, and otherwise it involves ±s.
+- Which two-valued rays is σ(⟨n,·⟩) balanced at? 1_T, and 1_{df} = −1_T (mod 1), where
+  n_d + n_f = 0. Its other balanced points 1_S would need u_x + u_y = 0, n_x = 0 or u_x ± s = 0,
+  which fail for generic s.
+- Λ_N(σ(⟨n,·⟩)) = 0. At every unbalanced point the germ is linear or 0, and Ψ_{T′} and γ_S kill
+  linear germs. So by Step 1
+
+    0 = Ψ_T(σ(⟨u,·⟩)) + κ_{df} γ_{df}(σ(⟨n,·⟩)) = Ψ_T(σ(⟨u,·⟩)) + 2|s| κ_{df}.
+
+- Two values of |s| give κ_{df} = 0 and Ψ_T(σ(⟨u,·⟩)) = 0. Every pair is the complement of a
+  triple, so all κ_S = 0, and Λ_N = Σ_T Ψ_T(s_T ·).
+- Ψ_T is a finite combination of point values, hence continuous in u. So this extends to every
+  zero-sum u on T, including the braid normals e_a − e_b.
+
+*Step 3 (conclusion).* Take Theorem B's ten neurons F_π for 𝒫. Since Λ(F_π) = 0 and
+Λ_B(max₅ − F_π) = 0,
+
+  Λ(max₅) = Λ_N(max₅ − F_π) = Σ_T Ψ_T(s_T(max₅ − F_π)).
+
+- s_T max₅ = max_T: h ↦ max_{i∈T} h_i.
+- For the neuron of T (centre e ∈ T, T = {e,b,c}), the completion terms are inactive at 1_T. So
+  s_T σ(G_T) = σ(g_T) = max_T − h_e − σ(h_b − h_e).
+- For the neuron of T′ ≠ T (centre e′, T′ = {e′,b′,c′}, complement {d′,f′}):
+  - If e′ ∈ T, s_T of it is σ of its face restriction at T. On {e′,c′,d′} and {e′,c′,f′} that
+    face restriction is σ(y_{c′}) plus one positive term; on {e′,b′,·} it is −σ(y_{b′}) alone; on
+    {e′,d′,f′} it is empty. In every case σ of it is a sum of ReLUs or 0.
+  - If e′ ∉ T, the terms balanced at 1_T have normals supported off T, which vanish on ℝ^T. So
+    s_T of it is linear, a ReLU σ(ℓ) with ℓ(1_T) = 0, or 0.
+
+So s_T(max₅ − F_π) is a linear function plus two-dimensional ReLUs, and Ψ_T kills it by Steps 1–2.
+Hence Λ(max₅) = 0. ∎
+
+**Independent check of Theorem BN (2026-12-26).** A referee checked the proof by hand and with
+exact-rational code (scratch `refereeBN/`).
+- Verdict: correct after fixes.
+- The one gap: the first version used dead centres for |S| = 2. These merge 1_{ce} with the
+  triple points (above), and Step 2 silently assumed Λ_{1_{df}} = 0. The live-centre form
+  κ_S γ_S and the 2|s| term in Step 2 are the referee's repair, now in the text.
+- Wording fixes, now in the text: separate families; the two defect mechanisms; "at most two"
+  equations; density of a₀; three independent active vectors; Ψ_T as point values.
+- Exact checks:
+  - `slices.py`: 14,540 checks, 0 failures. They cover s_T max₅ = max_T; s_T σ(G_T) for every
+    centre and labelling, with random π; and zero 2D defect of s_T σ(G_{T′}) for the other nine
+    triples, including 63 balanced cases.
+  - `sanity.py`: the defect test is not vacuous.
+  - `remark.py`: the Remark with T = {0,1,2}, u = (2,−1,−1), v = (−1,3,−2).
+    - Ψ_T kills R1h slices and 80 stars centred outside T.
+    - D_{P_T}(σ(G)) = D(s_T σ(G)) on both sides of 1_T, for 60 stars centred in T.
+    - Test function pulled back from P₀ = span(1_T, (3,−5,7,2,−11)): zero braid-plane defect,
+      and Ψ_T(s_T f) = −13/8.
+  - `gap.py`: exhibits the gap.
+
+**Remark (the strong relative Theorem N is false, harmlessly).** Step 1 does not give Λ_N = 0 on
+𝓕_𝒫 = {f : D_P f = 0 for all P ∈ 𝒫}.
+- Take for each T a finite combination of point values Ψ_T on ℝ^T that kills linear functions
+  and two-dimensional ReLUs. Example: Ψ_T(g) = Σ_{x∈{u, v, −u−v}} [g(x) − g(−x)], with u and v
+  zero-sum on T.
+- Such Ψ_T vanishes on ker D. So Ψ_T = φ_T ∘ D for some φ_T ∈ V_{P_T}*, where D(g) is the defect
+  of g as a function on ℝ^T/ℝ1_T ≅ X/P_T, up to a linear term.
+- Let
+
+    Λ⁰(f) = Σ_{|T|=3} [ φ_T(D_{P_T}(f)(1_T⁺)) − Ψ_T(s_T f) ].
+
+  Here 1_T⁺ is a one-sided atom inside τ_T. The first term is supported on 𝒫, and the second is
+  a first-order finite germ functional at 1_T.
+- *Λ⁰ kills R1h and every σ(generalized star).*
+  - For centres in T, both terms are φ_T(D(σ(g₀))), where g₀ is the face restriction at T.
+  - For centres outside T, D_{P_T} = 0 (no normal is orthogonal to P_T), and s_T is linear, 0, or
+    a two-dimensional ReLU.
+- *Λ⁰(max₅) = 0*, since both terms are φ_T(D(max₃)).
+- *But Λ⁰ is nonzero on 𝓕_𝒫.*
+  - Take f = F∘π, with π: X → X/P₀, F = max(0, ℓ₁, ℓ₂) in general position, and P₀ ∋ 1_T a
+    generic plane not in 𝒫.
+  - f has defects only on P₀, so f ∈ 𝓕_𝒫. Its slice s_T f = F∘π|_{ℝ^T} is a two-dimensional
+    maximum of three linear forms.
+  - With Ψ_T(s_T f) ≠ 0 and Ψ_{T′} = 0 for T′ ≠ T, Λ⁰(f) ≠ 0.
+- So the germ part Λ_N⁰ = −Σ_T Ψ_T(s_T ·) kills R1h and every 𝒫-invisible generalized star, but not
+  𝓕_𝒫.
+
+So Theorem BN needs Step 3, not just Step 1.
 
 **A computed side check: tangential kinks along the braid 2-skeleton** (scratch `skel/`, exact
 rationals).
