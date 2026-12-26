@@ -1530,3 +1530,126 @@ mod p = 2³¹−19).
 - The separating functionals on the rays of A* exist from ray-entry level 6 on. Their support is
   large (about 70 ray orbits), so no clean certificate is visible yet.
 
+### 16.5 No analytic certificate exists, and level 4 is flexible
+
+§16.2 ruled out finite germ certificates. This section rules out the other natural certificate
+types, so that no option from the end of §16.1 remains. Write S for the unit sphere of
+X = ℝ⁵/ℝ1 and W = span{σ(G) : G generalized star} + R1h.
+
+**Theorem N′ (uniform density; proved).** W is dense, in the sup norm on S, in the space of all
+continuous positively homogeneous functions on X. Hence no finite signed measure μ with μ(W) = 0
+has μ(max₅) ≠ 0. This covers integrals of values over sets of any dimension and pairings
+⟨D²f, Φ⟩ with smooth Φ. It also covers arc integrals of values.
+
+*Proof.*
+1. *Features.* Fix a centre e, put y = x − x_e1, and take finitely many v_i ≥ 0 that include
+   all e_c. Let Φ = (σ(⟨v_i,y⟩))_i. Then Φ ≥ 0, and Φ(x) = 0 exactly on R^e. Every
+   G = ⟨c, Φ⟩ (c ∈ ℝ^m) is a generalized star at e.
+2. *The full family separates rays off R^e.* Let x, x′ ∉ R^e. Suppose some v ≥ 0 has
+   ⟨v,y⟩ > 0 and ⟨v,y′⟩ > 0. If the full feature vectors were proportional, then
+   ⟨v,y⟩ = λ⟨v,y′⟩ would hold on an open set of v, so y = λy′. Otherwise the supports of the
+   two feature vectors are disjoint, so the vectors are not proportional.
+3. *Finitely many features suffice.* Near x₀ ∉ R^e, say with y₁(x₀) > 0, the features with
+   v = e₁, e₁+te₂, e₁+te₃, e₁+te₄ (t > 0 small) are active and linear in y, and injective. So
+   the ray map Φ̂ = Φ/|Φ| is locally injective. On a compact K ⊂ S∖R^e, cover the near-diagonal
+   part by these neighbourhoods (Lebesgue number) and the far part by finitely many separating
+   features (step 2). This gives a finite family with Φ̂ injective on K.
+4. *ReLU ridges are dense on E = Φ̂(K).* E is compact and lies in the closed positive orthant,
+   so E ∩ (−E) = ∅. Given g ∈ C(E), set g(−z) = g(z) on −E, extend by Tietze and symmetrise.
+   The result is an even continuous function equal to g on E. The span of |⟨a,z⟩| is dense in
+   the even continuous functions, since the cosine transform is injective on even measures
+   (Schneider §3.5). So span{σ(⟨a,z⟩)} is dense in C(E).
+5. *Functions vanishing near R^e.* Let f vanish on a neighbourhood N′ of R^e, and put
+   M = sup_{S∖N′} |f|/|Φ|.
+   - Choose a smaller neighbourhood N with |Φ| ≤ δ on N, and take K = S∖N.
+   - Approximate g = (f/|Φ|)∘Φ̂⁻¹ on E within ε by A(z) = Σ c_j σ(⟨a_j,z⟩), with |A| ≤ M + ε
+     on the whole sphere.
+   - Then F = Σ c_j σ(⟨a_j, Φ⟩) = |Φ| A(Φ̂) lies in span σ(generalized stars at e).
+   - On K, |F − f| ≤ ε sup|Φ|. On N, f = 0 and |F| ≤ δ(M + ε).
+6. *Gluing.* No point of S lies in all five R^e, since that would make all coordinates equal.
+   So φ_e = d(·,R^e)/Σ_{e′} d(·,R^{e′}) is a partition of unity with φ_e = 0 on R^e.
+   - Then f = Σ_e fφ_e.
+   - Each fφ_e is within δ of the function sgn(fφ_e)·(|fφ_e| − δ)₊, which vanishes near R^e.
+   - Apply step 5 to each such function. ∎
+
+**Proposition (codimension one and two; proved for pure types).**
+1. *Jump functionals on countably many hyperplanes.* Let J_H(f) be the jump of the normal
+   derivative of f across H, and let Λ(f) = Σ_H ∫_{H∩S} φ_H J_H(f), with φ_H ∈ L¹ and the sum
+   over countably many H. If Λ kills R1h and σ(generalized stars), then Λ(max₅) = 0.
+   - Killing σ(⟨w,x⟩) gives ∫ φ_H = 0 for each H.
+   - Test with G = εσ(x_a − x_b) + G′ at centre b, where G′ has generic normals and
+     coefficients. Then the only wall of σ(G) in the support of Λ is H_ab, with jump ε·1{G>0}.
+   - Let ε → 0, then use the features of steps 1–3 and the injectivity of the hemispherical
+     transform on odd measures (Groemer, *Geometric Applications of Fourier Series and Spherical
+     Harmonics*, §3.4). A measure supported off its antipode with vanishing
+     hemispherical transform is 0. So φ_ab = 0 on H_ab∖R^b, and likewise on H_ab∖R^a.
+   - Hence φ_ab lives on T_ab = H_ab ∩ R^a ∩ R^b, where J_ab(max₅) is constant.
+   - So Λ(max₅) = Σ ∫_{T_ab} φ_ab = Σ ∫_{H_ab} φ_ab = 0.
+2. *Transverse functionals along 2-planes.* Let Λ(f) = Σ_L ∫_{L∩S} λ_θ(transverse germ of f),
+   over countably many 2-planes L, where λ_θ kills one-hidden-layer germs. If Λ kills R1h and
+   σ(generalized stars), then Λ(max₅) = 0. Averaging over S₅, we may assume Λ is symmetric.
+   - Planes that are not braid planes are missed by generic stars, and max₅ has no 2-faces
+     there.
+   - On a braid plane L_abc, max₅ has transverse germ max₃ on the arc A = L ∩ R^a and a linear
+     germ elsewhere.
+   - Stars centred outside {a,b,c} have one-hidden-layer transverse germs on L.
+   - A generic star centred at e ∈ {a,b,c} contributes only on A, through its face restriction
+     g₀ to {a,b,c}.
+   - Take the face part σ(y_c) − σ(y_b), which gives max₃ = σ(y_b) + σ(σ(y_c) − σ(y_b)).
+     Then Λ(σ(G)) = Ψ(max₃), where Ψ = ∫_A λ_θ. So Ψ(max₃) = 0, and Λ(max₅) is a multiple of
+     Ψ(max₃), which is 0.
+   - Mixtures of these types with each other, or with measures, are not covered by these
+     arguments.
+
+**Consequence.** Finite germ functionals (Theorem N), measures (N′), hyperplane-jump integrals and
+braid-plane transverse integrals all fail to certify (L_gen). If max₅ ∉ W, the separating
+functional is none of these pure types. The most plausible remaining route is an argument that
+depends on the representation, for example an extremal argument on a putative identity that uses
+finiteness and the convexity of σ: zero-set walls of σ(G) carry jumps of one sign, the sign of
+the neuron's coefficient.
+
+**Level 4 is flexible (exact; `code/verify_matching_tropline.py`, in CI).** In four coordinates
+let m_A = x₀+x₁−x₂−x₃ and m_B = x₀+x₂−x₁−x₃. Then
+
+  max(0, m_A, m_B) = σ(σ(x₁−x₀) − σ(x₂−x₀) − σ(x₃−x₀)) + σ(σ(x₃−x₂) − σ(x₁−x₂) − σ(x₀−x₂))
+                    − σ(σ(x₀−x₂) − σ(x₁−x₂) − σ(x₃−x₂)) − σ(σ(x₁−x₃) − σ(x₀−x₃) − σ(x₂−x₃))
+                    − σ(x₂−x₃) + σ(x₁−x₂) + σ(x₀−x₁+x₂−x₃) + σ(x₀−x₂) + x₂ − x₃.
+
+Four braid-star neurons produce a tropical line all of whose kinks lie off the star hyperplanes.
+It was found by an L¹-minimal LP over aligned stars, and the script checks it exactly on every ray
+of its arrangement. Read as a function on ℝ⁵, it is a W-identity for a cylinder.
+
+**Exact span tests, calibrated.** These are exact ranks mod p = 2³¹−19, using ray values or ≥ 1.25×
+(unknowns) random integer points. An apparent "in span" from a floating-point rank turned out to
+be a tolerance artefact, so only exact ranks are used.
+- On A* (§16.4, 220 hyperplanes): aligned stars plus R1h(A*) have rank 110, and adding max₅
+  gives 111.
+  - A*-aligned tropical triangles (2D cylinders, 244 classes) alone have rank 66.
+  - Triangles and stars together have rank 139, and adding max₅ gives 140.
+  - So aligned stars miss even simple cylinders on A*. A negative test on one arrangement says
+    little.
+- On a richer arrangement: all zero-sum primitive normals with entries in [−2,2], plus star
+  normals with v ∈ {0,1,2}⁴, |v| ≤ 4. That is 310 hyperplanes in 10 orbits, with 39 inner
+  normals per centre.
+  - Aligned stars with ≤ 3 terms and coefficients ±1, ±2 give 1480 S₄-classes. Rank 188, and
+    189 with max₅: not in span.
+  - With ≤ 4 terms there are 2475 classes, rank 283, and 284 with max₅.
+  - With entries in [−3,3] instead (740 hyperplanes, 18 orbits), ≤ 3 terms and coefficients up
+    to ±3, there are 2662 classes, rank 323, and 324 with max₅.
+  - All of these are exact negatives (scratch `lgen3/rich.py`, python-flint ranks). The span
+    grows with the dictionary (110 → 188 → 283 → 323), but max₅ stays outside it every time.
+
+**The Bakaev–Brunck–Hertrich–Stade–Yehudayoff formula** (arXiv:2505.14338, Eq. (2)):
+max₅ = ½(P₁+P₂+P₃+P₄+Q−R₁₃−R₁₄−R₂₃−R₂₄). Here each term is a maximum of the forms 2x₅, 2x_i and
+x_i + x_j, for example Q = max(2x₅, x₁+x₂, x₃+x₄). It is verified exactly (scratch
+`lgen2/bbhsy.py`).
+- Every term minus 2x₅ is the support function of a polytope K ⊂ C₅ with vertex 0, so it
+  vanishes on R⁵.
+- Q − 2x₅ = σ(x₃+x₄−2x₅) + σ(G) with G = σ(x₁+x₂−2x₅) − σ(x₃+x₄−2x₅). That is a single
+  generalized-star neuron.
+- The neurons for P_i join a segment and a parallelogram that share no vertex, for example
+  [2e₅, e₁+e₂] and [e₁,e₃]+[e₁,e₄]. So they are not generalized stars as written.
+- So BBHSY does not decide (L_gen). It shows that max₅ − x₅ is a signed sum of support functions
+  of polytopes with vertex 0 in the single cone C₅. Those cannot all lie in single-centre W,
+  since max(0,y₁,…,y₄) is not single-centre representable.
+

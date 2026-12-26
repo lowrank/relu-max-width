@@ -25,6 +25,7 @@ Stored results:
 |---|---|
 | `verify_L.py` | The finite identity (★) behind the local statement (L) of `notes/superlinear.md` §10: for every star and every reduced additive neuron on 5 elements, content = Σ_π κ(sign pattern)·\|pivot\|. It checks all 1701 faces of the resonance arrangement exactly, and certifies the face list complete with Zaslavsky's formula on all 117 flats. Prints `PASS` in about 35 s. |
 | `verify_max4_stars.py` | The star identity for max_4 of `notes/superlinear.md` §16.3: 4 max_4 − Σx = (2/3) Σ_{e≠c} σ(Σ_{a∉{e,c}} σ(x_a−x_e) − σ(x_c−x_e)) − (1/3) Σ_{matchings} \|x_a+x_b−x_c−x_d\|. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
+| `verify_matching_tropline.py` | The level-4 identity of `notes/superlinear.md` §16.5: four braid-star neurons plus one-hidden-layer terms give max(0, x₀+x₁−x₂−x₃, x₀+x₂−x₁−x₃), a tropical line with no kink on a star hyperplane. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
 
 ## Sanity checks of the theory
 

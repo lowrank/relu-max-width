@@ -76,6 +76,7 @@ jobs:
           python comb.py
           python verify_L.py
           python verify_max4_stars.py
+          python verify_matching_tropline.py
 
   paper:
     name: Build the paper
