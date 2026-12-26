@@ -3096,34 +3096,55 @@ of P, depending on f).
 - (D1) *f ∈ R1h iff D_P(f) = 0 for every 2-plane P.*
   - ⇒: σ(⟨n,·⟩) has constant jump on its hyperplane.
   - ⇐: J_H(f) is piecewise constant on H. Its pieces are separated by 2-dimensional cones, each
-    lying in a plane P ⊂ H, and the change across such a cone is D_{P,H}(f). If all changes
-    vanish, J_H(f) is a constant c_H, because H minus finitely many 2-cones is connected. Then
+    lying in a plane P ⊂ H, and the change across such a cone, at its generic points, is
+    D_{P,H}(f). If all changes vanish, J_H(f) extends to a locally constant function on H minus
+    the finitely many non-generic lines of these planes. A set of codimension 2 does not
+    disconnect the 3-dimensional H, so J_H(f) is a constant c_H. (H minus finitely many 2-cones
+    can be disconnected; it is the vanishing of the changes that removes the walls.) Then
     f − Σ_H c_H σ(⟨n_H,·⟩), with n_H unit normals, has no kinks, so it is linear. ∎
-- (D2) *Polytopes.* For a support function f = h_Q, the germ at q is the support function of the
-  face Q^q. At generic q in the normal cone of a 2-face, D_P(h_Q)(q) lists the edge-length
-  asymmetries ℓ(n) − ℓ(−n) of that polygon. So (D1) for polytopes is the classical fact that a
-  polytope whose 2-faces are all centrally symmetric is a zonotope.
-- (D3) *max₅.* max₅ = h_Δ, and the 2-faces of the simplex are triangles. So D_P(max₅) = 0 except
-  on the ten planes P_abc = {x_a = x_b = x_c}. There
-  D_{P_abc}(max₅) = D(max₃)·1_{τ_abc}, where τ_abc = {x_a = x_b = x_c ≥ x_d, x_f} is a quarter of
-  the circle and D(max₃) has unit entries on H_ab, H_bc, H_ac.
+- (D2) *Polytopes.* Let Q be a polytope in the zero-sum hyperplane and f = h_Q. The germ at q is
+  the support function of the face Q^q. It has a defect only if dim Q^q = 2 and P is the span of
+  the normal cone of Q^q. Then D_P(h_Q)(q) lists the edge-length asymmetries ℓ(n) − ℓ(−n) of that
+  polygon. Convexity gives c_H = J_H(h_Q) ≥ 0 in (D1). So (D1) for polytopes is the classical
+  fact that a polytope whose 2-faces are all centrally symmetric is a zonotope.
+- (D3) *max₅.* max₅ − mean = h_{Δ−c}, with c the centroid of the simplex Δ, and D ignores linear
+  terms (so below we write D_P(max₅)). The 2-faces of the simplex are triangles. So D_P(max₅) = 0
+  except on the ten planes P_abc = {x_a = x_b = x_c}. There D_{P_abc}(max₅) = D(max₃)·1_{τ_abc}.
+  - τ_abc = {x_a = x_b = x_c ≥ x_d, x_f} is one of the four sectors of P_abc cut out by
+    x_d = x_a and x_f = x_a. It is the union of two of the six braid arcs, and its angle in the
+    quotient metric is arccos(−1/4) ≈ 104.5°.
+  - D(max₃) has entries ±1 on H_ab, H_bc and H_ac, when the jump across H_ab is measured as the
+    coefficient of σ(⟨e_a − e_b,·⟩). With unit normals the entries are ±√2. The signs depend on
+    the choice of halves.
+  - Checked exactly on all 25 braid planes (referee): no defects on the 15 planes of type (2,2,1),
+    nor off τ.
 - (D4) *Normal form of certificates.* f ↦ (D_P f)_P embeds 𝓕/R1h in the direct sum over all
   planes of the step functions on P ∩ S with values in V_P. A linear functional on 𝓕 that kills
   R1h therefore extends to the whole sum, so
     Λ(f) = Σ_P ⟨μ_P, D_P(f)⟩,
-  where μ_P is a finitely additive, V_P*-valued set function on arcs of P ∩ S. The sum is finite
-  for each f.
-  - Λ is *supported on* a set 𝒫 of planes if Λ(f) depends only on (D_P f)_{P∈𝒫}.
+  where μ_P is a finitely additive, V_P*-valued set function on arcs of P ∩ S that vanishes on
+  points. The sum is finite for each f. The extension uses the axiom of choice (a Hamel basis),
+  and the normal form is not unique.
+  - Λ is *supported on* a set 𝒫 of planes if Λ(f) depends only on (D_P f)_{P∈𝒫}. Equivalently,
+    some normal form of Λ has μ_P = 0 for every P ∉ 𝒫.
   - Prop. (codim 2) of §16.5 is the case of countably many planes with μ_P given by densities. A
     functional of 2D germs that kills one-hidden-layer germs factors through D, by (D1) in
     dimension 2.
-  - A point mass of μ_P at a ray ρ sees the jump of D_P across ρ. That is germ data at ρ, but only
-    along P.
+  - Atoms of μ_P are one-sided, δ_{ρ±} at a ray ρ, and see the one-sided values D_P(f)(ρ±); the
+    jump of D_P across ρ is seen by δ_{ρ+} − δ_{ρ−}. This is germ data at ρ, but only along P.
   - Finite germ functionals (Theorem N), measures (N′) and hyperplane-jump integrals (Prop.
     (codim 1)) are in general not supported on countably many planes. They are the other pure
     types.
+    - Witnesses (referee). A function pulled back from X/P₀ has defects only on P₀. So a
+      functional supported on a countable 𝒫 vanishes on all such pullbacks for P₀ ∉ 𝒫.
+    - Germ type: Σ_{x∈{u, v, −u−v}} [f′(p;x) − f′(p;−x)] kills R1h but is nonzero on suitable
+      pullbacks, for an open set of planes P₀ ∋ p.
+    - Measure type: a generic odd measure with zero first moment.
+    - Codim-1 type: with ∫φ_H = 0, a pullback from P₀ ⊂ H has J_H = a, b on the two halves of H,
+      so Λ = (a − b)∫_half φ_H, which is nonzero for generic P₀ ⊂ H.
 - (D5) *Where a neuron can have defects.* Let G = Σ_k a_k σ(⟨w_k,·⟩), let P be a plane, and let
-  q ∈ P be generic, so that ⟨w_k, q⟩ = 0 iff w_k ⊥ P. Put B = {k : w_k ⊥ P} (balanced along P),
+  q ∈ P be generic. By the Definition, ⟨w_k, q⟩ = 0 iff w_k ⊥ P, and G(q) ≠ 0 unless G ≡ 0 near q
+  in P. Put B = {k : w_k ⊥ P} (balanced along P),
   A_q = {k : ⟨w_k,q⟩ > 0} (active) and ℓ_q = Σ_{k∈A_q} a_k w_k. Then D_P(σ(G))(q) ≠ 0 only if
   both of the following hold:
   - G ≡ 0 near q in P, that is, ℓ_q ⊥ P (otherwise σ(G) is G or 0 near q);
@@ -3132,8 +3153,15 @@ of P, depending on f).
     of ⟨w_k,·⟩ alone).
 
   Consequence: a generalized star centred at e has defects only on planes with
-  P^⊥ ∩ C_e ≠ {0}, where C_e = cone{e_c − e_e}, since its normals lie in C_e. Call such planes
-  *reachable*. Braid planes are reachable, and an open set of planes is not.
+  P^⊥ ∩ C_e ≠ {0}, where C_e = cone{e_c − e_e}, since its normals lie in C_e.
+  - Call P *reachable from e* if P^⊥ ∩ C_e ≠ {0}, and *reachable* if it is reachable from some
+    centre.
+  - A braid plane is reachable from e iff the block of e has at least two elements. For example,
+    P_abc is reachable from a, b and c but not from d.
+  - An open set of planes is unreachable, since each C_e ∩ S is compact. A rational witness
+    (referee): P = (span{u, v})^⊥ with u = (100, 31, −81, −81, 31) and
+    v = (0, 95, 59, −59, −95). Every nonzero element of P^⊥ has at least two negative
+    coordinates.
 
 **Theorem B (proved).** Let 𝒫 be a countable set of 2-planes in X. There are ten
 generalized-star neurons σ(G_abc), one for each triple abc, each centred in abc, with four inner
@@ -3164,11 +3192,12 @@ G_π ≡ 0 near q in P.
   - On P_ebc, G_π = α σ(v_d y_d) + α′ σ(v′_f y_f). This vanishes exactly on τ_ebc, where the germ
     is σ(σ(z_c − z_e) − σ(z_b − z_e)) = max(z_e, z_b, z_c) − z_e − σ(z_b − z_e). Its defect is
     D(max₃).
-- Case ℓ_q ≠ 0. Then Σ_{k∈A_q} a_k (w_k|_P) = 0.
+- Case ℓ_q ≠ 0. Then Σ_{k∈A_q} a_k (w_k|_P) = 0. Also ⟨ℓ_q, q⟩ = G_π(q) = 0, and n_b is the only
+  negative term, so n_b ∈ A_q.
   - If w or w′ is active, this is a nontrivial affine equation in (α, α′): an active w has
-    w|_P ≠ 0.
-  - There are finitely many such equations, one for each plane, region and active set. Off their
-    zero sets, A_q ⊆ {n_b, n_c}.
+    w|_P ≠ 0, whatever v is.
+  - There are finitely many such equations, one for each plane and each subset
+    A ⊆ {n_c, n_b, w, w′}. Off their zero sets, A_q ⊆ {n_b, n_c}.
   - Then the sum vanishes only if A_q = {n_b, n_c} and n_c − n_b ⊥ P. So x_b = x_c > x_e on P
     near q.
   - Then n_b and n_c are active, not balanced, and w, w′ are not balanced either, since c and e
@@ -3176,18 +3205,27 @@ G_π ≡ 0 near q in P.
 
 So for π off a proper algebraic subset, the only braid-plane defect data of σ(G_π) is
 D(max₃)·1_{τ_ebc} on P_ebc.
+- The case ℓ_q = 0 needs no genericity.
+- The exceptional set is exactly {αv_d = 1} ∪ {α′v′_f = 1}. These add defects on P_{ec|bd} and
+  P_{ec|bf}, respectively. The referee enumerated every plane and active set, with region
+  feasibility (sympy), and confirmed this by exact defect computations.
+- Other formal solutions are infeasible: there n_c is forced active together with n_b, or the
+  solution needs negative parameters. Examples: α(v_c + v_d) = 1 on P_{bcd|e|f}, αv_c = 1 on
+  P_{bc|de}, and α′v′_c = 1 on P_{bc|ef}.
 
 *Non-braid planes.* Fix a non-braid plane P. If D_P(σ(G_π)) ≠ 0, then B ≠ ∅.
 - w(π) ⊥ P is a proper algebraic condition on π: if it held for all π, then n_c, n_d ⊥ P, so
   P = P_cde. The same holds for w′.
 - Otherwise B ⊆ {n_b, n_c}, and B is not both of them, since that gives P = P_ebc.
-  - Say B = {n_b}. The active terms sum to zero on P. Off a proper algebraic set (as above),
-    A_q ⊆ {n_c}.
-  - n_c alone sums to zero on P only if n_c ⊥ P, which contradicts B = {n_b}. So A_q = ∅ and
-    ℓ_q = 0, and a single balanced term gives no defect.
-  - B = {n_c} is the same with b and c exchanged.
+  - Say B = {n_b}. Then A_q ⊆ {n_c, w, w′}, all with positive coefficients. ⟨ℓ_q, q⟩ = 0 forces
+    A_q = ∅, with no genericity needed. So ℓ_q = 0, and a single balanced term gives no defect.
+  - Say B = {n_c}. Here genericity is really needed. Off a proper algebraic set (as above),
+    A_q ⊆ {n_b}. Since n_b|_P ≠ 0 (else n_b ∈ B), A_q = ∅, and again there is no defect.
+  - Example (referee, exact): P = {x_c = x_e, x_b − x_e = κ(x_d − x_e)}, with κ > 0 and κ ≠ 1,
+    carries defects of σ(G_π) iff αv_d = κ.
 
-So the bad set Z_P is a proper algebraic subset of ℝ⁶_{>0}.
+So the bad set Z_P is contained in a proper algebraic subset of ℝ⁶_{>0}. (Z_P itself is only
+semialgebraic.)
 
 *Choice.*
 - A countable union of proper algebraic subsets is Lebesgue-null. So π can avoid Z_P for every
@@ -3200,8 +3238,13 @@ So the bad set Z_P is a proper algebraic subset of ℝ⁶_{>0}.
 π = (3/2, 5/7, 2, 3, 1/3, 4/5), the defect data was computed from the exact transverse germ at
 generic rational points of all 25 braid planes (about 1500 points per seed, three seeds).
 - In every case it equals D(max₅) on τ₀₁₂ and is zero everywhere else.
-- Integer parameters with a coincidence, for example αv_d = 1, give extra defects on (2,2,1)
-  planes. On P_{ec|bd} = {x_e = x_c, x_b = x_d}, −σ(y_b) and ασ(v_d y_d) cancel, because y_d = y_b there. The
+- The script computes the germ exactly, but it extracts jumps by finite differences
+  (ε = 10⁻¹²) and finds candidate lines by sampling 720 directions. The referee's symbolic code
+  (scratch `referee22/`) agrees with it everywhere. It also confirmed that the full construction
+  max₅ − Σ_abc σ(G_abc), with random centres and random π, has zero defect data at 750
+  braid-plane points and on 6 non-braid planes.
+- Integer parameters with a coincidence, αv_d = 1 or α′v′_f = 1 (the complete list), give extra
+  defects on (2,2,1) planes. On P_{ec|bd} = {x_e = x_c, x_b = x_d}, −σ(y_b) and ασ(v_d y_d) cancel, because y_d = y_b there. The
   genericity clause is needed (`defect/degenerate.py`).
 
 **What Theorem B says.**
@@ -3211,19 +3254,41 @@ generic rational points of all 25 braid planes (about 1500 points per seed, thre
   - hyperplane-jump integrals over countably many hyperplanes (Prop. (codim 1));
   - defect functionals along countably many 2-planes, with arbitrary finitely additive weights
     (Theorem B, which contains Prop. (codim 2)).
-- *What a certificate must do.* It must weigh defect data on a continuum of planes. These planes
-  move with the parameters of the neurons, and include planes where max₅ has no defect. By (D5),
-  only reachable planes matter.
-- *Reformulation.* With F_π = Σ_abc σ(G_abc,π), (L_gen) ⟺ max₅ − F_π ∉ W for one (equivalently,
-  every) admissible π. max₅ − F_π has all its defects on non-braid reachable planes in general
-  position.
-- *Mixtures with germ functionals are not covered.* Theorem N's densifying stars are balanced at
-  the probe points and put defects on planes through them, which may lie in 𝒫. Conversely, the
-  germ of σ(G_π) at a fixed point need not converge as α, α′ → 0. For example, at p with
-  y_b = 0 > y_c and α σ(v_c y_c + v_d y_d) > 0, G_π(p) > 0, so the germ is that of G_π, which
-  tends to −σ(z_b − z_e) plus a linear term, while the germ of σ(g) is 0. So the two arguments do
-  not simply add. Mixtures with measures fail for the same reason in the limit α → 0: σ(G_π)
-  tends uniformly to σ(g), whose defect fills the whole circle P_ebc, not only τ_ebc.
+- *What a certificate must do.* No countable set of planes supports it: every normal form of a
+  certificate has uncountably many nonzero μ_P. These include planes where max₅ has no defect.
+  By (D5), only reachable planes matter. (Heuristically, the relevant planes move with the
+  parameters of the neurons.)
+- *Reformulation.* With F_π = Σ_abc σ(G_abc,π), (L_gen) ⟺ max₅ − F_π ∉ W, for every π, since
+  F_π ∈ W.
+  - For admissible π, max₅ − F_π has no defects on braid planes.
+  - Its defects lie on finitely many non-braid reachable planes that depend on π, for example
+    {x_b = x_e, v_c y_c + v_d y_d = 0}, {x_c = x_e, y_b = αv_d y_d} and
+    {y_b = y_c, v_c y_c + v_d y_d = 0}.
+  - For any countable 𝒫 they can be made to avoid 𝒫.
+- *Mixtures with germ functionals are not covered* (heuristic remarks).
+  - Theorem N's densifying stars are balanced at the probe points and put defects on planes
+    through them, which may lie in 𝒫.
+  - Conversely, the germ of σ(G_π) at a fixed point need not converge to the germ of σ(g) as
+    α, α′ → 0, where g = σ(y_c) − σ(y_b). Take p with y_b = 0 > y_c and
+    α σ(v_c y_c + v_d y_d) > 0. Then G_π(p) > 0, so the germ is that of G_π, which tends to
+    −σ(z_b − z_e) plus a linear term. The germ of σ(g) is 0. (The referee checked exactly that
+    the germ converges, to the wrong limit.) So the germ map is discontinuous at α = α′ = 0, and
+    the two arguments do not simply add.
+  - Mixtures with measures: a measure is sup-norm continuous, and as α, α′ → 0, σ(G_π) → σ(g)
+    uniformly. But the defect of σ(g) fills the whole circle P_ebc, not only τ_ebc, so the limit
+    does not reproduce the test neuron's braid data.
+- *The compact certificate of §16.1 cannot be repaired by a countable-plane term* (exact
+  computation, scratch `skel/repair_probe.py`, `fullsupport_probe.py`).
+  - On the test neurons, Λ_compact(σ(G_π)) = −1/2 for every π tried. This is consistent with a
+    repair Λ_compact + Λ_B, which would then give Λ(max₅ − mean) = 1 + 5 = 6.
+  - But Λ_compact is nonzero (values such as 2, 16/5 and 1/2) on 20 of 60 random generalized stars
+    whose normals all have full support. Such stars have no braid-plane defects, since no
+    full-support normal is orthogonal to a braid plane. For generic parameters they have none on
+    any fixed countable set of planes. So Λ_B vanishes on them, and Λ_compact + Λ_B fails.
+  - The general mixed case (finite germ functional plus countable-plane functional) would follow
+    from a *relative Theorem N*: germ probes of 𝒫-invisible generalized stars span those of
+    𝒫-invisible functions. This is not proved. The difficulty is the base points where the needed
+    balanced stars use braid normals (centre e at a tied minimum).
 - Like N and N′, Theorem B is a density statement. It does not decide (L_gen).
 
 **A computed side check: tangential kinks along the braid 2-skeleton** (scratch `skel/`, exact
@@ -3232,14 +3297,37 @@ rationals).
   sum runs over the kinks ρ (with jumps J_ρ) of b ↦ f(1_S + b1_T), and
   ψ ∈ span{1, ρ, 1/ρ, ρ², 1/ρ²}.
 - So the family is ray values plus weighted tangential kinks along the 2-cones of the braid fan.
-  The kinks are jump values of f at points of braid 2-cones. For ψ = 1 and ρ the terms are germ
-  functionals (Theorem N); the others are of none of the types above.
+  The kinks are jump values of f at points of braid 2-cones.
+  - For ψ = 1 and ρ the terms are germ functionals: Σ J = f(1_T) − f′(1_S; 1_T) and
+    Σ Jρ = f(1_S) − f′(1_T; 1_S). So full rank for the basis {1, ρ} in the general case is
+    already predicted by Theorem N. Only 1/ρ, ρ² and 1/ρ² test anything new.
+  - Those terms are not obviously of the pure types above. For example,
+    Σ J/ρ = 2∫₀^∞ (φ(b) − φ(0) − bφ′(0)) b⁻³ db is a germ-renormalised infinite measure, a
+    germ/integral mixture.
 - *Braid case.* Constraints from braid stars, ReLUs of zero-sum normals and linear functions
   leave a one-dimensional solution space, for the bases {1, ρ} and {1, ρ, 1/ρ}. It separates
-  max₅ − mean, as Theorem L predicts.
-- *General case.* With random generalized stars added, the system has full rank (16, 22 and 34
+  max₅ − mean, as Theorem L predicts. With all five basis functions the solution space is
+  two-dimensional (referee).
+- *General case.* With the stars drawn as a mix (30% braid, 70% general), the system has full
+  rank (16, 22 and 34
   unknowns for 2, 3 and 5 basis functions; also for a reduced ansatz, over four seeds). So no
   certificate of this shape exists for these bases.
 - Kink extraction was checked against direct evaluation (0 mismatches in 9600).
 
 Scratch: `defect/`, `skel/`.
+
+**Independent check of §22 (2026-12-26).** A referee re-derived §22 by hand and with its own
+exact-rational code (scratch `referee22/`: symbolic germs and double germs, and a separate
+sector-linearity check).
+- Verdict: Theorem B is correct as stated.
+- Found:
+  - an error in the proof of (D1): connectivity of H minus 2-cones is false, but the
+    codimension-2 argument above fixes it;
+  - a factual slip in the "Mixtures" paragraph: the germ converges, but to the wrong limit;
+  - wording: "quarter" (it is a sector of angle ≈ 104.5°), normalisation of D(max₃), max₅ vs
+    max₅ − mean, one-sided atoms, reachability per centre, "continuum", "general position",
+    "equivalently every admissible π", and "Z_P is proper algebraic" (it is contained in one);
+  - sharper statements: the exact braid exceptional set {αv_d = 1} ∪ {α′v′_f = 1}; the case
+    B = {n_b} needs no genericity, while B = {n_c} does (the κ-example); witnesses for the other
+    pure types; and an unreachable rational plane.
+- All are fixed above.
