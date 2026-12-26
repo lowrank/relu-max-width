@@ -12,7 +12,7 @@ public import Mathlib.Basic.Real.Basic
 A weighted graph on a finite set `V` is given by a symmetric weight `w : α → α → ℝ` (an edge
 `ab` wherever `w a b ≠ 0`, `a ≠ b`), together with `β : α → ℝ`. An order of `V` is *valid* if
 every vertex `v` satisfies `β v + ∑_{u before v} w u v = 0`. `phi w β V` is the probability that
-a uniformly random order of `V` is valid (paper, Section 6.6), defined by conditioning on the
+a uniformly random order of `V` is valid (paper, Section 6.7), defined by conditioning on the
 last vertex: it must be *balanced*, `β v + ∑_{u ∈ V \ {v}} w u v = 0`, and then the order of
 `V \ {v}` must be valid.
 -/

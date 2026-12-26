@@ -11,8 +11,8 @@ public import ReluMax.Braid.PhiFirst
 * `keep g U E`: the probability that removing the elements of `E \ U` from `E` one at a time, in a
   uniformly random order, keeps `g` zero on every set met (`E` and `U` included).
 * `surv_closed`: `surv g E = avg_{U ⊆ E, |U| = 5} keep g U E · [g is neither a star nor linear on
-  U]`; this is the statement `F(g) = ∑_{U'} Pr(U = U') Pr(V_g | U = U') [Q_g]` of Section 6.4.
-* `keep_eq_phi` (paper, Lemma 6.13(b)): for a reflected `h`, with `h(E \ {a}) = c [a = y]`,
+  U]`; this is the statement `F(g) = ∑_{U'} Pr(U = U') Pr(V_g | U = U') [Q_g]` of Section 6.5.
+* `keep_eq_phi` (paper, Lemma 6.16(b)): for a reflected `h`, with `h(E \ {a}) = c [a = y]`,
   `keep h U E = φ_β(Γ[E \ U])` with the edge weights of `h` and `β = c [· = y]`.
 -/
 
@@ -193,7 +193,7 @@ lemma betaR_erase {h : Quad d} {E P : Finset (Fin d)} {y : Fin d} {c : ℝ} (hPE
   ring
 
 open scoped Classical in
-/-- **Reflected neurons are random orders** (paper, Lemma 6.13(b)), from any intermediate set. -/
+/-- **Reflected neurons are random orders** (paper, Lemma 6.16(b)), from any intermediate set. -/
 theorem keep_eq_phi_of {h : Quad d} {E : Finset (Fin d)} {y : Fin d} {c : ℝ}
     (hr : Reflected h E y c) (U : Finset (Fin d)) : ∀ (n : ℕ) (P : Finset (Fin d)),
       (P \ U).card = n → U ⊆ P → P ⊆ E → h.eval P = 0 →

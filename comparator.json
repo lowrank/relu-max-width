@@ -13,6 +13,7 @@
     "ReluMaxWidth.width_lower_half_local",
     "ReluMaxWidth.width_lower_skip",
     "ReluMaxWidth.width_skip_sharp",
+    "ReluMaxWidth.braid_width",
     "ReluMaxWidth.not_two_branch_max5",
     "ReluMaxWidth.main_lemma"
   ],

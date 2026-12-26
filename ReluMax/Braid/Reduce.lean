@@ -5,7 +5,7 @@ public import ReluMax.Braid.Flag
 @[expose] public section
 
 /-!
-# Reduction to reflected neurons (paper, Theorem 6.12)
+# Reduction to reflected neurons (paper, Theorem 6.15)
 
 A quadratic `g` with `g(E) = 0` is *reflected* on `E` if at most one `a ∈ E` has
 `g(E \ {a}) ≠ 0`, i.e. `g(E \ {a}) = c [a = y]` for some `y`, `c`. If every reflected neuron
@@ -24,7 +24,7 @@ variable {d : ℕ}
 def Reflected (h : Quad d) (E : Finset (Fin d)) (y : Fin d) (c : ℝ) : Prop :=
   h.eval E = 0 ∧ ∀ a ∈ E, h.eval (E.erase a) = if a = y then c else 0
 
-/-- **Reduction to reflected neurons** (paper, Theorem 6.12). -/
+/-- **Reduction to reflected neurons** (paper, Theorem 6.15). -/
 theorem surv_le_of_reflected (C : ℝ) (hC : 20 ≤ C)
     (hrefl : ∀ (E : Finset (Fin d)) (h : Quad d) (y : Fin d) (c : ℝ), 6 ≤ E.card →
       Reflected h E y c → surv h E ≤ C / ((E.card : ℝ) * ((E.card : ℝ) - 1))) :

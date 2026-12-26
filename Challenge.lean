@@ -15,7 +15,10 @@ theorems and that the proofs use only the standard axioms.
 * `AbsRep f m`: `f = h + ∑_{k ∈ s} c_k |g_k|` with `h, g_k ∈ R1 n` and at most `m` terms, that
   is `μ(f) ≤ m` in the paper.
 * `netEval`: the function computed by a ReLU network with two hidden layers of widths `w1`, `w2`;
-  `netEvalSkip`: the same with affine skip connections from the input and the first hidden layer.
+  `netEvalSkip`: the same with affine skip connections from the input and the first hidden layer;
+  `netEvalBraid`: with affine skip connections from the input into every second-layer neuron as
+  well.
+* `IsBraid A`: every first-layer weight vector is a multiple of some `e_a - e_b`.
 
 Theorem numbers refer to the paper `paper/main.tex` in this repository; the last two theorems
 are from the companion note `notes/note.tex`.
@@ -63,6 +66,20 @@ noncomputable def netEvalSkip {n w1 w2 : ℕ} (A : Matrix (Fin w1) (Fin n) ℝ) 
     (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (c : Fin w2 → ℝ) (c0 : ℝ)
     (s : Fin w1 → ℝ) (l : Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
   netEval A a B b c c0 x + (∑ j, s j * relu (A j ⬝ᵥ x + a j) + l ⬝ᵥ x)
+
+/-- The network of Definition 6.1: affine skip connections from the input into every
+second-layer neuron (`L k ⬝ᵥ x`) and into the output (`l ⬝ᵥ x`), and from the first hidden
+layer into the output (weights `s`). -/
+noncomputable def netEvalBraid {n w1 w2 : ℕ} (A : Matrix (Fin w1) (Fin n) ℝ) (a : Fin w1 → ℝ)
+    (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (L : Matrix (Fin w2) (Fin n) ℝ)
+    (c : Fin w2 → ℝ) (c0 : ℝ) (s : Fin w1 → ℝ) (l : Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
+  c0 + ∑ k, c k * relu (b k + ∑ j, B k j * relu (A j ⬝ᵥ x + a j) + L k ⬝ᵥ x) +
+    (∑ j, s j * relu (A j ⬝ᵥ x + a j) + l ⬝ᵥ x)
+
+/-- A braid first layer: every first-layer weight vector is a multiple of `e_a - e_b` for some
+`a ≠ b`. -/
+def IsBraid {n w1 : ℕ} (A : Matrix (Fin w1) (Fin n) ℝ) : Prop :=
+  ∀ j, ∃ a b : Fin n, a ≠ b ∧ ∃ t : ℝ, A j = t • (Pi.single a 1 - Pi.single b 1)
 
 /-- Theorem 1.3(i). If `max_d x + min_d x = 0` on a subspace `V` of `ℝ^d`, that is
 `max_d x = max_d (-x)` for `x ∈ V`, then `dim V ≤ ⌊d/2⌋`. -/
@@ -148,6 +165,17 @@ theorem width_skip_sharp :
     (∃ (A : Matrix (Fin 4) (Fin 4) ℝ) (a : Fin 4 → ℝ) (B : Matrix (Fin 1) (Fin 4) ℝ)
       (b : Fin 1 → ℝ) (c : Fin 1 → ℝ) (c0 : ℝ) (s : Fin 4 → ℝ) (l : Fin 4 → ℝ),
       ∀ x, netEvalSkip A a B b c c0 s l x = maxd x) := by
+  sorry
+
+/-- Theorem 6.2. A braid network (a braid first layer, with the affine skip connections of
+`netEvalBraid`) that computes `max_d` exactly on an open set containing a diagonal point has
+`d (d - 1) ≤ 16720 w2`, for `d ≥ 5`. -/
+theorem braid_width {d w1 w2 : ℕ} [NeZero d] (hd : 5 ≤ d) (A : Matrix (Fin w1) (Fin d) ℝ)
+    (a : Fin w1 → ℝ) (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ)
+    (L : Matrix (Fin w2) (Fin d) ℝ) (c : Fin w2 → ℝ) (c0 : ℝ) (s : Fin w1 → ℝ) (l : Fin d → ℝ)
+    (hA : IsBraid A) (U : Set (Fin d → ℝ)) (hU : IsOpen U) (t : ℝ) (ht : (fun _ => t) ∈ U)
+    (hN : ∀ x ∈ U, netEvalBraid A a B b L c c0 s l x = maxd x) :
+    d * (d - 1) ≤ 16720 * w2 := by
   sorry
 
 /-- Companion note `notes/note.tex`, Proposition 2.2. There are no bias-free one-hidden-layer

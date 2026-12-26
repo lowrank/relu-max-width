@@ -7,13 +7,13 @@ public import ReluMax.Braid.TheoremL
 /-!
 # Flag restriction and the covering by survival events
 
-* `identity_erase` (paper, Lemma 6.7, one step): an identity
-  `max_E = lov_E h + ∑_{k ∈ K} c_k σ(lov_E g_k)` restricts to `E \ {z}`, keeping exactly the
-  neurons with `g_k(E \ {z}) = 0`. The proof evaluates at `1_{E \ {z}} + ε x'` for two small
+* `identity_restrict` (paper, Lemma 6.7): an identity
+  `max_E = lov_E h + ∑_{k ∈ K} c_k σ(lov_E g_k)` restricts to a nonempty `E' ⊆ E`, keeping
+  exactly the neurons with `g_k(E') = 0`. The proof evaluates at `1_{E'} + ε x'` for two small
   `ε > 0` and compares slopes.
 * `surv g E` is the probability that, removing the elements of `E` one at a time in a uniformly
   random order until five remain, `g` vanishes on every set met and is neither a star nor linear
-  on the final `5`-set (the event `V_g ∩ Q_g` of Section 6.4, read from the top).
+  on the final `5`-set (the event `V_g ∩ Q_g` of Section 6.5, read from the top).
 * `one_le_sum_surv`: under an identity on `E` with reduced neurons, `1 ≤ ∑_k surv (g k) E`, by
   Theorem L at the bottom (`exists_not_cheap`).
 -/
@@ -56,11 +56,9 @@ lemma min_flagPt {E' : Finset (Fin d)} {ε : ℝ} (hε : 0 ≤ ε) {x' : Fin d �
   · exact min_eq_left (hpos b hb).le
   · exact min_self 0
 
-theorem lovOn_flagPt (g : Quad d) {E : Finset (Fin d)} {z : Fin d} (x' : Fin d → ℝ) {ε : ℝ}
-    (hε : 0 ≤ ε) (hpos : ∀ a ∈ E.erase z, 0 < 1 + ε * x' a) :
-    g.lovOn E (flagPt (E.erase z) ε x') = g.eval (E.erase z) + ε * g.lovOn (E.erase z) x' := by
-  set E' := E.erase z
-  have hsub : E' ⊆ E := erase_subset z E
+theorem lovOn_flagPt (g : Quad d) {E E' : Finset (Fin d)} (hsub : E' ⊆ E) (x' : Fin d → ℝ)
+    {ε : ℝ} (hε : 0 ≤ ε) (hpos : ∀ a ∈ E', 0 < 1 + ε * x' a) :
+    g.lovOn E (flagPt E' ε x') = g.eval E' + ε * g.lovOn E' x' := by
   have e1 : ∑ a ∈ E, g.α a * flagPt E' ε x' a = ∑ a ∈ E', g.α a + ε * ∑ a ∈ E', g.α a * x' a := by
     have : ∀ a, g.α a * flagPt E' ε x' a = g.α a * (1 + ε * x' a) * ind E' a := fun a => by
       unfold flagPt; ring
@@ -83,15 +81,15 @@ theorem lovOn_flagPt (g : Quad d) {E : Finset (Fin d)} {z : Fin d} (x' : Fin d �
   rw [e1, e2]
   ring
 
-theorem maxOn_flagPt {E : Finset (Fin d)} {z : Fin d} (hz : z ∈ E) (hE : (E.erase z).Nonempty)
-    (x' : Fin d → ℝ) {ε : ℝ} (hε : 0 ≤ ε) (hpos : ∀ a ∈ E.erase z, 0 < 1 + ε * x' a) :
-    maxOn E (flagPt (E.erase z) ε x') = 1 + ε * maxOn (E.erase z) x' := by
-  have hEne : E.Nonempty := ⟨z, hz⟩
+theorem maxOn_flagPt {E E' : Finset (Fin d)} (hsub : E' ⊆ E) (hE : E'.Nonempty)
+    (x' : Fin d → ℝ) {ε : ℝ} (hε : 0 ≤ ε) (hpos : ∀ a ∈ E', 0 < 1 + ε * x' a) :
+    maxOn E (flagPt E' ε x') = 1 + ε * maxOn E' x' := by
+  have hEne : E.Nonempty := hE.mono hsub
   rw [maxOn, dite_eq_left_of_eq_true (eq_true hEne), maxOn, dite_eq_left_of_eq_true (eq_true hE)]
   obtain ⟨a0, ha0⟩ := hE
   refine le_antisymm (Finset.sup'_le _ _ fun a _ => ?_) ?_
   · unfold flagPt ind
-    by_cases ha : a ∈ E.erase z
+    by_cases ha : a ∈ E'
     · simp only [ha, ite_true, one_mul]
       have := Finset.le_sup' x' ha
       nlinarith
@@ -100,8 +98,8 @@ theorem maxOn_flagPt {E : Finset (Fin d)} {z : Fin d} (hz : z ∈ E) (hE : (E.er
       nlinarith [hpos a0 ha0]
   · obtain ⟨a, ha, hmax⟩ := Finset.exists_mem_eq_sup' ⟨a0, ha0⟩ x'
     rw [hmax]
-    calc 1 + ε * x' a = flagPt (E.erase z) ε x' a := by simp [flagPt, ind, ha]
-      _ ≤ _ := Finset.le_sup' _ (mem_of_mem_erase ha)
+    calc 1 + ε * x' a = flagPt E' ε x' a := by simp [flagPt, ind, ha]
+      _ ≤ _ := Finset.le_sup' _ (hsub ha)
 
 lemma relu_add_small {e L ε : ℝ} (he : e ≠ 0) (h : |ε * L| < |e|) :
     relu (e + ε * L) = if 0 < e then e + ε * L else 0 := by
@@ -120,14 +118,15 @@ lemma relu_smul {ε : ℝ} (hε : 0 ≤ ε) (L : ℝ) : relu (ε * L) = ε * rel
   unfold relu
   rw [mul_max_of_nonneg _ _ hε, mul_zero]
 
-/-- **Flag restriction, one step** (paper, Lemma 6.7). -/
-theorem identity_erase {ι : Type*} [DecidableEq ι] {E : Finset (Fin d)} {z : Fin d} (hz : z ∈ E)
-    (hE : (E.erase z).Nonempty) {K : Finset ι} {c : ι → ℝ} {g : ι → Quad d}
+/-- **Flag restriction** (paper, Lemma 6.7): an identity on `E` restricts to a nonempty
+`E' ⊆ E`, keeping exactly the neurons with `g_k(E') = 0`. With `E' = E` this drops the neurons
+with `g_k(E) ≠ 0` (paper, Lemma 6.5, Step 3). -/
+theorem identity_restrict {ι : Type*} [DecidableEq ι] {E E' : Finset (Fin d)} (hsub : E' ⊆ E)
+    (hE : E'.Nonempty) {K : Finset ι} {c : ι → ℝ} {g : ι → Quad d}
     (hid : Identity E K c g) :
-    Identity (E.erase z) (K.filter fun k => (g k).eval (E.erase z) = 0) c g := by
+    Identity E' (K.filter fun k => (g k).eval E' = 0) c g := by
   classical
   obtain ⟨h, hh⟩ := hid
-  set E' := E.erase z
   refine ⟨h + ∑ k ∈ K.filter (fun k => 0 < (g k).eval E'), c k • g k, fun x' => ?_⟩
   set e : ι → ℝ := fun k => (g k).eval E'
   set L : ι → ℝ := fun k => (g k).lovOn E' x'
@@ -162,8 +161,8 @@ theorem identity_erase {ι : Type*} [DecidableEq ι] {E : Finset (Fin d)} {z : F
       rw [mul_div_assoc', div_lt_one hepos] at this
       exact this
     have hid := hh (flagPt E' ε x')
-    rw [maxOn_flagPt hz hE x' hε.le hpos, lovOn_flagPt h x' hε.le hpos,
-      Finset.sum_congr rfl fun k _ => by rw [lovOn_flagPt (g k) x' hε.le hpos]] at hid
+    rw [maxOn_flagPt hsub hE x' hε.le hpos, lovOn_flagPt h hsub x' hε.le hpos,
+      Finset.sum_congr rfl fun k _ => by rw [lovOn_flagPt (g k) hsub x' hε.le hpos]] at hid
     have hterm : ∀ k ∈ K, c k * relu ((g k).eval E' + ε * (g k).lovOn E' x') =
         c k * (if 0 < e k then e k else 0) +
           ε * (c k * ((if 0 < e k then L k else 0) + (if e k = 0 then relu (L k) else 0))) := by
@@ -263,7 +262,7 @@ lemma surv_le_one (g : Quad d) : ∀ (n : ℕ) (E : Finset (Fin d)), E.card = n 
         _ = E.card := by simp
   · rw [surv_of_ne h0]; exact zero_le_one
 
-/-- **The survival events cover** (paper, proof of Theorem 6.2 from Theorem 6.10). -/
+/-- **The survival events cover** (paper, proof of Theorem 6.2 from Theorem 6.12). -/
 theorem one_le_sum_surv {ι : Type*} [DecidableEq ι] :
     ∀ (n : ℕ), 5 ≤ n → ∀ (E : Finset (Fin d)), E.card = n → ∀ (K : Finset ι) (c : ι → ℝ)
       (g : ι → Quad d), Identity E K c g → (∀ k ∈ K, (g k).eval E = 0) →
@@ -284,7 +283,7 @@ theorem one_le_sum_surv {ι : Type*} [DecidableEq ι] :
       intro z hz
       have hcard : (E.erase z).card = n := by rw [card_erase_of_mem hz, hE]; rfl
       have hne : (E.erase z).Nonempty := card_pos.mp (by omega)
-      have h1 := ih (E.erase z) hcard _ c g (identity_erase hz hne hid)
+      have h1 := ih (E.erase z) hcard _ c g (identity_restrict (erase_subset z E) hne hid)
         (fun k hk => (mem_filter.mp hk).2)
       rwa [Finset.sum_filter_of_ne fun k _ hk => by
         by_contra h0; exact hk (surv_of_ne h0)] at h1

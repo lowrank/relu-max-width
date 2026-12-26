@@ -4,7 +4,7 @@
 - Paper (unconditional results, complete proofs): [`paper/main.pdf`](paper/main.pdf), source [`paper/main.tex`](paper/main.tex).
 - Companion note (limits of the method, partial results, the program for general first layers): [`notes/note.pdf`](notes/note.pdf), source [`notes/note.tex`](notes/note.tex).
 
-**Lean:** Theorems 1.1–1.3 of the paper are formalized in full in Lean 4/Mathlib, in [Palomar](https://palomar-registry.org/) format, with no `sorry` and only the standard axioms (see [Lean formalization](#lean-formalization)). This includes the equality cases, networks exact only near a diagonal point, skip connections and the sharpness examples. The quadratic bound for braid first layers (paper §6) is not formalized.
+**Lean:** Theorems 1.1–1.3 and the quadratic bound for braid first layers (Theorem 6.2) are formalized in full in Lean 4/Mathlib, in [Palomar](https://palomar-registry.org/) format, with no `sorry` and only the standard axioms (see [Lean formalization](#lean-formalization)). This includes the equality cases, networks exact only near a diagonal point, skip connections and the sharpness examples. The computer check in the proof of Proposition 6.9 is replaced in Lean by certificates checked by the kernel.
 
 ## Question
 
@@ -90,7 +90,7 @@ Is w₂(max_d) superlinear in d? Is it Ω(d²)? Two hidden layers of width d² s
 
 Lean 4 with Mathlib, toolchain and Mathlib both `v4.35.0-rc2`. The project follows the [Palomar](https://palomar-registry.org/) layout:
 
-- `Challenge.lean` is the statement surface to audit. It imports only Mathlib, states the definitions and the thirteen advertised theorems, and proves each with `sorry`.
+- `Challenge.lean` is the statement surface to audit. It imports only Mathlib, states the definitions and the fourteen advertised theorems, and proves each with `sorry`.
 - `Solution.lean` repeats the definitions and statements verbatim and proves each from the development in `ReluMax/`. It is generated from `Challenge.lean` by `scripts/gen-solution.py`, so the two cannot drift apart.
 - `comparator.json` lists the advertised theorems. `lake comparator` checks that `Solution` proves exactly the statements of `Challenge`, replaying the proofs in Lean's kernel and in the independent NanoDa and con-ron kernels, with only `propext`, `Classical.choice` and `Quot.sound` allowed.
 - `formalization.yaml` (v0.4) records the description, sources, scope, automation, fidelity and the alignment of each theorem with the paper.
@@ -98,7 +98,7 @@ Lean 4 with Mathlib, toolchain and Mathlib both `v4.35.0-rc2`. The project follo
 
 ```bash
 lake exe cache get                                  # download prebuilt Mathlib
-lake build                                          # ReluMax, Challenge (13 expected sorry warnings), Solution
+lake build                                          # ReluMax, Challenge (14 expected sorry warnings), Solution
 lake env lean -DwarningAsError=true scripts/Audit.lean
 ruby scripts/validate-formalization.rb              # Palomar metadata
 python3 scripts/check-lean-sources.py               # Palomar source requirements
@@ -122,7 +122,7 @@ CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and ev
 
 ### What is proved
 
-Names refer to the `ReluMax` development. The main results below, and `not_two_branch_max5` and `main_lemma` from the note, are also stated in `Challenge.lean` (namespace `ReluMaxWidth`, where the network theorems are stated with `netEval` and `netEvalSkip` in place of the structure `Net`); these thirteen are the statements `lake comparator` checks.
+Names refer to the `ReluMax` development. The main results below, and `not_two_branch_max5` and `main_lemma` from the note, are also stated in `Challenge.lean` (namespace `ReluMaxWidth`, where the network theorems are stated with `netEval`, `netEvalSkip` and `netEvalBraid` in place of the structure `Net`); these fourteen are the statements `lake comparator` checks.
 
 Main results:
 
@@ -137,6 +137,7 @@ Main results:
 | `Net.width_lower_skip` | `w₂ ≥ ⌈d/2⌉ − 1` with affine skip connections from the input and the first hidden layer | Theorem 1.2 |
 | `Net.skip_sharp3`, `Net.skip_sharp4` | networks with skip connections and `w₂ = 1` for `max₃`, `max₄` | Theorem 1.2 |
 | `Net.absRep_of_exact` | a network exact on `ℝ^d` gives `μ(max_d) ≤ w₂ − 1` | Remark 5.1 |
+| `Braid.braid_width` | **`d(d−1) ≤ 16720 w₂`** for `d ≥ 5` and every braid network (skip connections allowed) computing `max_d` exactly on an open set containing a diagonal point | Theorem 6.2 |
 | `Net.width_lower_half` | `w₂ ≥ ⌈d/2⌉` for networks exact on `ℝ^d`, through `μ` | Remark 5.1 |
 
 Preliminaries:
@@ -173,12 +174,13 @@ Earlier approach (note §2):
 | `Net d w1 w2` | `eval x = c0 + Σ_k c_k relu(b_k + Σ_j B_kj relu(A_j ⬝ᵥ x + a_j))` |
 
 | `Net.evalSkip s l` | `eval x + Σ_j s_j relu(A_j ⬝ᵥ x + a_j) + l ⬝ᵥ x`: affine skip connections from the first hidden layer and the input |
+| `Braid.braidEval` | as `evalSkip`, with input skip connections `L_k ⬝ᵥ x` into every second-layer neuron as well (paper, Definition 6.1) |
+| `Braid.IsBraid A` | every first-layer weight vector `A_j` is a multiple of some `e_a − e_b`, `a ≠ b` |
 
-`Challenge.lean` restates these definitions in the namespace `ReluMaxWidth`, with `netEval A a B b c c0` and `netEvalSkip A a B b c c0 s l` for the functions computed by networks in place of the structure `Net`.
+`Challenge.lean` restates these definitions in the namespace `ReluMaxWidth`, with `netEval A a B b c c0`, `netEvalSkip A a B b c c0 s l` and `netEvalBraid A a B b L c c0 s l` for the functions computed by networks in place of the structure `Net`.
 
 ### Not formalized
 
-- The quadratic bound for braid first layers (paper §6). It needs no axioms beyond the standard ones, but its certificate step is an exact computer check over 1701 faces, and its random-order theorem is long graph combinatorics.
 - The rest of the companion note.
 
 ### Module layout
@@ -196,6 +198,14 @@ Earlier approach (note §2):
 | `ReluMax/Antipodal.lean` | the main results: symmetric subspaces have dimension `≤ d/2`, hence `μ(max_d) ≥ ⌈d/2⌉ − 1` and `w₂ ≥ ⌈d/2⌉` |
 | `ReluMax/Local.lean` | the germ at a diagonal point: Theorem 1.2 for networks exact near `t·1`, with and without skip connections, and the sharpness examples |
 | `ReluMax/Sharp.lean` | Example 3.1: both dimension bounds are attained |
+| `ReluMax/Braid/Defs.lean` | quadratic set functions on `Fin d`, Lovász extensions, stars, linear functions, the identity `max_E = lov h + Σ c_k σ(lov g_k)`, the certificate `Y` |
+| `ReluMax/Braid/CertCheck.lean`, `CertData.lean`, `CertSound.lean`, `Cert.lean` | Proposition 6.9: sign trees with Farkas certificates on sorted cones (generated by `code/gen_cert.py`), checked by `decide +kernel`, and their soundness |
+| `ReluMax/Braid/Fold.lean`, `TheoremL.lean` | Lemma 6.6 (folds) and Theorem 6.8: stars and linear neurons are not enough |
+| `ReluMax/Braid/Flag.lean` | Lemma 6.7 (flag restriction), the survival probabilities and the covering `1 ≤ Σ_k F(g_k)` |
+| `ReluMax/Braid/Reduce.lean` | Theorem 6.15: reduction to reflected neurons |
+| `ReluMax/Braid/Graph.lean`, `Psi.lean`, `PhiFirst.lean` | random orders of weighted graphs; Theorem 6.17: `φ ≤ 3/(3 + e)` |
+| `ReluMax/Braid/Closed.lean`, `Hub.lean` | survival through the last 5-set, Lemma 6.16, and the hub argument of §6.8 |
+| `ReluMax/Braid/Main.lean` | Theorem 6.12, Lemma 6.5 (germs of braid networks) and Theorem 6.2 |
 
 ## Reproduce
 

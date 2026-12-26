@@ -171,10 +171,12 @@ which may be of independent interest.
 
 \smallskip
 \noindent\textbf{Formal verification.}
-Theorems~\ref{thm:main}, \ref{thm:net} and~\ref{thm:sym} are formalized in full in Lean~4
-with Mathlib, including the equality cases, the version with skip connections and
-Example~\ref{ex:sharp}, without \texttt{sorry} and using only the standard axioms. The
-quadratic bound of Theorem~\ref{thm:braid} is not formalized. The formal statements are in the
+Theorems~\ref{thm:main}, \ref{thm:net}, \ref{thm:sym} and~\ref{thm:braid} are formalized in
+full in Lean~4 with Mathlib, including the equality cases, the version with skip connections and
+Example~\ref{ex:sharp}, without \texttt{sorry} and using only the standard axioms. In the
+formal proof of Theorem~\ref{thm:braid}, the computer check in the proof of
+Proposition~\ref{prop:cert} is replaced by sign trees with Farkas certificates that the Lean
+kernel checks. The formal statements are in the
 file \texttt{Challenge.lean} of the accompanying repository, in the namespace
 \texttt{ReluMaxWidth}.
 
