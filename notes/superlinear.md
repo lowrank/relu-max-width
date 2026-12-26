@@ -1254,7 +1254,9 @@ F_U iff w_c ≥ 0 for every c ∉ U, that is, iff supp w⁻ ⊆ U.
   cheap class must contain the b-dead germs.
 
 *(Correction, §19: with 𝒞 = generalized stars, (C_gen) below is false. Merged null blocks survive at
-every flag point with a non-star germ. The cheap class must contain their germs, as 𝒞′ of §19 does.)*
+every flag point with a non-star germ. The cheap class must contain their germs, as 𝒞′ of §19 does.
+§20 enlarges it again: at reverse-lex points the cheap class must be 𝒞″, and supports must be
+bounded.)*
 
 **The general template (conditional; the proof of §9 verbatim).** Let 𝒞 be a class of germs.
 Suppose:
@@ -1785,7 +1787,7 @@ or measure certificate for (L_gen,k).
 
 *(Correction, §19: (C_gen,k) as stated here is false. The global question must be asked for the
 enlarged cheap class 𝒞′ = generalized stars or linear, plus null blocks, unless σ(𝒞′) ⊆ W_k, which
-is open.)*
+is open. §20 enlarges it to 𝒞″ at reverse-lex points, for bounded supports.)*
 
 **Where the general case stands.** Every face-restriction route reduces to one concrete global
 question: *for some k, can no two-hidden-layer network compute max_k when each second-layer
@@ -1894,8 +1896,10 @@ and the bracket is +1 or −1 exactly when the signs of w at low(w) and at z dif
   - A hybrid point (lexicographic top gap, reverse-lex below) also gives symmetric pairs, and is
     also not causal top-down.
 - *Continuous* (x_U = 1, x_W i.i.d. uniform on (0,1)): every hyperplane is crossed separately.
-  - *Window lemma (proved).* Fix x_{W∖v}. Crossing the threshold of a normal w ∋ v changes ℓ_v by
-    a_w w_v ≠ 0. So V holds for x_v in at most one gap of the thresholds.
+  - *Window lemma (corrected 2026-12-26).* Fix x_{W∖v}. Crossing a threshold changes ℓ_v by the summed
+    coefficient a_w w_v of the normals with that threshold. So two adjacent gaps separated by a
+    threshold with nonzero change are never both valid. The earlier claim "at most one gap" does
+    not follow: in the in-star below, both sides outside the band can be valid.
   - For the in-star, each leaf must avoid (or, depending on λ, hit) the band
     [2x_h − 1, x_h). So φ ≤ E(1 − min(x_h, 1 − x_h))^D ≤ 2/(D+1) for every λ (proved).
     Monte Carlo gives D·φ ≈ 1.5 (scratch `cgen/instar_cont.py`).
@@ -1923,7 +1927,8 @@ So the choice is between recursion (reverse-lex) and rigidity (continuous or lex
   w₂ ≥ c·d^{2θ} given (L_gen,k).
 
 **Status of the general case after §17.** *(Superseded in part by §19: the target (C_gen) is false
-as stated. Everything below applies to the repaired target (C_gen′).)*
+as stated. Everything below applies to the repaired target (C_gen′), and after §20 to (C_gen″)
+in the bounded-support model.)*
 - Proved:
   - the reduction of (C_gen) to reflected neurons (Theorem R_hyp), for all first layers;
   - the charge rule for reflected neurons;
@@ -2176,8 +2181,8 @@ Its numerical checks:
 
 Scratch: `referee18/`.
 
-**Status after §18.** *(See §19: §18 serves the repaired target (C_gen′). For 3-traces, Φ″ itself
-fails.)*
+**Status after §18.** *(See §§19–20: §18 serves the repaired targets (C_gen′) and (C_gen″). For
+3-traces, Φ″ itself fails.)*
 - Proved:
   - Ψ′ for two-way weights;
   - Lemmas E, W, LO₁, LO₂ and LO_t;
@@ -2296,7 +2301,8 @@ Checks:
 - Theorem R_hyp, the charge rule and all of §18 stay true as statements. What changes is the target
   they serve.
 
-**Continuous points do not help (remark; checked numerically).** Use null blocks of small angle:
+**Continuous points do not help (remark; checked numerically; see also §20, where near-null
+clusters that mix sign patterns give F ≍ k/m against 𝒞′).** Use null blocks of small angle:
 
   h^δ = σ(⟨u+δv,x⟩) + σ(⟨u−δv,x⟩) − 2σ(⟨u,x⟩),  u = 2e_a + e_b − 3e_c,  v = e_a − e_b.
 
@@ -2320,7 +2326,10 @@ Checks:
   as 𝒞′ below does, or because σ of them already lies in W_k. The flag-point version needs all
   of 𝒩, which has the merit of being a clean algebraic class.
 
-**The repaired program.**
+**The repaired program.** *(Correction, §20: at reverse-lex points (C_gen′) below is still false.
+Cyclic triples, three classes on one support with different centres and equal merged vectors, cancel
+at every reverse-lex point. For supports ≤ d − k the free class there is 𝒩″ (Theorem F of §20), so
+the cheap class must be 𝒞″ ⊋ 𝒞′. For unbounded supports even that fails (star sums, §20).)*
 - 𝒞′_U = {H + N : H a generalized star or a linear function on ℝ^U, N ∈ 𝒩_U}.
 - (L_gen,k′): max_k ∉ span{σ(H) : H ∈ 𝒞′} + R1h(ℝ^k).
 - (C_gen′,k): every translation-invariant G has P(G(p) = 0 and Ĝ^p ∉ 𝒞′) ≤ C/d², over a random
@@ -2420,6 +2429,9 @@ Checks:
 - Every face-restriction route, whatever its random point, needs a cheap class that contains the
   null-block germs: either by fiat, as in 𝒞′, or because σ of them lies in W_k. So §16.6's global
   question must now be asked for 𝒞′, unless σ(𝒞′) ⊆ W_k.
+- *(See §20: (C_gen′) is false at reverse-lex points as well. In the bounded-support model the
+  corrected targets are (L_gen,k″) and (C_gen″,k) for the class 𝒞″. Without a bound on supports,
+  reverse-lex points do not suffice.)*
 
 **Independent check of §19 (2026-12-26).** A separate referee pass confirmed Lemma NB,
 Theorem M, the reduction to visible structure, Lemma M for 𝒞′ and the switch value. It recomputed
@@ -2443,3 +2455,324 @@ Its numerical checks:
 - the continuous-point splits.
 
 Scratch: `referee19/`.
+
+## 20. Support objects: the exact free class at reverse-lex points, and (C_gen′) fails there too (2026-12-26)
+
+§19 repaired (C_gen) by adding null blocks to the cheap class. At reverse-lex points that repair is
+still too small: classes on one support with *different* sign patterns can cancel at every
+reverse-lex point. This section:
+- gives the validity condition for every neuron in terms of support objects;
+- determines the exact free class of the reverse-lex model for bounded supports, and shows that
+  for unbounded supports there is none short of everything (star sums);
+- compares the other random points;
+- restates the program, in the bounded-support model.
+
+**Objects.** For a neuron G = Σ_w a_w σ(⟨w,·⟩) + ⟨λ,·⟩ and a set S, the *object on S* is the family
+of normals with supp w = S. Put
+
+  M^S_t = Σ_{supp w = S, w_t < 0} a_w w ∈ ℝ^S   (t ∈ S).
+
+- Flipping a normal (σ(t) = σ(−t) + t) shifts every M^S_t by the same vector −a_w w and changes λ
+  to match. So M^S modulo constants is intrinsic.
+- In terms of the classes C on S (sign patterns π_C, merged vectors V_C), M^S_t = Σ_{C : π_C(t) = −}
+  V_C. With one class per support, M^S_t = [π(t) = −]·V. Summed over the supports with a given
+  trace, this is §19's vector form, and §17's charge rule is its scalar case.
+
+**Proposition SO (reverse-lex validity for every neuron; proved).** At a reverse-lex flag point of
+U, with W′ = E∖U,
+
+  V ⟺ Σ_{S ⊄ U} M^S_{low(S∖U)}|_{W′} + λ|_{W′} = 0.
+
+*Proof.* By Lemma RL, w is on iff w_{low(S∖U)} < 0. G vanishes near p in L_U iff the W′-part of its
+gradient vanishes. G(p) = 0 then follows, since p ∈ L_U and the gradient is zero-sum. ∎
+- Checked against direct gradients on 300 random neurons with supports 2–4 and up to four normals
+  of arbitrary sign patterns per support: 0 mismatches (scratch `cyclic/cyclic_germ.py`).
+- Group the objects by T = S∖U and put g_T(t) = Σ_{S∖U = T} M^S_t|_{W′}. Then
+  V ⟺ Σ_{|T|≥2} g_T(low T) = b for a fixed b.
+
+**Lemma LI (lowest elements are independent; proved).** Let 𝒯 be a family of distinct subsets of a
+finite set W, each of size ≥ 2, and let g_T : T → ℝ^N. If Σ_T g_T(low T) is the same for every
+order of W, then every g_T is constant.
+
+*Proof.* Induction on |W|; the case |W| = 2 is clear.
+- Fix a ∈ W and consider the orders with a lowest. Every T ∋ a has low T = a, so
+  Σ_{T∌a} g_T(low T) is constant over the orders of W∖a.
+- By induction g_T is constant for every T ∌ a, and every T ≠ W misses some a.
+- If W ∈ 𝒯, then g_W(low W) is constant over orders, and low W takes every value. ∎
+
+**Theorem F (the free class at reverse-lex points; proved).** Call an object *rev-lex-null* if
+M^S_t ≡ c^S is constant, and put
+
+  Ñ_S = Σ_{supp w = S} a_w σ(⟨w,·⟩) − ⟨c^S, ·⟩,
+
+which does not depend on orientations. Suppose every support has size ≤ d − k. Then G vanishes near
+every reverse-lex flag point of every k-face iff every object of G is rev-lex-null and
+G = Σ_S Ñ_S.
+
+*Proof.*
+- (⇐) By Prop. SO the W′-gradient is Σ_{S⊄U} c^S|_{W′} − Σ_S c^S|_{W′} = −Σ_{S⊆U} c^S|_{W′} = 0.
+- (⇒) Fix U. Objects with |S∖U| = 1 contribute constants. So by Prop. SO and Lemma LI, every g_T
+  with |T| ≥ 2 is constant.
+- Argue downward in |S|. Suppose every object on a support strictly containing S is rev-lex-null.
+  Take U disjoint from S, which is possible since |S| ≤ d − k. On S,
+  g_S = M^S + Σ_{S ⊊ S′ ⊆ S∪U} M^{S′}|_{W′}. The sum is constant on S, so M^S is constant.
+- Finally, λ|_{W′} = −Σ_S c^S|_{W′} for every U forces λ = −Σ_S c^S. ∎
+
+So, for neurons whose supports all have size ≤ d − k, the probability-one free class of the
+reverse-lex model is exactly 𝒩″ = span{Ñ_S}.
+- Take any cheap class that is permutation-invariant, is a finite union of linear subspaces, and
+  misses some N ∈ 𝒩″_U. It admits a counterexample to (C) that survives with probability 1: sum
+  the permuted copies of N with generic coefficients.
+- The size hypothesis cannot be dropped: see the star sums below.
+- On a 2-support, rev-lex-null objects are 0: the only partition is a|b, with M_a = V and M_b = 0.
+- Null blocks are the rev-lex-null objects with one class (c = 0).
+- *Dimension.*
+  - An s-set has 2^{s−1} − 1 partitions. Each carries a merged vector in an (s−1)-dimensional
+    space, and the normals of a fixed sign pattern span that space.
+  - Constancy of M is s − 1 vector conditions. They are independent: the singleton partitions {t},
+    t ≠ t₀, give an identity block.
+  - So rev-lex-null objects modulo null blocks form a space of dimension (2^{s−1} − s)(s−1): 2, 12
+    and 44 for s = 3, 4, 5, and 124 on all supports in ℝ⁵.
+  - Exact ranks over all normals with entries ≤ 6 (s = 3) and ≤ 5 (s = 4) give 2 and 12
+    (`cyclic/free_dims2.py`).
+
+**Theorem M″ (cyclic triples; proved).** On S = {x, y, z}, take three classes with centres x, y, z,
+each oriented with its centre positive and each with the same merged vector v ≠ 0. For example,
+for (c, a, b) = (x, y, z), (y, z, x), (z, x, y), take
+
+  f_c = α σ(2x_c − x_a − x_b) + β σ(3x_c − 2x_a − x_b),  β = v_b − v_a,  α = v_a − 2v_b.
+
+Then:
+- M^S ≡ 2v, since at any reverse-lex point exactly the two classes whose centre is not the lowest
+  element are on. So the object is rev-lex-null, with Ñ_S = f_x + f_y + f_z − 2⟨v,·⟩.
+- Ñ_S ∉ 𝒞′. Its sign-pattern groups have nonzero merged vectors at three different centres, while
+  𝒞′ allows non-null groups at one centre only, and R1h representations are unique.
+- G = Σ_T Ñ_T, over all triples T and with any v_T ≠ 0, vanishes near every reverse-lex flag point
+  of every face. For k ≥ 3 its germ at every k-face U is exactly Σ_{T⊆U} Ñ_T, which is not in 𝒞′.
+
+So (C_gen′,k) of §19 is false at reverse-lex points for every k ≥ 3.
+
+Checks (exact rationals, scratch `cyclic/`):
+- G with random integer v_T vanishes near all 160 reverse-lex flag points tried, with
+  (d, k) = (6,4), (7,4), (7,5), (8,5). Each was tested at p and at four random nearby points of L_U
+  (`cyclic_check.py`).
+- σ(germ) has a hyperplane carrying a non-constant jump at 27 of 27 faces (d = 7, k = 4), so
+  σ(germ) ∉ R1h (`cyclic_germ.py`).
+- The same G vanishes near none of 160 lexicographic flag points. It vanishes near 21, 2, 13 and 5
+  of 40 continuous points for the four (d, k). The reasons are given below.
+- As in §19, a loophole remains: refuting the largest admissible class
+  {H : σ(H) ∈ span σ(𝒞′) + R1h} would need σ(germ) outside that span, which is open.
+
+**Star sums: unbounded supports defeat reverse-lex points (found by the referee; proved and
+checked).** Theorem F needs every support to have size ≤ d − k. Without that hypothesis there is no
+restriction on germs at all.
+- *Construction.* Take G = Σ_{|S|≥2} Σ_{t∈S} β_{|S|} σ(x(S) − |S|·x_t) with λ = 0. This is a sum of
+  generalized stars, one family per centre. Put α_s = −sβ_s. The object on S has
+  M^S_t = α_s(e_t − 1_S/s).
+- *Statuses.* At a reverse-lex point, the normal for (S, t) is on iff t = low(S∖U). Group by
+  T = S∖U with |T| = m. Then g_T(low T) = Σ_{j=0}^{k} C(k,j)·α_{m+j}·(e_{low T} − 1_T/(m+j)).
+- *Conditions.*
+  - Impose Σ_j C(k,j) α_{m+j} = 0 for 2 ≤ m ≤ d − k. Then every g_T is a multiple of 1_T.
+  - By symmetry, the W′-gradient is then a multiple of 1_{W′}, with a coefficient independent of
+    U. One more linear condition makes it 0.
+  - These are d − k conditions on α₂, …, α_d, leaving a solution space of dimension ≥ k − 1. It
+    contains solutions with α₃ ≠ 0, checked for k = 3, …, 6 and d ≤ 40.
+- *Consequence.* G vanishes near every reverse-lex flag point of every k-face. Every 3-object
+  inside U has M_t − M_{t′} = α₃(e_t − e_{t′}) ≠ 0, so it is constant off no centre. By the centre
+  condition below, Ĝ^p ∉ 𝒞″ at every face.
+- *Integer example.* Take d = 6, k = 3, with coefficients (77, −54, 31, −8, −15) on
+  σ(x(S) − |S|x_t) for |S| = 2, …, 6.
+  - It vanishes near all 120 reverse-lex flag points. This was checked by the referee and again in
+    `cyclic/starsum_verify.py`.
+  - It vanishes near none of 60 lexicographic points, and near 8 of 60 tied flag points with
+    blocks of size ≤ 3.
+- *Every germ is free.* With all supports allowed, every configuration of objects inside a fixed
+  face, modulo rev-lex-null ones, extends to a neuron that vanishes near every reverse-lex flag
+  point.
+  - The referee's exact projection ranks are full: 7/7 for (d, k) = (6,3), (7,3), (8,3), and 31/31
+    for (7,4), (8,4).
+  - With supports ≤ d − k the rank is 0, as Theorem F says (scratch `referee20/`).
+- So at reverse-lex points the template needs a bound on supports.
+  - In the *bounded-support model*, where every support has size ≤ s₀, Theorem F applies at every
+    level m ≥ s₀ + k of Theorem R_hyp's chain.
+  - The levels below cost at most (s₀ + k)²/(n(n−1)), since F ≤ 1 there.
+  - For unbounded supports, the reverse-lex route needs another idea.
+
+**The other random points also have free objects outside 𝒞′ (checked).**
+- *Lexicographic points.* Take generic normals, with no vanishing proper subset sums.
+  - An object on S ⊆ W′ contributes P^S_{high(S)}, where P^S_t = Σ_{w_t>0} a_w w. An object with
+    S ∩ U = A, a nonempty proper subset of S, contributes D⁺^S(A) = Σ_{w(A)>0} a_w w, which U fixes.
+  - Let |S| ≤ min(k, d − k), so that every A occurs. Then an object is free by itself iff:
+    - M^S is constant;
+    - D⁺^S(A) = P^S on S∖A for every nonempty proper A;
+    - its linear part is −c^S.
+  - The linear part agrees automatically. Since D⁺^S(S∖t) = M^S_t, the condition at t gives
+    (P^S)_t = (c^S)_t, so P^S = c^S.
+  - Whether objects on different supports can cancel each other at lexicographic points is not
+    settled here.
+  - On 3-supports this leaves only null blocks. With centred classes of merged vector v,
+    D⁺^S({x,y}) = 2v must equal v on z, so v = 0. This is why the cyclic-triple neuron fails at
+    lexicographic points: its gradient is v or 2v according as |T ∩ U| ≤ 1 or = 2.
+  - On 4-supports more survives. Over generic normals with entries ≤ 5:
+    - there are 27 extra dimensions beyond the null blocks grouped by full subset-sum sign vector;
+    - the free space has dimension 139, of which 130 dimensions lie in the sign-pattern null
+      blocks of 𝒞′. So 9 dimensions lie outside them, and 9 dimensions of those null blocks are
+      not lex-free. The numbers are the same at entries ≤ 6.
+    - an explicit 10-normal object has non-null 2|2 groups, so it is outside 𝒞′ at every centre.
+      Replicated over all 4-subsets of [7], it vanishes near 25/25 lexicographic and 25/25
+      reverse-lex flag points (`lex_obj_check.py`).
+  - Objects that are lex-free by themselves have M constant and linear part −c^S, so they lie in
+    𝒩″.
+    - On 3-supports they are exactly the null blocks.
+    - On 4-supports they include objects outside 𝒞′, while some null blocks of 𝒞′ are not
+      lex-free.
+- *Continuous points.* A near-null cluster may mix sign patterns when it surrounds a lower-support
+  direction. Example: w₁ = (1, −1+ε, −ε), w₂ = (1−ε, −1, ε), w₃ = (1, −1, 0) on (x, y, z), with
+  coefficients 1, 1, −(2−ε).
+  - Its merged vector is 0, and it is nonzero only in O(ε)-wedges. The exception is a face
+    containing {x, y} but not z, where it splits with W′-gradient −ε·e_z.
+  - The cluster mixes supports, {x, y} and {x, y, z}, as well as sign patterns.
+  - Its germ at U ⊇ {x, y, z} has non-null groups at the centres x and y, so it is outside 𝒞′.
+  - *Heuristic count, not a proof.* Take N clusters on distinct pairs.
+    - For N ≤ c·m²/k², the survival probability is bounded below by a constant.
+    - The germ is non-cheap with probability ≈ N(k/m)³.
+    - For N ≍ m²/k² this suggests F ≍ k/m, so that at continuous points the cheap class 𝒞′
+      would give no superlinear bound.
+  - Checked with 30 clusters in d = 24, ε = 10⁻⁶ (`cluster_sparse.py`). Survival was 83/150 for
+    random U, against P(no cluster pair inside U) ≈ 0.50, and 88/150 given a cluster triple
+    inside U. The referee's rerun gave 80/150 and 97/150. One simulation at one size cannot show a
+    scaling.
+  - The cyclic triple itself fails at continuous points: Ñ_T is a nonzero CPWL function of x_T,
+    so it is nonzero on an open cone.
+  - This sharpens the continuous-point remark of §19.
+- *The trade-off.*
+  - Theorem R_hyp needs statuses that are decided by the lowest element: that is what makes the
+    top-down reading causal.
+  - With that rule, Prop. SO makes every rev-lex-null object free. Lemma LI shows that, for
+    supports ≤ d − k, nothing else is.
+  - So in the bounded-support model the reverse-lex route needs (L) for 𝒞″, not for 𝒞′, up to
+    the loophole 𝒞_max noted above.
+  - The other two models have no proved chain rule:
+    - at lexicographic points the free objects are not inside 𝒞′;
+    - at continuous points there is no probability-one free class, and the high-probability
+      survivors are not inside 𝒞′.
+
+**The program at reverse-lex points, corrected.**
+- 𝒞″_U = {H + N : H a generalized star or a linear function on ℝ^U, N ∈ 𝒩″_U}, where 𝒩″_U is
+  spanned by the Ñ_S with S ⊆ U.
+- *Centre condition (proved).* Write Ĝ^p = Σ_{S⊆U} obj_S + ⟨μ,·⟩ on ℝ^U. Then Ĝ^p ∈ 𝒞″_U iff one of
+  the following holds:
+  - every object inside U is rev-lex-null;
+  - there is c ∈ U such that every object inside U has M^S constant on S∖c, with value m^S say,
+    and μ + Σ_{S⊆U} m^S = 0.
+
+  *Proof.*
+  - A c-star class, in its own orientation (c negative), has M_t = [t = c]V*.
+  - An object that is constant off c therefore splits as a rev-lex-null object, plus a c-star
+    class with merged vector M_c − m^S, plus ⟨m^S,·⟩. Any zero-sum vector is the merged vector of
+    a class with any prescribed partition.
+  - A generalized star has no linear part, so the remainder μ + Σ m^S must vanish.
+  - For the converse: μ + Σ_S m^S is invariant under flips and vanishes on generalized stars and
+    on 𝒩″. Uniqueness of R1h representations then gives it. ∎
+  - In the braid model this is §12's condition: the edges inside U all at one centre b, and every
+    κ_x = 0.
+  - As before, Q″ needs an object inside U that is not rev-lex-null. A configuration with a single centre is
+    non-cheap only through the linear remainder, that is, through defects.
+- (L_gen,k″): max_k ∉ span{σ(H) : H ∈ 𝒞″_k} + R1h(ℝ^k).
+  - It implies (L_gen,k′).
+  - It is open, and global by Theorem N.
+- (C_gen″,k): in the bounded-support model, P(V and Ĝ^p ∉ 𝒞″) ≤ C/d², at a random reverse-lex
+  point of a random k-face. Without a bound on supports it is false, by the star sums.
+- *Template″ and Lemma M″ (proved).*
+  - (L_gen,k″) and (C_gen″,k) give w₂ ≥ d²/C, as in §16, for networks whose first-layer normals
+    have supports of size ≤ s₀.
+  - At p = 1_{[k]}, objects through the lower coordinate are linear, by the reverse-lex rule with
+    that coordinate lowest. So (L_gen,k″) ⇒ (L_gen,k+1″).
+- *Reduction (proved).*
+  - Ñ_S vanishes near every reverse-lex point of every face not containing S. It contributes 0 to
+    every D(P_s) of Theorem R_hyp, since M^S_{low}(P_s) = c^S(P_s).
+  - So reducing each object modulo 𝒩″_S changes neither V, nor the blocked sets, nor Q″ (since
+    𝒞″ + 𝒩″ = 𝒞″).
+  - Theorem R_hyp holds with Q″.
+  - In the bounded-support model, Theorem F shows that Q″ is incompatible with every g_T being
+    constant.
+  - So (C_gen″) is the following anti-concentration problem on reflected neurons:
+    P(Σ_T g_T(low T) = b) is small for families of g_T that are not all constant, against the
+    probability of Q″.
+- §18 is unaffected: its lemmas are about arbitrary pair graphs. §19's switch is a
+  one-class object, so Φ″ still fails for 3-objects and the target remains a structure statement.
+
+**Lemma CI (conditional independence; proved).** Fix U and the restricted objects g_T. Let B ⊆ W′
+meet every T with non-constant g_T in at most one element, and condition on the labels outside B.
+Then
+
+  Σ_T g_T(low T) = const + Σ_{z∈B} Y_z(λ_z),   Y_z(s) = Σ_{T∋z} [s < θ_T]·(g_T(z) − g_T(m_T)),
+
+where θ_T is the least label on T∖z and m_T is its element. The Y_z are independent.
+
+*Projected form.* For a set I of coordinates, the same holds for the projections (g_T)_I, with B
+required to meet only those T whose projection is non-constant. Since V implies the projected
+equation, the bounds below hold with projections. Hence:
+1. φ ≤ E[min(1, C_KR·(Σ_{z∈B}(1 − Q(Y_z)))^{−1/2})].
+   - Here Q(Y) is the largest atom of Y and C_KR is absolute.
+   - This is the Kolmogorov–Rogozin inequality applied to ⟨θ, Y_z⟩ for a generic θ, with
+     interval length below every atom spacing.
+2. If each Y_z has a private coordinate i_z, one used by no other Y_{z′}, then
+   φ ≤ E[Π_z Q((Y_z)_{i_z})].
+3. 1 − Q(Y_z) ≥ min(ℓ⁻, ℓ⁺) whenever some x has nonzero jump J_x = Σ_{T : m_T = x}(g_T(z) − g_T(x)),
+   where ℓ^∓ are the gaps of labels just below and just above λ_x.
+
+What it covers:
+- LO₁ and the in-star are case 1, with B the in-neighbours.
+  - On a general graph, LO₁ needs the projected form with I = {z}, since N⁻(z) may contain arcs.
+- Lemma E is case 2, up to constants. The largest-atom bound gives 3/4 per vertex, not 2/3.
+- Out-hubs and the switch are case 2, with B the leaves.
+  - Given the hub labels, the leaves are independent.
+  - The switch's leaves are degenerate exactly when b < a.
+- So Lemma CI covers these tools for objects of every size. Lemma W, LO₂, LO_t and Theorem Φ‴_log
+  are not instances of it.
+- It does not supply the structural step: once the hubs are fixed, finding a large B whose Y_z are
+  non-degenerate.
+
+**Status after §20.**
+- Proved:
+  - Prop. SO and Lemma LI;
+  - Theorem F, the exact free class at reverse-lex points for supports ≤ d − k;
+  - the star sums: without a bound on supports, (C_gen″,k) is false;
+  - Theorem M″ (cyclic triples), so (C_gen′) is false at reverse-lex points;
+  - the centre condition;
+  - template″ and Lemma M″;
+  - the reduction of (C_gen″) to object anti-concentration on reflected neurons;
+  - Lemma CI.
+- Exact checks: lexicographic points have free 4-objects outside 𝒞′.
+- Heuristic: at continuous points, mixed near-null clusters suggest F ≍ k/m against 𝒞′.
+- The program at reverse-lex points, in the bounded-support model:
+  - (L_gen,k″): global and open;
+  - (C_gen″,k): object anti-concentration, open beyond pairs.
+- For unbounded supports, reverse-lex points restrict germs not at all.
+- For bounded supports, the decisive question is now whether σ(𝒞″) can form max_k. Relative to 𝒞′, 𝒞″ adds
+  (2^{s−1} − s)(s−1) dimensions per s-support, 124 in ℝ⁵.
+
+**Independent check of §20 (2026-12-26).** A referee re-derived §20 with its own exact code
+(scratch `referee20/`).
+- Confirmed:
+  - Prop. SO: 400 random neurons with supports 2–5, 0 mismatches;
+  - Lemma LI;
+  - Theorem F under its size hypothesis, including the dimension of the vanishing space;
+  - the dimension formula, with 124 in ℝ⁵;
+  - Theorem M″: 240/240 reverse-lex and 0/240 lexicographic points, and germ = Σ Ñ_T;
+  - the lexicographic 4-support numbers;
+  - the 10-normal object;
+  - the centre condition, template″, Lemma M″, and Lemma CI items 1–3.
+- Found:
+  - the star sums: (C_gen″,k) is false without a bound on supports;
+  - the overclaim "any smaller cheap class";
+  - the misplacement of the lexicographic free class, and the missing linear-part step;
+  - the basis-dependent count;
+  - an overclaimed scaling for continuous clusters;
+  - the misattributed role of Lemma LI;
+  - Lemma CI: a missing projected form, an uncited out-hub bound, and the overclaim "unifies";
+  - stale pointers in §§16–19.
+- All are fixed above.
+
+Scratch: `cyclic/`, `referee20/`.
