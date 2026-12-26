@@ -20,8 +20,8 @@ Set functions on `Fin 5` are described on bit masks `m < 32`. Two families are p
 
 A sign tree decides the signs of the `15` subset sums `w(T)`, for `T = 1, …, 15` in turn. An
 infeasible branch carries a Farkas certificate that may also use the inequalities `cone k` (the
-sorted cone); a leaf carries integers `D > 0` and `μ` with `D (lhs - rhs) = ∑_j μ_j 1_{T_j}`, `μ_j ≠ 0`
-only where the sign is `0`. Here `lhs24` and `rhs24` are `24` times the coefficient vectors of
+sorted cone); a leaf carries integers `D > 0` and `μ` with `D (lhs - rhs) = ∑_j μ_j 1_{T_j}`,
+`μ_j ≠ 0` only where the sign is `0`. Here `lhs24` and `rhs24` are `24` times the coefficient vectors of
 the two sides of the identity `cont(G) = ∑_π Y(v_G(π))` on the face; see `ReluMax/Braid/Cert.lean`
 for the soundness proofs.
 -/

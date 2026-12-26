@@ -11,11 +11,14 @@ import all ReluMax.TheoremA
 import all ReluMax.Antipodal
 import all ReluMax.Local
 import all ReluMax.Sharp
+import all ReluMax.Braid.Graph
 import all ReluMax.Braid.Defs
 import all ReluMax.Braid.CertCheck
 import all ReluMax.Braid.CertData
 import all ReluMax.Braid.CertSound
 import all ReluMax.Braid.Cert
+import all ReluMax.Braid.Fold
+import all ReluMax.Braid.TheoremL
 import all ReluMax
 import all Solution
 import Lean.Util.CollectAxioms
@@ -32,9 +35,10 @@ run_cmd do
     throwError "The solution imports the challenge statements"
   let sources := #[`ReluMax.Basic, `ReluMax.AbsRep, `ReluMax.Max, `ReluMax.MainLemma,
     `ReluMax.Bounds, `ReluMax.Network, `ReluMax.Examples, `ReluMax.TheoremA,
-    `ReluMax.Antipodal, `ReluMax.Local, `ReluMax.Sharp, `ReluMax.Braid.Defs,
+    `ReluMax.Antipodal, `ReluMax.Local, `ReluMax.Sharp, `ReluMax.Braid.Graph, `ReluMax.Braid.Defs,
     `ReluMax.Braid.CertCheck, `ReluMax.Braid.CertData, `ReluMax.Braid.CertSound,
-    `ReluMax.Braid.Cert, `ReluMax, `Solution]
+    `ReluMax.Braid.Cert, `ReluMax.Braid.Fold, `ReluMax.Braid.TheoremL, `ReluMax,
+    `Solution]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut count : Nat := 0
   for (name, _) in env.constants.toList do

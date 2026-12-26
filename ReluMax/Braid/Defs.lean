@@ -1,6 +1,7 @@
 module
 
 public import ReluMax.Local
+public import ReluMax.Braid.Graph
 
 @[expose] public section
 
@@ -19,9 +20,8 @@ hyperplanes are braid hyperplanes `x_a - x_b = const` (paper, Section 6).
 * `Quad.CheapOn U`: on subsets of `U`, `g` is a star or a linear function.
 * `Quad.contOn U`: the top Möbius coefficient of `g₊` on `U`.
 * `Ycert`, `chainSum`: the linear certificate (paper, Proposition 6.9).
-* `Balanced`, `phi`: the probability that a random order of a weighted graph is valid, defined
-  by conditioning on the last vertex; `edgeCount`.
-* `Quad.peelWeight`, `Fr`: the survival probability `F(g)` of the paper, in closed form.
+* `Quad.peelWeight`: the vertex weights of the peeling process (`ReluMax/Braid/Graph.lean` has
+  the random orders of weighted graphs).
 * `IsBraid`: every first-layer weight vector is a multiple of `e_a - e_b`.
 -/
 
@@ -163,50 +163,5 @@ noncomputable def chainVec (g : Quad d) (U : Finset (Fin d)) (hU : U.card = 5)
 /-- The certificate summed over the `120` orderings of `U`. -/
 noncomputable def chainSum (g : Quad d) (U : Finset (Fin d)) (hU : U.card = 5) : ℝ :=
   (perms5.map fun l => Ycert (chainVec g U hU l)).sum
-
-/-! ### Random orders of weighted graphs -/
-
-section orders
-
-variable {α : Type*} [DecidableEq α]
-
-/-- `v` is balanced in `V`: `β v + ∑_{u ∈ V \ {v}} w u v = 0`. Only a balanced vertex can come
-last in a valid order of `V`. -/
-def Balanced (w : α → α → ℝ) (β : α → ℝ) (V : Finset α) (v : α) : Prop :=
-  β v + ∑ u ∈ V.erase v, w u v = 0
-
-open scoped Classical in
-/-- The probability that a uniformly random order of `V` is valid, i.e. that every vertex `v`
-satisfies `β v + ∑_{u before v} w u v = 0`. Defined by conditioning on the last vertex, which
-must be balanced: `φ(V) = (1/|V|) ∑_{v balanced} φ(V \ {v})`, `φ(∅) = 1`. -/
-noncomputable def phi (w : α → α → ℝ) (β : α → ℝ) (V : Finset α) : ℝ :=
-  if V.card = 0 then 1 else
-    (∑ v ∈ V.attach, if Balanced w β V v then phi w β (V.erase v) else 0) / V.card
-termination_by V.card
-decreasing_by exact Finset.card_erase_lt_of_mem v.2
-
-open scoped Classical in
-lemma phi_eq (w : α → α → ℝ) (β : α → ℝ) (V : Finset α) :
-    phi w β V = if V.card = 0 then 1 else
-      (∑ v ∈ V.attach, if Balanced w β V v then phi w β (V.erase v) else 0) / V.card := by
-  rw [phi]
-
-open scoped Classical in
-/-- The number of edges `{a, b} ⊆ V` (`a < b`, `w a b ≠ 0`). -/
-noncomputable def edgeCount [LinearOrder α] (w : α → α → ℝ) (V : Finset α) : ℕ :=
-  ((V ×ˢ V).filter fun p => p.1 < p.2 ∧ w p.1 p.2 ≠ 0).card
-
-end orders
-
-/-! ### The survival probability -/
-
-open scoped Classical in
-/-- The survival probability `F(g)` on `E`: for a uniformly random order of `E`, the
-probability that `g` vanishes on every prefix set of size `≥ 5` (given `g E = 0`) and that `g`
-is not cheap on the first five elements. Closed form: the first five elements form a uniform
-`5`-set `U`, and given `U` the removal order of `E \ U` is uniform. -/
-noncomputable def Fr (g : Quad d) (E : Finset (Fin d)) : ℝ :=
-  (∑ U ∈ E.powersetCard 5, if g.CheapOn U then 0 else phi g.w (g.peelWeight E) (E \ U)) /
-    (E.card.choose 5)
 
 end ReluMax.Braid
