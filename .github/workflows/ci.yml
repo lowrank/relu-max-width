@@ -75,6 +75,7 @@ jobs:
           python stratacheck.py
           python comb.py
           python verify_L.py
+          python verify_max4_stars.py
 
   paper:
     name: Build the paper

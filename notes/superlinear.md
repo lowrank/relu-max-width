@@ -1297,8 +1297,8 @@ most s, so that the hypergraph constraints have bounded rank.
    - Example: σ(x₁+x₂+x₃−3x₀) is dead near the face 1_{01} (x₀ = x₁ on top), while its shadow
      Σ_c σ(x_c − x₀) is kinked there.
 4. *No shortcut through level 4.* Restriction to F_{[5]∖β} maps generalized stars to generalized
-   stars, so (L_gen) at level 4 would imply it at level 5. But max₄ ∈ span{σ(braid stars)} + R1h
-   (exact rank test, scratch `lgen/spann.py`). The obstruction lives at level 5, as Lemma G4's
+   stars, so (L_gen) at level 4 would imply it at level 5. But max₄ ∈ span{σ(braid stars)} + R1h,
+   by the explicit identity of §16.3. The obstruction lives at level 5, as Lemma G4's
    parity suggests.
 
 **A compact certificate for Theorem L (found by computer; checked; hand proof pending).** For f
@@ -1444,3 +1444,45 @@ combination of σ(generalized stars), even with no one-hidden-layer terms.
 4. If (L_gen) is false, random 5-face restriction alone cannot give a superlinear w₂ bound for
    general networks. The cheap class must then be cut down using that one global neuron
    restricts to related stars on different faces.
+
+### 16.3 Level 4 exactly, and where finiteness must enter
+
+**Proposition (max₄ from twelve stars; proved by exact check).**
+
+  4 max(x₀,…,x₃) − Σx = (2/3) Σ_{e≠c} σ( Σ_{a∉{e,c}} σ(x_a − x_e) − σ(x_c − x_e) )
+                         − (1/3) Σ_{ab|cd} |x_a + x_b − x_c − x_d|.
+
+- There are 12 braid-star neurons, one per ordered pair (e, c), plus three matching terms in R1h.
+- `code/verify_max4_stars.py` checks it exactly on all 420 rays of the 21-hyperplane arrangement
+  that contains every kink. This suffices, since both sides are linear on its cells. The check is
+  in CI.
+- So the level-5 obstruction of Theorem L has no level-4 shadow, even in the braid model.
+
+**Where a centre's stars can have defects.**
+- A star at e is 0 on R^e (x_e maximal).
+- On int L^e = {x_e < x_c for all c ≠ e} every inner neuron is active, so G is linear and σ(G) is
+  one ReLU of a linear form, which has no defect.
+- So the defects (non-R1h behaviour) of centre-e stars lie in {x_e neither strictly maximal nor
+  strictly minimal}.
+- Consequence: max(0, y₁, y₂, y₃) = max₄ − x_e is not a combination of centre-e stars, because its
+  Y-ridge y₁ = y₂ = y₃ > 0 lies in int L^e. Already at level 4, several centres are needed.
+
+**How finiteness enters (the only way around Theorem N).**
+- At a generic point q of a stratum, the only inner neurons of a fixed finite network that are
+  balanced (⟨w, q⟩ = 0) are those whose first-layer normal w is orthogonal to the whole stratum.
+- Example: on the plane Π_{abc} = {x_a = x_b = x_c}, at generic q, these are the centre-e stars
+  with e ∈ abc and normals supported in abc∖e. A centre d ∉ abc can be balanced only at isolated
+  points of Π_{abc}.
+- At generic points of the arc where abc is on top this recovers Lemma G2 at a 3-face. Elsewhere on
+  Π_{abc} it gives conditions on the neurons that vanish on whole sectors.
+- Theorem N's densifying stars are balanced at chosen special points. These are the braid rays 1_T,
+  where V_p^⊥ is largest.
+- So a proof of (L_gen) must use germ data along *continuous families* of points, where a finite
+  network is generic almost everywhere. Example: integrate a germ functional over an arc, so that
+  the finitely many balanced points have measure zero. Such continuous certificates are not covered
+  by Theorem N. Finding one is the open problem.
+
+**A further finite test** (scratch `lgen/span7.py`, uninformative by Theorem N): stars with 2 to 5
+terms, normals e_c or e_c + e_{c′}, coefficients ±1. 564 orbit representatives give rank 161 against
+162 with max₅.
+
