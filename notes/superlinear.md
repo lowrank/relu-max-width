@@ -1323,14 +1323,16 @@ one-sided derivative at r_a towards r_b. Put
   1_{[3]} and the 4-face 1_{[4]}. So each term kills R1h separately, and stars cancel only in
   the sum.
 
-**(L_gen) for generalized stars: open, with mixed evidence.**
+**(L_gen) for generalized stars: open.** *(The "evidence" below is withdrawn by Theorem N, §16.2: on
+any finite set of probes, generalized stars match every function, so finite span tests only speak
+about their own dictionaries.)*
 - *Exact span tests* (S₅ orbit sums, rank mod p on integer points; `lgen/span5.py`, `span6.py`).
   max₅ is not in span{σ(dictionary)} + R1h for:
   - all two-term generalized stars with normals in {0,1,2}⁴, all three-term ones with normals in
     {0,1}⁴, and braid stars with 3 or 4 terms (3155 orbit representatives);
   - 1213 random stars with 2 to 4 terms and normals in {0,1,2}⁴.
 
-  These are evidence for (L_gen).
+  These say only that these dictionaries are too small (§16.2). They are not evidence for (L_gen).
 - *Local certificates fail.* Natural families of certificates cannot separate generalized stars
   from max₅:
   - ray values plus edge derivatives at rays (16 parameters);
@@ -1340,9 +1342,105 @@ one-sided derivative at r_a towards r_b. Put
   In each case the braid constraints leave certificates, and adding random generalized stars kills
   them all. In the last family their probe vectors span only a 250-dimensional space, which
   contains max₅'s probe vector. Scratch: `cert.py`, `cert3.py`, `cert4.py`, `cert5.py`.
-- So a proof of (L_gen) needs either probes at finer levels than {0,1,2}⁵ or a non-local
-  (continuous) certificate. Note that the span tests do separate, using values at integer points
-  of [−60,60]⁵. Alternatively, (L_gen) fails
+- Theorem N (§16.2) explains this: no finite set of germ probes, at any level, can separate. A
+  proof of (L_gen) must use global exactness. Alternatively, (L_gen) fails
   for richer stars than the dictionaries above. In that case random 5-faces cannot beat linear
   for general networks. The natural follow-up question would then be whether generalized stars
   can compute max_d globally with few second-layer neurons.
+
+### 16.2 Generalized stars are locally dense (Theorem N; proved)
+
+**Setting.** X = ℝ⁵/ℝ1. 𝓕 is the space of positively homogeneous CPWL functions on X, that is,
+translation-invariant ones on ℝ⁵. For f ∈ 𝓕 and p, h ∈ X the one-sided derivative f′(p; h) exists.
+A *germ functional* is Λ(f) = Σ_j ν_j f′(p_j; h_j), a finite sum. Point values are included, since
+f(p) = f′(p; p).
+
+**Theorem N.** If a germ functional vanishes on σ(G) for every generalized star G (every centre,
+any finitely many normals v ≥ 0, any coefficients), then it vanishes on all of 𝓕. The same holds
+if every normal v has support ≤ 2, that is, first-layer normals of support ≤ 3.
+
+Equivalently, for every finite set of probes (p_j, h_j), the probe vectors of the σ(generalized
+stars) span those of 𝓕. In particular, on any finite set of probes, max₅ agrees with a finite
+combination of σ(generalized stars), even with no one-hidden-layer terms.
+
+**Proof.**
+
+*Notation.*
+- Fix a centre e, write y = x − x_e1, and for a finite V ⊂ ℝ^{[5]∖e}_{≥0} put
+  φ(x) = (σ(⟨v,y⟩))_{v∈V} ∈ ℝ^V_{≥0} and G_a = ⟨a, φ⟩.
+- The germs are φ′(p;h)_v = ⟨v,y_h⟩, σ(⟨v,y_h⟩) or 0, according as ⟨v,y_p⟩ is >0, =0 or <0.
+- σ(G_a)′(p;h) is ⟨a,φ′(p;h)⟩, 0 or σ(⟨a,φ′(p;h)⟩), according as G_a(p) is >0, <0 or =0.
+
+*Two facts.*
+- (F1) For homogeneous f: f′(p; h+tp) = f′(p;h) + t f(p) and f′(λp; h) = f′(p; h) for λ > 0.
+  - So we may take the base points pairwise non-proportional and write Λ = Σ_p Λ_p with
+    Λ_p(f) = Σ_k ν_pk f′(p; h_pk).
+  - Let ν̄_p be the image of ν_p in T_p = X/ℝp. If ν̄_p is *ray-null* on T_p∖0, then Λ_p(f) = β_p f(p)
+    with β_p = Σ_k ν_pk t_pk, where h_pk = h̃_pk + t_pk p for a fixed complement. Ray-null means that
+    on every ray ρ the weight wt(ρ) = Σ_{z∈ρ} ν(z)|z| vanishes.
+- (F2) If Σ_i c_i σ(⟨b, z_i⟩) = 0 for all b, then wt(ρ) + wt(−ρ) = 0 for every ray. To see this,
+  compare the gradient jumps across z^⊥. If all z_i lie in a closed orthant, every ray has weight 0.
+
+*Step 1 (one centre).*
+- Let P₀ be the base points with φ(p) = 0, i.e. e ∈ Top(p) (*dead*), and P₊ the others (*live*).
+- Then Λ(σ(G_a)) = D(a) + Σ_{p∈P₊} Λ_p(σ(G_a)), where D(a) = Σ_{p∈P₀,k} ν_pk σ(⟨a, φ′(p;h_pk)⟩)
+  has all its points in the orthant.
+- For live p, Λ_p(σ(G_a)) is ⟨a, U_p⟩ on {⟨a,φ(p)⟩ > 0}, 0 on {< 0}, and
+  Σ_k ν_pk σ(⟨a,φ′(p;h_pk)⟩) on the wall W_p = φ(p)^⊥. Here U_p = Σ_k ν_pk φ′(p;h_pk).
+- *Richness of V*, needing only vectors of support ≤ 2: the rays ℝ₊φ(p), p ∈ P₊, are distinct
+  and differ from every ray ℝ₊φ′(q;h), q ∈ P₀.
+- Cross W_p at a generic point. Everything else is linear nearby and the total vanishes on both
+  sides, so U_p = 0, the rest vanishes near the wall, and on the wall
+  (1) Σ_k ν_pk σ(⟨a, φ′(p;h_pk)⟩) = 0 for all a ∈ W_p.
+- Then D ≡ 0. For dead q, φ′(q;h) depends only on T = Top(q) and u = (h_c − h_e)_{c∈T∖e}, and its
+  ray determines (T, ray of u) when u ≰ 0. So by (F2):
+  (2) for each T ∋ e, the image of Σ_{Top(q)=T} ν_q under h ↦ u is ray-null off {u ≤ 0}.
+
+*Step 2 (unpacking (1)).*
+- For a ∈ W_p, ⟨a, φ′(p;h)⟩ = ℓ(h) + S(h). Here ℓ(h) = ⟨w, y_h⟩ with w arbitrary subject to
+  ⟨w, y_p⟩ = 0, and S(h) = Σ_{v∈V_p} a_v σ(⟨v,y_h⟩) with V_p = {v : ⟨v,y_p⟩ = 0}. The two sets of
+  coefficients are independent.
+- Apply (F2) to the points Ψ(h) = (y_h mod y_p, (σ(⟨v,y_h⟩))_{v∈V_p}). Ψ is injective on T_p.
+- A point with a positive σ-coordinate has no antipodal partner. Neither does a point with all
+  σ-coordinates 0 that lies off V_p^⊥.
+- So ν̄_p is ray-null outside V_p^⊥.
+- With P, Z, N = {c ≠ e : p_c >, =, < p_e}:
+  - if N ≠ ∅, V_p^⊥ = 0 in T_p, because V_p contains |y_n|e_c + y_c e_n for c ∈ P, n ∈ N;
+  - if N = ∅, V_p^⊥ = {h : h_c = h_e for c ∈ Z}.
+
+*Step 3 (all centres).*
+- *p takes ≥ 3 values.* Take e at a middle value. Then ν̄_p is ray-null on T_p∖0, so
+  Λ_p = β_p f(p). By (F1) applied to each inner neuron, U_p = β_p φ(p). Since U_p = 0 and
+  φ(p) ≠ 0, β_p = 0. So Λ_p = 0.
+- *p ≡ 1_T.*
+  - For e ∉ T, ν̄_p is ray-null outside A_T = {h constant on T^c}, and h ↦ h|_T mod 1 is injective
+    on A_T.
+  - For e ∈ T use (2). The other dead points with top set T take ≥ 3 values and have ray-null ν̄,
+    and images of ray-null measures are ray-null. So the image of ν̄_p in ℝ^T/ℝ1 is ray-null off
+    {h_e = max_T h}, and over all e ∈ T it is ray-null off 0.
+  - Hence ν̄_p is ray-null on T_p∖0, and β_p = 0 as before, using a live centre e ∉ T. ∎
+
+**Check** (scratch `lgen/dense.py`, `sep.py`, `sep3.py`).
+- Probes: S₅-symmetrised germs at all multi-level points of {0,1,2}⁵, in all directions of
+  {0,1,2}⁵ (972 probes).
+- Random general neurons span rank 252. Random generalized stars span 251.
+- The one missing functional is a mixed second difference at 1_{012}. It is detected by
+  σ(2σ(x₀−x₃) − 3σ(x₁−x₃) + σ(x₂−x₃) + 2σ(x₄−x₃)), a star that is *balanced* at 1_{012}
+  (G = 0 there, with a live germ). This is exactly the mechanism of Step 2.
+- With it, the stars span all 252, and max₅ lies in their span on these probes.
+- Random dictionaries rarely contain balanced stars. This is why the finite tests of §16.1 looked
+  like separation.
+
+**Consequences.**
+1. No finite germ certificate, at any grid, proves (L_gen). The method of §10 (a certificate Λ
+   killing the cheap class) works for braid stars only because braid stars + R1h are *not*
+   locally dense. The jump is between first-layer normals of support 2 (braid) and support 3.
+2. The span tests of §16.1 certify only their own dictionaries. For a fixed set of evaluation
+   points, a large enough dictionary of stars matches max₅ there.
+3. (L_gen) is therefore a genuinely *global* statement, and could be false. Since all the cheap
+   neurons' local behaviour is free, a proof must use that an identity is exact on all of ℝ⁵ with
+   finitely many neurons. Example: bookkeeping along the ten arcs {x_a = x_b = x_c on top}, where
+   centres a, b, c contribute constant germs and centres d, e piecewise-constant ones.
+4. If (L_gen) is false, random 5-face restriction alone cannot give a superlinear w₂ bound for
+   general networks. The cheap class must then be cut down using that one global neuron
+   restricts to related stars on different faces.
