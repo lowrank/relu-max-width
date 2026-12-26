@@ -1653,3 +1653,136 @@ x_i + x_j, for example Q = max(2x₅, x₁+x₂, x₃+x₄). It is verified exac
   of polytopes with vertex 0 in the single cone C₅. Those cannot all lie in single-centre W,
   since max(0,y₁,…,y₄) is not single-centre representable.
 
+
+### 16.6 Consistency across faces reduces to the generalized-star model
+
+§16.2–16.5 asked whether max₅ lies in W at a single face. A global neuron, however, restricts to
+*every* face where it survives, with the same coefficients each time. This section makes that
+consistency precise. The upshot: for networks built only from generalized stars, consistency is
+automatic, and random restriction transfers lower bounds between levels exactly linearly. So
+every face-restriction route to a superlinear bound needs (L_gen,k) for some fixed k.
+
+**Notation.**
+- W_k = span{σ(G) : G a generalized star on ℝ^k} + R1h(ℝ^k), where R1h has arbitrary hyperplanes.
+- (L_gen,k) is the statement max_k ∉ W_k. Equivalently, no two-hidden-layer network for max_k has
+  all its second-layer neurons generalized stars, with the one-hidden-layer part counted as a skip
+  connection.
+- m₀(k) is the least m with max_k = Σ_{j≤m} c_j σ(G_j) + H, G_j generalized stars, H ∈ R1h
+  (∞ if there is none).
+- Known values:
+  - m₀(2) = 0 and m₀(3) = 1, since max₃ = σ(y_b) + σ(σ(y_c) − σ(y_b)) + x_a with y = x − x_a1.
+  - 1 ≤ m₀(4) ≤ 12, by §16.3.
+  - m₀(k) ≥ μ(max_k) ≥ ⌈k/2⌉ − 1 for all k. The first inequality holds because
+    σ(G) = ½|G| + ½G and G ∈ R1h; the second is Theorem 1.1.
+  - In the braid analogue (braid stars only), Theorem L gives m₀ = ∞ from k = 5 on. This is why
+    the braid proof closes.
+
+**Lemma M (monotonicity; proved).** m₀(k) ≤ m₀(k+1). In particular (L_gen,k) ⇒ (L_gen,k+1),
+which extends §16.1(4) to all levels.
+
+*Proof.* Take an identity on ℝ^{k+1} and its germ at p = 1_{[k]}, where coordinate k lies below.
+- max_{k+1} has germ max_k(z_{[k]}).
+- Take a star centred at e ∈ [k]. A term σ(⟨v, x − x_e1⟩) has ⟨v, p − p_e1⟩ = −v_k. So it is
+  inactive if v_k > 0, and has germ σ(⟨v, z − z_e1⟩) if v_k = 0. Hence G(p) = 0, and the germ of
+  σ(G) is σ of the sub-star made of the normals supported in [k].
+- Take a star centred at k. Every term has ⟨v, p − p_k1⟩ = |v| > 0, so G is affine near p, and
+  σ(G) has an R1h germ.
+- R1h terms have R1h germs.
+- Everything except the R1h part depends only on z_{[k]}. So setting z_k = 0 gives an identity
+  for max_k with at most as many star neurons. ∎
+
+**Proposition R (ratio monotonicity; proved).** Let max_d = Σ_j c_j σ(G_j) + H, with G_j
+generalized stars, and let n_e be the number of j centred at e. Then
+- Σ_{e∈U} n_e ≥ m₀(k) for every k-set U ⊆ [d];
+- hence the total number of stars is at least (d/k)·m₀(k), and so m₀(d)/d ≥ m₀(k)/k for
+  2 ≤ k ≤ d.
+
+*Proof.* Take the germ at a lexicographic flag point p of (U, ρ), as in Lemma G3.
+- *Centre e ∈ U.* p ∈ R^e, so G(p) = 0. Terms with v_c > 0 for some c ∉ U are inactive, and the
+  germ is σ of the sub-star on U.
+- *Centre e ∉ U.* For v ≠ 0, the zero-sum normal w = v − |v|e_e has w_e ≠ 0 with e ∉ U. By G3,
+  ⟨w, p⟩ = 0 iff supp w ⊆ U and w(U) = 0, so ⟨w, p⟩ ≠ 0. Hence every term is strictly active or
+  strictly inactive, G is affine near p, and the germ of σ(G) is R1h.
+- So the germ is a generalized-star identity for max_U with at most Σ_{e∈U} n_e star neurons.
+- Sort n_(1) ≤ ⋯ ≤ n_(d). Then n_(1) + ⋯ + n_(k) ≥ m₀(k), so n_(k) ≥ m₀(k)/k, and
+  Σ_e n_e ≥ m₀(k) + (d − k)·m₀(k)/k. ∎
+
+**Corollary (the generalized-star model).** Call a network a *generalized-star network* if every
+second-layer neuron is a generalized star, with a first-layer skip connection allowed. For such
+networks the least w₂ is m₀(d), and exactly one of the following holds:
+- (a) (L_gen,k) holds for some k. Then generalized-star networks cannot compute max_d at all for
+  d ≥ k.
+- (b) m₀(n)/n increases to a limit ρ ∈ [½, ∞]. Then w₂ is superlinear iff ρ = ∞.
+
+Random restriction inside this model is *self-similar*. It proves m₀(d) ≥ (d/k)·m₀(k) and nothing
+more, because each star survives at exactly the faces containing its centre, a fraction k/d. So in
+case (b), a superlinear bound for the model needs an argument that is not a face restriction.
+
+**Consistency is automatic.** In a generalized-star network, the face identities of
+Proposition R are restrictions of one global identity, so they are consistent by construction.
+Conversely, a consistent family of cheap face identities, in which each cheap germ is a
+restriction of one global star, is exactly such a network. So the consistency reformulation, for
+cheap neurons that are global stars, *is* the question of m₀(d).
+
+The only extra freedom in general networks is a global neuron that is not a star but restricts
+to stars with *different* centres on different faces. An example is a sum of two star blocks on
+disjoint triples, where each block vanishes at faces that do not contain it with probability about
+1/3. Its survival probability is of order (k/d)³. How often such neurons can be cheap is an
+anti-concentration question of the same type as (C_gen).
+
+**Dichotomy for general networks (conditional; proved from its hypotheses).** Fix k and assume:
+- (C_gen,k): every neuron survives with a germ that is not a generalized star with probability at
+  most C_k/d², over a random level-k lexicographic flag point.
+- (S_k): every neuron survives with a germ outside R1h with probability at most C′k/d.
+
+Then
+
+  w₂ ≥ min( d²/(2C_k), d·m₀(k)/(2C′k) ).
+
+*Proof.* At every face, either some survivor is not a star, or the survivors form a
+generalized-star identity for max_U and so number at least m₀(k). Hence
+w₂·C_k/d² + w₂·(C′k/d)/m₀(k) ≥ 1. ∎
+- If (L_gen,k) holds for a fixed k, the second term is void (m₀(k) = ∞), so (S_k) is not needed,
+  and w₂ ≥ d²/C_k. This is the template of §16.
+- Suppose instead C_k ≤ Ck² uniformly and m₀(k) ≥ c·k^{1+α}. Then k = d^{1/(2+α)} gives
+  w₂ ≳ d^{(2+2α)/(2+α)}, for example d^{4/3} when α = 1. By Proposition R, however, such a
+  growth of m₀ cannot itself come from face restriction.
+- (S_k) is not proved, not even in the braid model, where stars attain exactly k/d. The braid proof
+  never needed it, because Theorem L makes the second alternative empty.
+
+**κ₅-content cannot count (exact example).** A generalized star at centre e with shadow w has ray
+values σ(G)(1_S) = σ(w(S)) for e ∉ S and 0 for e ∈ S. So
+
+  κ₅(σ(G)) = −δ⁴(σ∘w),  where δ⁴h = Σ_{S⊆[4]} (−1)^{4−|S|} h(S) on [5]∖e.
+
+- *Symmetric shadows carry nothing.* If w = W·1, then σ(w(S)) = |S|σ(W) is modular, so κ₅ = 0.
+  Hence, by Lemma G4, stars with symmetric shadows (for example S₄-invariant normal multisets)
+  never give max₅: this proves (L_gen) for that subclass. Content needs asymmetric shadows.
+- *Content is cheap globally.* Take the order-canonical braid stars
+  G_e = Σ_{c<e} σ(x_c − x_e) − Σ_{c>e} σ(x_c − x_e) on ℝ^d.
+  - Each survives at every face U ∋ e. At U = {u₀ < ⋯ < u₄}, the centre u_j has a shadow with j
+    entries +1 and 4 − j entries −1, and κ₅ = 0, 1, 2, 1, 0 for j = 0, …, 4 (exact).
+  - So ¼Σ_e σ(G_e) has κ₅ = 1 = κ₅(max₅) at every 5-face, using d consistent global neurons.
+  - Hence no argument that uses only the content of the cheap germs, even with cross-face
+    consistency, beats linear. Since content is linear in the coefficients, it gives no count at a
+    single face either. Full membership in W_U must be used, which is (L_gen,k)-type information.
+
+**Theorems N and N′ hold at every level.** Both proofs are written for ℝ⁵/ℝ1, but I re-read
+them and found no step that uses k = 5:
+- N′, step 3 uses the k − 1 features e₁ and e₁ + te_c (c ≠ e, 1).
+- N′, step 6 uses only that no point lies in every R^e.
+- N, Steps 2–3 use only the level sets P, Z, N of p, a middle value, and V_p spanning y_p^⊥.
+
+So for every k ≥ 3, W_k is locally dense and uniformly dense. Raising k creates no finite germ
+or measure certificate for (L_gen,k).
+
+**Where the general case stands.** Every face-restriction route reduces to one concrete global
+question: *for some k, can no two-hidden-layer network compute max_k when each second-layer
+neuron vanishes on a cone R^{e_j} = {x_{e_j} maximal}?*
+- If yes for some k (case (a)), then together with (C_gen,k) the bound is w₂ = Ω(d²).
+- If no for every k (case (b)), random restriction gives at most linear bounds for general
+  networks, unless m₀ is superlinear. Proposition R shows that superlinear m₀ would need a
+  different, non-restriction argument.
+- Certificates of every local and analytic type are excluded (Theorems N and N′, at all levels).
+  Every exact identity known at k = 5, namely BBHSY and the 6-term identity of §5 and §16.4, uses
+  non-star neurons as written.
