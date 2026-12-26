@@ -108,6 +108,18 @@ python3 scripts/gen-solution.py --check             # Solution.lean is up to dat
 
 CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and every pull request, together with the Python checks below and builds of the paper and the note.
 
+**Palomar submission.** The Lake project is the repository root. Submission fields:
+
+| Field | Value |
+|---|---|
+| Repository | `https://github.com/lowrank/relu-max-width` |
+| Commit | the full 40-character SHA of a `main` commit whose CI run passed |
+| Project path | `.` (repository root) |
+| Comparator config | `comparator.json` (default) |
+| Metadata | `formalization.yaml` (default) |
+
+`comparator.json` contains no `external_kernels` entry: the registry adds the toolchain's bundled NanoDa and con-ron kernels itself, and `scripts/verify-comparator.sh` does the same.
+
 ### What is proved
 
 Names refer to the `ReluMax` development. The main results below, and `not_two_branch_max5` and `main_lemma` from the note, are also stated in `Challenge.lean` (namespace `ReluMaxWidth`, where the network theorems are stated with `netEval` and `netEvalSkip` in place of the structure `Net`); these thirteen are the statements `lake comparator` checks.
