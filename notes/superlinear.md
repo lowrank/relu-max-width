@@ -1486,3 +1486,47 @@ combination of σ(generalized stars), even with no one-hidden-layer terms.
 terms, normals e_c or e_c + e_{c′}, coefficients ±1. 564 orbit representatives give rank 161 against
 162 with max₅.
 
+### 16.4 (L_gen) reduced to one two-centre neuron; closed families fail
+
+**Reduction (proved).** The 6-term braid identity of §5 is
+
+  max₅ = L + ½|m₀₁−m₂₃| + ¼|m₀₃−m₃₄| + ¼|m₁₄−m₂₄| − ¼|F| − ¼|F∘τ| + ¼|m₀₄+m₁₄−m₂₄−m₃₄|,
+
+with τ = (0 3)(1 2) and
+
+  F = m₀₃ − m₃₄ + m₁₄ − m₁₂ = [σ(x₀−x₃) − σ(x₄−x₃)] + [σ(x₄−x₁) − σ(x₂−x₁)].
+
+- m₀₃ − m₃₄, m₁₄ − m₂₄ and m₀₄ + m₁₄ − m₂₄ − m₃₄ are braid stars, at centres 3, 4 and 4.
+- |m₀₁ − m₂₃| = 2 max(x₀,…,x₃) − m₀₁ − m₂₃, and max₄ is a combination of braid stars plus R1h
+  (§16.3).
+- |g| ≡ 2σ(g) modulo R1h.
+
+So, modulo span{σ(braid stars)} + R1h,
+
+  max₅ ≡ −½ (σ(F) + σ(F∘τ)).
+
+F is a sum of two braid stars, at centres 3 and 1, sharing the element 4. Hence, with
+W = span{σ(generalized stars)} + R1h:
+
+  **(L_gen) ⟺ σ(F) + σ(F∘τ) ∉ W.**
+
+By Theorem L this neuron pair is not in the braid-star span. The whole question is whether
+generalized stars can produce it.
+
+**Closed families do not contain it** (scratch `lgen2/aligned_fast.py`, `aligned_span.py`; rank
+mod p = 2³¹−19).
+- A* is the S₅-closure of 9 normal types (braid, x_a+x_b−2x_e, x_a+x_b−x_c−x_e, x_a+x_b+x_c−3x_e,
+  Σ_{c≠e}x_c−4x_e, …), 220 hyperplanes in all.
+- The family: every star at a centre with ≤ 4 terms, normals in {0,1}⁴ ∪ perm(2,1,0,0),
+  coefficients in {±1,±2,±3}, such that every subset sum of its terms has its hyperplane in A*.
+  Such a star has all its kinks in A*.
+- That gives 960 S₄-classes. With R1h(A*), their S₅-orbit sums span only 110 dimensions, against
+  2139 S₅-orbits of rays of A*. max₅ is not in the span; with 3 terms the figures are 83 and
+  not in span.
+- So families of stars with kinks in a fixed arrangement are very far from dense. Theorem N's
+  density needs stars balanced at arbitrary points, so zero sets through ever-new hyperplanes.
+- This does not decide (L_gen), since an identity may use any finite arrangement. But it points to
+  the right object: for a finite arrangement A, the span S(A) of stars with kinks in A.
+- The separating functionals on the rays of A* exist from ray-entry level 6 on. Their support is
+  large (about 70 ray orbits), so no clean certificate is visible yet.
+
