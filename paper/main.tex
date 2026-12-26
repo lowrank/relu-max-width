@@ -504,8 +504,9 @@ of the diagonal (for instance on $\R^d$, or on $[0,1]^d$). Then
 
 The constant is not optimized. The proof is a random restriction.
 \begin{itemize}[leftmargin=*]
-\item Take a random $5$-set $U$ and a random flag below it. The neurons that vanish near the
-  corresponding point form an exact braid network for $\MAX_U$ (Lemma~\ref{lem:flag}).
+\item Take a random $5$-set $U$ and a random ordering of the remaining coordinates. The neurons
+  that vanish at the corresponding flag point form, after restriction, an exact braid network for
+  $\MAX_U$ (Lemma~\ref{lem:flag}).
 \item Such a network must contain a neuron that is \emph{not cheap}: not conforming, not a star,
   not linear (Theorem~\ref{thm:L}).
 \item Every neuron survives the restriction with a non-cheap germ with probability $O(1/d^2)$
@@ -569,8 +570,8 @@ Let $t\ones$ be the diagonal point.
   \item If $g_k(t\ones)<0$, then $\sigma(g_k)$ vanishes near $t\ones$.
   \item If $g_k(t\ones)=0$, then $\sigma(g_k(t\ones+z))=\sigma(\Lov g'_k(z))$.
   \end{itemize}
-\item \emph{Homogeneity.} The output skip connections contribute affine terms whose linear parts
-  lie in $\Lov(\mathcal Q)$. So, for small $z$,
+\item \emph{Homogeneity.} By step 1, the output skip connections contribute, near $t\ones$, a
+  constant plus an element of $\Lov(\mathcal Q)$. So, for small $z$,
   $N(t\ones+z)=N(t\ones)+\Lov h'(z)+\sum_{k:\,g_k(t\ones)=0}c_k\,\sigma(\Lov g'_k(z))$ with
   $h'\in\mathcal Q$. Since $\MAX_d(t\ones+z)=t+\MAX_d(z)$ and $N(t\ones)=t$, we get
   $\MAX_d=\Lov h'+\sum_{k:\,g_k(t\ones)=0}c_k\sigma(\Lov g'_k)$ near $0$. Both sides are
@@ -593,7 +594,7 @@ chamber $\pi$ is $v_g(\pi)=(g(S_1),\dots,g(S_{d-1}))$.
 Identity \eqref{eq:bform} holds if and only if both of the following hold:
 \begin{enumerate}[label=(\Roman*)]
 \item $\mathrm{OR}=h+\sum_kc_k(g_k)_+$ as set functions;
-\item $\sum_kc_k\min\bigl(\Lov(g_k)_+,\Lov(g_k)_-\bigr)=0$ on $\R^d$.
+\item $\sum_kc_k\min\bigl(\Lov((g_k)_+),\Lov((g_k)_-)\bigr)=0$ on $\R^d$.
 \end{enumerate}
 Moreover, (II) implies the following. For every chamber $\pi$ and every line $\ell\subset\R^{d-1}$
 spanned by a mixed vector $u$, let $K(\pi,\ell)$ be the set of $k$ such that $g_k$ is mixed on
@@ -604,7 +605,7 @@ $\pi$ and $v_{g_k}(\pi)=\lambda_ku$. Then $\sum_{k\in K(\pi,\ell)}c_k|\lambda_k|
 \begin{itemize}[leftmargin=*]
 \item Since $\Lov$ is linear and $\sigma(a-b)=a-\min(a,b)$,
   \[\sigma(\Lov g)=\Lov g_+-\min(\Lov g_+,\Lov g_-).\]
-  So \eqref{eq:bform} reads $\Lov(\mathrm{OR}-h-\sum_kc_k(g_k)_+)=-\sum_kc_k\min(\Lov(g_k)_+,\Lov(g_k)_-)$.
+  So \eqref{eq:bform} reads $\Lov(\mathrm{OR}-h-\sum_kc_k(g_k)_+)=-\sum_kc_k\min(\Lov((g_k)_+),\Lov((g_k)_-))$.
 \item Every $\min$ vanishes at every $\ones_S$. So both sides vanish at all $\ones_S$, which is
   (I), and then both sides vanish identically, which is (II).
 \item The converse is clear.
@@ -683,6 +684,13 @@ Two facts enter. The first is due to Grillo, Hertrich and Loho.
 \begin{lemma}[{\cite[Prop.~B.2]{GHL25}}]\label{lem:ghl}
 A conforming reduced $g\in\mathcal Q(U)$ with $|U|=5$ has $\operatorname{cont}(g)=0$.
 \end{lemma}
+In \cite{GHL25} the statement is made for functions on the braid fan of $\R^5/\R\ones$, which
+corresponds to $g(U)=0$. It says: if $F$ is in the span of the maxima of at most $2$ coordinates
+and $\sigma(F)$ is linear on every braid chamber, then $\sigma(F)$ is in the span of the maxima of
+at most $4$ coordinates. Under $f\mapsto\Lov f$, the span of the $\MAX_M$ with
+$|M|\le k$ corresponds to the set functions whose Möbius coefficients vanish on sets of size $>k$.
+And $\sigma(\Lov g)$ is linear on the chamber $\pi$ exactly when $v_g(\pi)$ is not mixed. So, for
+$F=\Lov g$, the conclusion is $\widehat{g_+}(U)=0$.
 
 Order the chain vectors of a $5$-set as $v=(v_1,\dots,v_4)$. Define $Y\colon\R^4\to\R$ by
 $Y(v)=\kappa(v)\,|v_{i_0}|$, where $v_{i_0}$ is the first nonzero entry. Here
@@ -748,7 +756,7 @@ Both sides are invariant under permutations of $U$, so take $U=[5]$.
 \emph{Computer check.} The script \texttt{code/verify\_L.py} verifies \eqref{eq:cert}, as an identity
 of linear forms, on every face, for stars and for linear $g$, in exact rational arithmetic.
 \begin{itemize}[leftmargin=*]
-\item There are $1701$ faces: $370$ regions on $117$ flats.
+\item There are $1701$ faces on $117$ flats, of which $370$ are regions.
 \item Each face has an exact rational witness point.
 \item The list of faces is certified complete by Zaslavsky's theorem on every flat.
 \item The script runs in the repository's continuous integration.
@@ -787,7 +795,8 @@ $3(24+u)=2(24+t)$, and the star identity at $|S|=4$ gives $c^{(4)}_4=-4$. So $c^
 Then $c^{(3)}$ and $c^{(2)}$ are determined up to one parameter, which degenerate linear neurons
 force to~$0$. The certificate does not extend: in random tests \eqref{eq:cert} fails for most sums
 of two stars with different centres, of a star and a linear function, and for most random
-quadratics. So the cheap class cannot be enlarged with this certificate.
+quadratics. So the cheap class cannot be enlarged by this certificate to contain generic sums of two
+stars with different centres, of a star and a linear function, or generic quadratics.
 \end{remark}
 
 \subsection{Counting flags}
@@ -825,7 +834,8 @@ For every event $E$ determined by $U$,
 \Pr(V_g\cap E)=\mathbb E_{\mathrm{tilt}}\Bigl[\prod_{s=6}^d\Bigl(1-\frac{b(P_s)}{s}\Bigr)\mathbf 1_E\Bigr].
 \]
 Here the \emph{tilted chain} starts at $P_d=[d]$ and, at level $s$, removes a uniform element of
-$P_s\setminus B(P_s)$, which becomes $\tau_s$ (the weight is $0$ if there is none).
+$P_s\setminus B(P_s)$, which becomes $\tau_s$. If there is none, the weight is $0$ and the chain
+continues arbitrarily.
 \end{proposition}
 \begin{proof}
 Reveal $\tau_d,\tau_{d-1},\dots$ in turn. Given $\tau_d,\dots,\tau_{s+1}$, the element $\tau_s$ is
@@ -892,11 +902,11 @@ Let $h(S)=q(E\setminus S)+c[y\notin S]$ be reflected on $E$, with $|E|=m\ge6$. L
 five elements of a uniform order of $E$, put $W=E\setminus U$, and let $\Gamma=\Gamma_h$.
 \begin{enumerate}[label=(\alph*)]
 \item $\Pr(V_h\mid U)=\varphi_\beta(\Gamma[W])$, with $\beta_z=c[z=y]$.
-\item On $V_h$, $h|_{2^U}$ is reduced, and $h(U\setminus x)=\kappa_x:=q(x,W)+c[x=y]$ for $x\in U$.
+\item On $V_h$, $h|_{2^U}$ is reduced, and $h(U\setminus x)=\eta_x:=q(x,W)+c[x=y]$ for $x\in U$.
 \item On $V_h$, $Q_h$ fails in either of two cases:
   \begin{itemize}[leftmargin=*]
   \item no edge of $\Gamma$ lies inside $U$ (then $h|_{2^U}$ is linear);
-  \item every edge inside $U$ contains some $b\in U$, and $\kappa_x=0$ for all $x\in U\setminus b$
+  \item every edge inside $U$ contains some $b\in U$, and $\eta_x=0$ for all $x\in U\setminus b$
     (then $h|_{2^U}$ is a star at $b$).
   \end{itemize}
 \end{enumerate}
@@ -909,14 +919,14 @@ reversed order of $W$ is valid for $(\Gamma[W],\beta)$. Given $U$, that order is
 
 (b) $h(U)=0$ is part of $V_h$. For $x\in U$,
 $h(U\setminus x)=q(W)+q(x,W)+c[y\notin U\setminus x]$. On $V_h$ we have $q(W)=-c[y\in W]$, which
-gives $\kappa_x$.
+gives $\eta_x$.
 
 (c) If $q|_U=0$, then $h|_{2^U}$ is additive with $h(U)=0$. In the second case write
-$h|_{2^U}=\sum_a\alpha'_as_a+\sum_{c}q_{bc}s_bs_c$.
+$h|_{2^U}=\sum_a\alpha'_as_a+\sum_{e\in U}q_{be}s_bs_e$.
 \begin{itemize}[leftmargin=*]
 \item For $x\ne b$: $0=h(U\setminus x)=-\alpha'_x-q_{bx}$.
 \item Then $0=h(U)=\alpha'_b$.
-\item So $h|_{2^U}=-(1-s_b)\sum_cq_{bc}s_c$, a star at $b$.
+\item So $h|_{2^U}=-(1-s_b)\sum_{e}q_{be}s_e$, a star at $b$.
 \end{itemize}
 \end{proof}
 
@@ -980,16 +990,16 @@ Put $\psi(K)=\prod_C3/(3+X(C))$.
   \item Non-fixers contribute $-\lambda^w_v/(3+X_v)\le0$.
   \end{itemize}
   Hence $D_w\le2\cdot2/4=1$.
-\item \emph{$d_w=d\ge3$.} Here $c_{vw}=1+f_v$. Put $\kappa_v=1+f_v-\lambda^w_v\le2$ and
+\item \emph{$d_w=r\ge3$.} Here $c_{vw}=1+f_v$. Put $\gamma_v=1+f_v-\lambda^w_v\le2$ and
   $a=|N(w)\cap\mathcal U|$. A \emph{$w$-fan} is a component of $K-w$ that is a tree with at least
-  two vertices, lies in $N(w)$, and consists of vertices balanced in $K$. Let $\tau$ be the number
+  two vertices, lies in $N(w)$, and consists of vertices balanced in $K$. Let $\nu$ be the number
   of $w$-fans.
   \begin{enumerate}[label=(\alph*)]
-  \item $X_v\ge2d-2-f_v-\tau_v$, where $\tau_v$ is the number of tree components of $K-v-w$
+  \item $X_v\ge2r-2-f_v-\nu_v$, where $\nu_v$ is the number of tree components of $K-v-w$
     contained in $B'_v$, the set of $x\in N(w)\setminus v$ that are balanced in $K-v$ and have
     degree $\ge2$ there.
     \begin{itemize}[leftmargin=*]
-    \item $K-v$ has the $d-1$ edges at $w$, and $w$ counts $1-f_v$ towards $u$.
+    \item $K-v$ has the $r-1$ edges at $w$, and $w$ counts $1-f_v$ towards $u$.
     \item Every $x\in N(w)\setminus v$ is unbalanced in $K-v$, or lies in $B'_v$, or is the
       exceptional vertex as a balanced pendant. (A balanced pendant $x$ of $K-v$ adjacent to $w$
       has $\beta_x=-q_{xw}\ne0$.)
@@ -997,9 +1007,9 @@ Put $\psi(K)=\prod_C3/(3+X(C))$.
       $C\subseteq B'_v$ is a tree, which has one fewer. (Every vertex of $B'_v$ has degree at
       least $1$ in $K-v-w$.)
     \item These edges are disjoint from the edges at $w$. Adding up, and allowing $1$ for the
-      exceptional vertex: $X_v\ge(d-1)+(1-f_v)+(d-2)-\tau_v$.
+      exceptional vertex: $X_v\ge(r-1)+(1-f_v)+(r-2)-\nu_v$.
     \end{itemize}
-  \item $\tau_v\le\tau+a$. Let $C$ be counted by $\tau_v$.
+  \item $\nu_v\le\nu+a$. Let $C$ be counted by $\nu_v$.
     \begin{itemize}[leftmargin=*]
     \item If no vertex of $C$ is adjacent to $v$, then $C$ is a $w$-fan: a component of $K-w$, in
       $N(w)$, balanced in $K$, with at least two vertices.
@@ -1007,12 +1017,12 @@ Put $\psi(K)=\prod_C3/(3+X(C))$.
       $K$, so $C$ meets $N(w)\cap\mathcal U$.
     \item Distinct $C$ are disjoint, which gives the injection.
     \end{itemize}
-  \item $\sum_v\kappa_v^+\le2(d-a)-\tau$. A $w$-fan $T$ has a leaf $x$ with $N(x)=\{w,v\}$ for some
-    $v\in T\subseteq N_B(w)$. So $\lambda^w_v\ge1$ and $\kappa_v^+\le1$, and distinct fans give
-    distinct $v$. Moreover $|N_B(w)|=d-a$.
+  \item $\sum_v\gamma_v^+\le2(r-a)-\nu$. A $w$-fan $T$ has a leaf $x$ with $N(x)=\{w,v\}$ for some
+    $v\in T\subseteq N_B(w)$. So $\lambda^w_v\ge1$ and $\gamma_v^+\le1$, and distinct fans give
+    distinct $v$. Moreover $|N_B(w)|=r-a$.
   \end{enumerate}
-  Since $f_v\le1$ and $\tau\le(d-a)/2$, we have $3+X_v\ge2d-a-\tau>0$ for all $v$, and
-  \[D_w\le\frac{\sum_v\kappa_v^+}{2d-a-\tau}\le\frac{2(d-a)-\tau}{2d-a-\tau}\le1.\]
+  Since $f_v\le1$ and $\nu\le(r-a)/2$, we have $3+X_v\ge2r-a-\nu>0$ for all $v$, and
+  \[D_w\le\frac{\sum_v\gamma_v^+}{2r-a-\nu}\le\frac{2(r-a)-\nu}{2r-a-\nu}\le1.\]
 \end{enumerate}
 For the equality case: on the star the leaves are unbalanced pendants, so $X=3D$ and
 $\psi=1/(D+1)$. A uniform order is valid if and only if the centre comes last.
@@ -1038,10 +1048,10 @@ with probability $20/(m(m-1))$.
   $H'=\emptyset$ if $e'=0$.
   \begin{itemize}[leftmargin=*]
   \item \emph{Where $Q_h$ can hold.} If $U\setminus h_0$ misses $M'\cup\{y\}$, every $x\in U\setminus h_0$
-    is adjacent at most to $h_0$, so $q(x,W)=0$ and $\kappa_x=0$. Then $Q_h$ fails on $V_h$ by
+    is adjacent at most to $h_0$, so $q(x,W)=0$ and $\eta_x=0$. Then $Q_h$ fails on $V_h$ by
     Lemma~\ref{lem:refl}(c). So $U\setminus h_0$ must meet $M'\cup\{y\}$.
   \item \emph{$U\setminus h_0$ meets $H'$:} probability at most $400/(m(m-1))$.
-  \item \emph{Otherwise.} Then $\Gamma[W]=\Gamma'-(U\setminus h_0)$ loses fewer than $4e'/10$ edges of
+  \item \emph{Otherwise.} Then $\Gamma[W]=\Gamma'-(U\setminus h_0)$ loses at most $4e'/10$ edges of
     $\Gamma'$, so $e(\Gamma[W])\ge 6e'/10\ge m'/4$ (as $2e'\ge m'$), and
     $\Pr(h_0\in U,\ U\setminus h_0\text{ meets }M'\cup\{y\})\le20(m'+1)/(m(m-1))$. The
     contribution is at most $\frac{20(m'+1)}{m(m-1)}\cdot\frac{12}{12+m'}\le\frac{240}{m(m-1)}$.
@@ -1054,7 +1064,7 @@ In total $F(h)\le(3800+120+12800)/(m(m-1))=16720/(m(m-1))$. \qed
 \begin{itemize}[leftmargin=*]
 \item \emph{Where the quadratic exponent comes from.} It comes from Theorem~\ref{thm:psi}.
   \begin{itemize}[leftmargin=*]
-  \item The bound $\varphi\le C e^{-\theta}$ with $1/2<\theta\le1$ gives $w_2\ge c\,d^{2\theta}$ by
+  \item The bound $\varphi\le C(1+e(K))^{-\theta}$ with $1/2<\theta\le1$ gives $w_2\ge c\,d^{2\theta}$ by
     the same proof.
   \item A one-step potential $(1+(e+u)/2)^{-3/4}$ gives exponent $3/4$, hence $w_2\ge c\,d^{3/2}$.
     Exponent $3/4$ is optimal for one-step peeling with potentials $(1+(e+u)/B)^{-\theta}$,
@@ -1089,7 +1099,7 @@ $w_2\ge d(d-1)/C_1$ for all networks, by the proof of Theorem~\ref{thm:braid}:
 \begin{itemize}[leftmargin=*]
 \item[$(\mathrm L_k)$] $\MAX_k\notin\spn\{\sigma(H):H\in\mathcal C\}+\ROh(\R^k)$;
 \item[$(\mathrm C_k)$] for a random point $p$, of a suitable kind, of a random $k$-face, every
-  neuron vanishes near $p$ with a germ outside $\mathcal C$ with probability at most
+  neuron vanishes at $p$ with a germ outside $\mathcal C$ with probability at most
   $C_1/(d(d-1))$.
 \end{itemize}
 The difficulty is that $(\mathrm C_k)$ forces $\mathcal C$ to be large, which makes
@@ -1102,9 +1112,13 @@ $(\mathrm L_k)$ hard.
   \item Unlike braid stars, generalized stars are \emph{locally dense} on $\R^5/\R\ones$. A
     finite linear combination of one-sided directional derivatives that vanishes on every
     $\sigma(H)$, $H$ a generalized star, vanishes on every translation-invariant, positively
-    homogeneous, continuous piecewise-linear function on $\R^5$. Their span together with $\ROh$ is even dense in the supremum
-    norm on the unit sphere. So $(\mathrm L_5)$ cannot be certified by a finite or integral
-    linear test such as Proposition~\ref{prop:cert}.
+    homogeneous, continuous piecewise-linear function on $\R^5$. Their span together with
+    $\ROh$ is even dense, in the supremum norm on the unit sphere of $\R^5/\R\ones$, in the
+    continuous, positively homogeneous, translation-invariant functions. So $(\mathrm L_5)$
+    cannot be certified by a finite germ functional, nor by any functional that is continuous in
+    the supremum norm, such as a signed measure on values. Whether a certificate of the type of
+    Proposition~\ref{prop:cert}, which weights fold coefficients over a continuum of hyperplanes,
+    exists for this class is open.
   \item The analogue of Theorem~\ref{thm:L} fails at $k=4$, already for braid stars:
     \[4\MAX_4(x)-\textstyle\sum_ix_i=\tfrac23\sum_{e\ne c}\sigma\Bigl(\sum_{a\notin\{e,c\}}\sigma(x_a-x_e)-\sigma(x_c-x_e)\Bigr)
       -\tfrac13\sum_{ab|cd}|x_a+x_b-x_c-x_d|,\]
@@ -1115,7 +1129,7 @@ $(\mathrm L_k)$ hard.
   sum is zero are on or off together at every flag point. An example is
   $h_{S,c}=\sigma(2x_a+x_b-3x_c)+\sigma(x_a+2x_b-3x_c)-3\sigma(x_a+x_b-2x_c)$ on $S=\{a,b,c\}$.
   The signed sum $\sum_{S,c}\pm h_{S,c}$ over all triples, with sign $+$ if and only if $c=\min S$,
-  is a neuron that vanishes near every lexicographic and every reverse-lexicographic flag point of
+  is a neuron that vanishes at every lexicographic and every reverse-lexicographic flag point of
   every face, and whose germ there is not a generalized star. So $\mathcal C$ must contain such
   blocks too.
 \item \emph{Reverse-lexicographic points.} Take $p=\sum_jt_j\ones_{F_j}$ with
@@ -1123,24 +1137,28 @@ $(\mathrm L_k)$ hard.
   leaves $U$ is on at $p$ if and only if it is negative at the lowest element of its support.
   With this choice, Proposition~\ref{prop:T} and Theorem~\ref{thm:R} hold for every
   translation-invariant neuron, with $20$ replaced by $k(k-1)$. Suppose every normal has support
-  of size at most $d-k$. Then a neuron vanishes near every such point of every $k$-face if and
+  of size at most $d-k$. Then a neuron vanishes at every such point of every $k$-face if and
   only if, for every support $S$, the vector
   $M^S_t=\sum_{\operatorname{supp}w=S,\ w_t<0}a_ww$ does not depend on $t\in S$, and the linear
   part of the neuron matches. These neurons include null blocks, and also ``cyclic triples'',
   which are not null blocks.
 \item \emph{Large supports.} Without a bound on supports, reverse-lexicographic points restrict
   germs much less. For instance, for suitable $\beta_2,\dots,\beta_d$, not all zero,
-  $\sum_{|S|\ge2}\sum_{t\in S}\beta_{|S|}\,\sigma\bigl(\sum_{s\in S}(x_s-x_t)\bigr)$ vanishes near
+  $\sum_{|S|\ge2}\sum_{t\in S}\beta_{|S|}\,\sigma\bigl(\sum_{s\in S}(x_s-x_t)\bigr)$ vanishes at
   every reverse-lexicographic flag point of every $k$-face, and its germs are not of the free type
   above. Exact rank computations in small cases indicate that every germ arises in this way.
 \end{enumerate}
 In the bounded-support model, where every first-layer normal has support at most $s_0$, two
 statements remain open, and together they would give $w_2=\Omega(d^2)$:
 \begin{itemize}[leftmargin=*]
-\item $(\mathrm L_k)$ for the class spanned by generalized stars and the objects of item~3;
-\item an anti-concentration bound for the hypergraph analogue of Theorem~\ref{thm:psi}. For
-  pairwise constraints, with arbitrary $\beta$ and with edge weights that may act in one
-  direction only, the analogue holds up to a polylogarithmic factor.
+\item $(\mathrm L_k)$ for the class $\mathcal C$ spanned by generalized stars, linear functions and
+  the objects of item~3;
+\item $(\mathrm C_k)$ for the same class at reverse-lexicographic points. By the extension of
+  Theorem~\ref{thm:R}, it suffices to treat reflected neurons. For them it needs an
+  anti-concentration bound for the hypergraph analogue of Theorem~\ref{thm:psi}, together with
+  analogues of Lemma~\ref{lem:refl}(c) and of the hub argument. For pairwise constraints, with
+  arbitrary $\beta$ and with edge weights that may act in one direction only, the analogue of
+  Theorem~\ref{thm:psi} holds up to a polylogarithmic factor.
 \end{itemize}
 Other random points, such as lexicographic points or points with tied gaps, have smaller free
 classes, but at a price: the top-down chain rule of Proposition~\ref{prop:T} is lost or must be
