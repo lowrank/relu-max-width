@@ -3,9 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ['notes/**']
   pull_request:
-    paths-ignore: ['notes/**']
   workflow_dispatch:
 
 permissions:
@@ -90,3 +88,16 @@ jobs:
         with:
           root_file: main.tex
           working_directory: paper
+
+  note:
+    name: Build the note
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b
+        with:
+          root_file: note.tex
+          working_directory: notes

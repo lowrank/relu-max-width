@@ -1,8 +1,10 @@
 # Second-layer width of exact two-hidden-layer ReLU networks for the maximum
 
-**Status:** working draft, not peer reviewed. Write-up: [`paper/main.pdf`](paper/main.pdf), source in [`paper/main.tex`](paper/main.tex).
+**Status:** working draft, not peer reviewed.
+- Paper (unconditional results, complete proofs): [`paper/main.pdf`](paper/main.pdf), source [`paper/main.tex`](paper/main.tex).
+- Companion note (limits of the method, partial results, the program for general first layers): [`notes/note.pdf`](notes/note.pdf), source [`notes/note.tex`](notes/note.tex).
 
-**Lean:** the main bounds for networks exact on ℝ^d are formalized in Lean 4/Mathlib, in [Palomar](https://palomar-registry.org/) format, with no `sorry` and only the standard axioms (see [Lean formalization](#lean-formalization)). `width_lower_half` proves w₂ ≥ ⌈d/2⌉ for every two-hidden-layer network that computes max_d exactly on ℝ^d, whatever w₁ is, and `mu_maxd_half` proves μ(max_d) ≥ ⌈d/2⌉ − 1. Not formalized: the extension to networks exact only near a diagonal point or with skip connections (paper, Theorem 1.2), and paper §6.
+**Lean:** Theorems 1.1–1.3 of the paper are formalized in full in Lean 4/Mathlib, in [Palomar](https://palomar-registry.org/) format, with no `sorry` and only the standard axioms (see [Lean formalization](#lean-formalization)). This includes the equality cases, networks exact only near a diagonal point, skip connections and the sharpness examples. The quadratic bound for braid first layers (paper §6) is not formalized.
 
 ## Question
 
@@ -27,6 +29,7 @@ Let R₁ be the one-hidden-layer functions. Let μ(f) be the least m such that f
 | **Theorem 1.1** | μ(max_d) ≥ ⌈d/2⌉ − 1 for every d ≥ 1, with equality for d ≤ 4. |
 | **Theorem 1.2** | If a network equals max_d on an open set containing a diagonal point t·1 (e.g. on ℝ^d or on [0,1]^d), then w₂ ≥ ⌈d/2⌉, whatever w₁ is. With affine skip connections from the input and the first hidden layer, w₂ ≥ ⌈d/2⌉ − 1, which is attained for d = 3, 4. |
 | **Theorem 1.3** | If max_d + min_d = 0 on a subspace V ≤ ℝ^d, then dim V ≤ ⌊d/2⌋. If max_d + min_d is linear on V, then dim V ≤ ⌊d/2⌋ + 1. Both are sharp. |
+| **Theorem 6.2** | If every first-layer hyperplane is a braid hyperplane x_a − x_b = const (skip connections allowed) and the network equals max_d on an open set containing a diagonal point, then w₂ ≥ d(d−1)/16720 for d ≥ 5. |
 
 Proof idea:
 1. **Parity.** Homogenize, so h and g_k have no biases. The odd part ½(g(x) − g(−x)) of a homogeneous one-hidden-layer function is linear.
@@ -35,15 +38,19 @@ Proof idea:
 
 For networks, take the germ at t·1. Second-layer neurons that are active there contribute a linear odd part. If none is active, max_d + min_d = 0 on V and Theorem 1.3(i) gives w₂ ≥ ⌈d/2⌉. Otherwise the active neuron is one extra neuron on top of the ⌈d/2⌉ − 1 that vanish there.
 
-**Limits (paper §6).**
-- Every finitely supported linear test for membership in R₁ʰ only checks that the odd part is linear (Proposition 6.1).
+**Braid first layers (paper §6).** Restrict the network to a random 5-dimensional face of the braid fan. A linear certificate shows that star-shaped and linear second-layer neurons cannot produce the top Möbius coefficient of max₅. One step of its proof is an exact computer check over the 1701 faces of an arrangement of 15 hyperplanes in ℝ⁴ (`code/verify_L.py`). An anti-concentration bound for random orders of weighted graphs, φ ≤ Π_C 3/(3 + e + u + ℓ), then shows that each neuron survives the restriction in any other shape with probability O(1/d²).
+
+**Limits of parity (note §1).**
+- Every finitely supported linear test for membership in R₁ʰ only checks that the odd part is linear (note, Proposition 1.1).
 - The symmetric-subspace lemma is sharp, so parity alone stops at ⌈d/2⌉ − 1.
-- A representation attaining the bound for even d must have a rigid shape: a perfect matching, with odd parts spanning {s_A − s_B} (Proposition 6.3).
+- A representation attaining the bound for even d must have a rigid shape: a perfect matching, with odd parts spanning {s_A − s_B} (note, Proposition 1.5).
 - Whether the bound is attained is open from d = 5 on (2 ≤ μ(max₅) ≤ 6). First even case: is μ(max₆) = 2?
 
-We do not expect ⌈d/2⌉ to be sharp.
+We do not expect ⌈d/2⌉ to be sharp for general first layers.
 
-**Earlier approach (paper §7, formalized).** An antipodal-strata induction μ(max_{D+3}) ≥ μ(max_D) + 1 gave μ(max_d) ≥ ⌊(d+1)/3⌋ and w₂ ≥ ⌊(d+4)/3⌋. Theorem 1.1 is strictly better for d = 7 and every d ≥ 9. The d = 5 step proves a statement that Theorem 1.1 does not imply: max₅ is not pointwise selected from two homogeneous one-hidden-layer functions (Proposition 7.2).
+**Earlier approach (note §2, formalized).** An antipodal-strata induction μ(max_{D+3}) ≥ μ(max_D) + 1 gave μ(max_d) ≥ ⌊(d+1)/3⌋ and w₂ ≥ ⌊(d+4)/3⌋. Theorem 1.1 is strictly better for d = 7 and every d ≥ 9. The d = 5 step proves a statement that Theorem 1.1 does not imply: max₅ is not pointwise selected from two homogeneous one-hidden-layer functions (note, Proposition 2.2).
+
+**General first layers (note §4–§8).** A program for extending the quadratic bound beyond braid first layers, with partial results and the obstructions found so far. It is open.
 
 ## Comparison
 
@@ -53,6 +60,7 @@ We do not expect ⌈d/2⌉ to be sharp.
 | Lu 2026 (doi:10.5281/zenodo.22728502, Thm 2.13) | w₁ | exact on [0,1]^d | ≥ C(d,2) − ⌊4d/3⌋ |
 | **this repo** (Thm 1.2) | **w₂** | exact on ℝ^d or on [0,1]^d | **≥ ⌈d/2⌉** |
 | **this repo** (Thm 1.2) | **w₂** | same, with affine skip connections | **≥ ⌈d/2⌉ − 1** |
+| **this repo** (Thm 6.2) | **w₂** | braid first layer, exact near a diagonal point | **≥ d(d−1)/16720** |
 | Zimmermann 2026 (arXiv:2610.26795) | construction | all d | (O(d²), 2^{O(d log d)}) |
 | Myrisiotis 2026 (arXiv:2610.04256) | construction | d ≤ 6 | (17, 41) |
 | this repo, computer search | construction | d = 4, 5, 6 | (6, 3), (16, 8), w₂ = 41 |
@@ -68,25 +76,21 @@ Is w₂(max_d) superlinear in d? Is it Ω(d²)? Two hidden layers of width d² s
 
 | Path | Contents |
 |---|---|
-| `paper/` | LaTeX write-up (`main.tex`) and compiled `main.pdf` |
-| `notes/sharper.md` | Working notes for the ⌈d/2⌉ bound and attempts to go beyond it |
-| `notes/superlinear.md` | Working notes toward a superlinear bound: linear tests are exhausted, kink accounting, why covering counts stay linear |
-| `notes/w2_linear_bound.md` | Markdown version of the earlier strata argument, with literature comparison |
-| `notes/w2_theorem1.md` | First proof of μ(max₅) ≥ 2, via gradient jumps (superseded) |
-| `notes/w2_lower_bound.md` | Exploration log: structural lemmas, a Strassen-style flattening attempt and why it fails |
+| `paper/` | the paper (`main.tex`) and compiled `main.pdf` |
+| `notes/` | the companion note: `note.tex` (master file), `preamble.tex`, `sections/` (parity and earlier approaches; braid model; general first layers I and II), compiled `note.pdf` |
 | `code/` | Exact constructions, exact verification, sanity checks of the theory; see [`code/README.md`](code/README.md) |
 | `Challenge.lean` | Palomar statement surface: definitions and advertised theorems, Mathlib only |
 | `Solution.lean` | the same statements proved from `ReluMax/` (generated by `scripts/gen-solution.py`) |
 | `ReluMax/`, `ReluMax.lean` | the Lean proof development |
 | `comparator.json`, `formalization.yaml` | Palomar comparator configuration and metadata |
 | `scripts/` | axiom audit, comparator replay, metadata and source checks |
-| `.github/workflows/ci.yml` | CI: metadata, Lean build, axiom audit, comparator, Python checks, paper build |
+| `.github/workflows/ci.yml` | CI: metadata, Lean build, axiom audit, comparator, Python checks, paper and note builds |
 
 ## Lean formalization
 
 Lean 4 with Mathlib, toolchain and Mathlib both `v4.35.0-rc2`. The project follows the [Palomar](https://palomar-registry.org/) layout:
 
-- `Challenge.lean` is the statement surface to audit. It imports only Mathlib, states the definitions and the eight advertised theorems, and proves each with `sorry`.
+- `Challenge.lean` is the statement surface to audit. It imports only Mathlib, states the definitions and the thirteen advertised theorems, and proves each with `sorry`.
 - `Solution.lean` repeats the definitions and statements verbatim and proves each from the development in `ReluMax/`. It is generated from `Challenge.lean` by `scripts/gen-solution.py`, so the two cannot drift apart.
 - `comparator.json` lists the advertised theorems. `lake comparator` checks that `Solution` proves exactly the statements of `Challenge`, replaying the proofs in Lean's kernel and in the independent NanoDa and con-ron kernels, with only `propext`, `Classical.choice` and `Quot.sound` allowed.
 - `formalization.yaml` (v0.4) records the description, sources, scope, automation, fidelity and the alignment of each theorem with the paper.
@@ -94,7 +98,7 @@ Lean 4 with Mathlib, toolchain and Mathlib both `v4.35.0-rc2`. The project follo
 
 ```bash
 lake exe cache get                                  # download prebuilt Mathlib
-lake build                                          # ReluMax, Challenge (8 expected sorry warnings), Solution
+lake build                                          # ReluMax, Challenge (13 expected sorry warnings), Solution
 lake env lean -DwarningAsError=true scripts/Audit.lean
 ruby scripts/validate-formalization.rb              # Palomar metadata
 python3 scripts/check-lean-sources.py               # Palomar source requirements
@@ -102,11 +106,11 @@ python3 scripts/gen-solution.py --check             # Solution.lean is up to dat
 ./scripts/verify-comparator.sh                      # needs Linux and bubblewrap with unprivileged user namespaces
 ```
 
-CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and every pull request, together with the Python checks below and a build of the paper.
+CI (`.github/workflows/ci.yml`) runs all of these on every push to `main` and every pull request, together with the Python checks below and builds of the paper and the note.
 
 ### What is proved
 
-Names refer to the `ReluMax` development. The six main results below, and `not_two_branch_max5` and `main_lemma` from §7, are also stated in `Challenge.lean` (namespace `ReluMaxWidth`, with the network theorems named `absRep_of_exact` and `width_lower_half`); these eight are the statements `lake comparator` checks.
+Names refer to the `ReluMax` development. The main results below, and `not_two_branch_max5` and `main_lemma` from the note, are also stated in `Challenge.lean` (namespace `ReluMaxWidth`, where the network theorems are stated with `netEval` and `netEvalSkip` in place of the structure `Net`); these thirteen are the statements `lake comparator` checks.
 
 Main results:
 
@@ -114,10 +118,14 @@ Main results:
 |---|---|---|
 | `two_mul_finrank_le` | if `max x + min x = 0` on a subspace `V ≤ ℝ^d`, then `2 dim V ≤ d` | Theorem 1.3(i) |
 | `finrank_le_of_maxd_odd` | if `max x + min x` is linear on `V`, then `dim V ≤ ⌊d/2⌋ + 1` | Theorem 1.3(ii) |
+| `finrank_sharp` | both dimension bounds are attained | Example 3.1 |
 | `mu_maxd_half` | **`μ(max_d) ≥ ⌈d/2⌉ − 1`**: no representation with `m` terms when `2m + 3 ≤ d` | Theorem 1.1 |
-| `mu_max3_max4_eq_one` | `μ(max₃) = μ(max₄) = 1`, i.e. equality in Theorem 1.1 for d = 3, 4 | Theorem 1.1 |
+| `mu_max3_max4_eq_one`, `absRep_max1`, `absRep_max2` | equality in Theorem 1.1 for d ≤ 4 | Theorem 1.1 |
+| `Net.width_lower_half_local` | **`w₂ ≥ ⌈d/2⌉`** for every network computing `max_d` exactly on an open set containing a diagonal point, whatever `w₁` is | Theorem 1.2 |
+| `Net.width_lower_skip` | `w₂ ≥ ⌈d/2⌉ − 1` with affine skip connections from the input and the first hidden layer | Theorem 1.2 |
+| `Net.skip_sharp3`, `Net.skip_sharp4` | networks with skip connections and `w₂ = 1` for `max₃`, `max₄` | Theorem 1.2 |
 | `Net.absRep_of_exact` | a network exact on `ℝ^d` gives `μ(max_d) ≤ w₂ − 1` | Remark 5.1 |
-| `Net.width_lower_half` | **`w₂ ≥ ⌈d/2⌉`** for every network computing `max_d` exactly on `ℝ^d`, whatever `w₁` is | Theorem 1.2 (on ℝ^d) |
+| `Net.width_lower_half` | `w₂ ≥ ⌈d/2⌉` for networks exact on `ℝ^d`, through `μ` | Remark 5.1 |
 
 Preliminaries:
 
@@ -127,20 +135,20 @@ Preliminaries:
 | `R1_germ`, `absRep_germ` | germs of `R1` functions and of `h + Σ c_k \|g_k\|` at any point | Lemma 2.3 |
 | `AbsRep.absRepH` | homogenization (via the germ at `0`, no limits) | Lemma 2.2 |
 
-Earlier approach (paper §7):
+Earlier approach (note §2):
 
 | Lean | Statement | Paper |
 |---|---|---|
-| `not_R1_near_zero_max3` | no `R1` function agrees with `max₃` near `0` (proof by parity) | Lemma 7.1 |
-| `dense_forall_dotProduct_ne` | the complement of finitely many proper hyperplanes is dense | Proposition 7.2, Step 2 |
-| `two_branch` | a continuous `F ∈ {0, -v ⬝ x}` on a convex set agrees there with an `R1h` function | Proposition 7.2, Step 3 |
-| `not_two_branch_max5` | no `A, B ∈ R1h 5` with `max₅ x ∈ {A x, B x}` for all `x` | Proposition 7.2 |
-| `mu_max5` | `μ(max₅) ≥ 2` | Remark 4.1 |
-| `main_lemma` | `μ(max_D) > m` ⟹ `μ(max_d) > m + 1` for `d ≥ D + 3` | Lemma 7.3 |
-| `mu_maxd_ge` | `μ(max_d) ≥ ⌊d/3⌋` | §7 (elementary form) |
-| `mu_maxd_ge_of_five`, `mu_maxd_lower` | `μ(max_d) ≥ ⌊(d+1)/3⌋` for `d ≥ 3` | §7 |
-| `Net.width_ge` | `w₂ ≥ ⌊d/3⌋ + 1` for networks exact on `ℝ^d` | §7 (elementary form) |
-| `Net.width_ge_of_five`, `Net.width_lower` | `w₂ ≥ ⌊(d+4)/3⌋` for networks exact on `ℝ^d`, `d ≥ 3` | §7 |
+| `not_R1_near_zero_max3` | no `R1` function agrees with `max₃` near `0` (proof by parity) | note, Lemma 2.1 |
+| `dense_forall_dotProduct_ne` | the complement of finitely many proper hyperplanes is dense | note, Proposition 2.2 |
+| `two_branch` | a continuous `F ∈ {0, -v ⬝ x}` on a convex set agrees there with an `R1h` function | note, Proposition 2.2 |
+| `not_two_branch_max5` | no `A, B ∈ R1h 5` with `max₅ x ∈ {A x, B x}` for all `x` | note, Proposition 2.2 |
+| `mu_max5` | `μ(max₅) ≥ 2` (here via two-branch selection) | paper, Remark 4.1 |
+| `main_lemma` | `μ(max_D) > m` ⟹ `μ(max_d) > m + 1` for `d ≥ D + 3` | note, Lemma 2.3 |
+| `mu_maxd_ge` | `μ(max_d) ≥ ⌊d/3⌋` | note §2.1 (elementary form) |
+| `mu_maxd_ge_of_five`, `mu_maxd_lower` | `μ(max_d) ≥ ⌊(d+1)/3⌋` for `d ≥ 3` | note, Corollary 2.4 |
+| `Net.width_ge` | `w₂ ≥ ⌊d/3⌋ + 1` for networks exact on `ℝ^d` | note §2.1 (elementary form) |
+| `Net.width_ge_of_five`, `Net.width_lower` | `w₂ ≥ ⌊(d+4)/3⌋` for networks exact on `ℝ^d`, `d ≥ 3` | note, Corollary 2.4 |
 
 ### Definitions
 
@@ -152,12 +160,14 @@ Earlier approach (paper §7):
 | `maxd` | `x ↦ max_i x_i` on `Fin d → ℝ`, for `d ≠ 0` |
 | `Net d w1 w2` | `eval x = c0 + Σ_k c_k relu(b_k + Σ_j B_kj relu(A_j ⬝ᵥ x + a_j))` |
 
-`Challenge.lean` restates these definitions in the namespace `ReluMaxWidth`, with `netEval A a B b c c0` for the function computed by a network in place of the structure `Net`.
+| `Net.evalSkip s l` | `eval x + Σ_j s_j relu(A_j ⬝ᵥ x + a_j) + l ⬝ᵥ x`: affine skip connections from the first hidden layer and the input |
 
-### Not yet formalized
+`Challenge.lean` restates these definitions in the namespace `ReluMaxWidth`, with `netEval A a B b c c0` and `netEvalSkip A a B b c c0 s l` for the functions computed by networks in place of the structure `Net`.
 
-- Theorem 1.2 for networks exact only near a diagonal point, and with affine skip connections.
-- Paper §6 (annihilators of `R1h`, the shape of extremal representations).
+### Not formalized
+
+- The quadratic bound for braid first layers (paper §6). It needs no axioms beyond the standard ones, but its certificate step is an exact computer check over 1701 faces, and its random-order theorem is long graph combinatorics.
+- The rest of the companion note.
 
 ### Module layout
 
@@ -166,18 +176,22 @@ Earlier approach (paper §7):
 | `ReluMax/Basic.lean` | `R1`, `R1h`, homogeneity, parity, continuity, affine composition, germs, extension from a neighbourhood of `0` |
 | `ReluMax/AbsRep.lean` | `AbsRep`, germs of representations, homogenization |
 | `ReluMax/Max.lean` | `maxd`, selection matrices, the triple-tie lemma |
-| `ReluMax/MainLemma.lean` | the antipodal-strata lemma (paper Lemma 7.3) |
-| `ReluMax/Bounds.lean` | restriction monotonicity and the strata induction (paper §7) |
+| `ReluMax/MainLemma.lean` | the antipodal-strata lemma (note, Lemma 2.3) |
+| `ReluMax/Bounds.lean` | restriction monotonicity and the strata induction (note §2) |
 | `ReluMax/Network.lean` | networks, `w₂ ≥ μ + 1` |
 | `ReluMax/Examples.lean` | `μ(max₃) = μ(max₄) = 1` |
-| `ReluMax/TheoremA.lean` | two-branch selection for d = 5 (paper Proposition 7.2) and the strata bounds |
+| `ReluMax/TheoremA.lean` | two-branch selection for d = 5 (note, Proposition 2.2) and the strata bounds |
 | `ReluMax/Antipodal.lean` | the main results: symmetric subspaces have dimension `≤ d/2`, hence `μ(max_d) ≥ ⌈d/2⌉ − 1` and `w₂ ≥ ⌈d/2⌉` |
+| `ReluMax/Local.lean` | the germ at a diagonal point: Theorem 1.2 for networks exact near `t·1`, with and without skip connections, and the sharpness examples |
+| `ReluMax/Sharp.lean` | Example 3.1: both dimension bounds are attained |
 
 ## Reproduce
 
 ```bash
-cd paper && latexmk -pdf main.tex          # build the write-up
+cd paper && latexmk -pdf main.tex          # build the paper
+cd ../notes && latexmk -pdf note.tex       # build the companion note
 cd ../code
+python3 verify_L.py                        # the certificate identity of paper Proposition 6.9, all 1701 faces
 python3 verify.py 5 triv_24                # exact check of the d=5 identity on all 120 chambers
 python3 verify.py 6 dih_24                 # exact check of the d=6 identity on all 720 chambers
 python3 stratacheck.py                     # germ/strata predictions on the explicit (16,8) network

@@ -23,9 +23,9 @@ Stored results:
 
 | File | What it proves |
 |---|---|
-| `verify_L.py` | The finite identity (★) behind the local statement (L) of `notes/superlinear.md` §10: for every star and every reduced additive neuron on 5 elements, content = Σ_π κ(sign pattern)·\|pivot\|. It checks all 1701 faces of the resonance arrangement exactly, and certifies the face list complete with Zaslavsky's formula on all 117 flats. Prints `PASS` in about 35 s. |
-| `verify_max4_stars.py` | The star identity for max_4 of `notes/superlinear.md` §16.3: 4 max_4 − Σx = (2/3) Σ_{e≠c} σ(Σ_{a∉{e,c}} σ(x_a−x_e) − σ(x_c−x_e)) − (1/3) Σ_{matchings} \|x_a+x_b−x_c−x_d\|. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
-| `verify_matching_tropline.py` | The level-4 identity of `notes/superlinear.md` §16.5: four braid-star neurons plus one-hidden-layer terms give max(0, x₀+x₁−x₂−x₃, x₀+x₂−x₁−x₃), a tropical line with no kink on a star hyperplane. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
+| `verify_L.py` | The certificate identity of paper Proposition 6.9: for every star and every reduced additive neuron on 5 elements, content = Σ_π κ(sign pattern)·\|pivot\|. It checks all 1701 faces of the resonance arrangement exactly, and certifies the face list complete with Zaslavsky's formula on all 117 flats. Prints `PASS` in under a minute. |
+| `verify_max4_stars.py` | The star identity for max_4 of note §5.3: 4 max_4 − Σx = (2/3) Σ_{e≠c} σ(Σ_{a∉{e,c}} σ(x_a−x_e) − σ(x_c−x_e)) − (1/3) Σ_{matchings} \|x_a+x_b−x_c−x_d\|. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
+| `verify_matching_tropline.py` | The level-4 identity of note Proposition 5.16: four braid-star neurons plus one-hidden-layer terms give max(0, x₀+x₁−x₂−x₃, x₀+x₂−x₁−x₃), a tropical line with no kink on a star hyperplane. Exact check on every ray of the arrangement of all kink hyperplanes. Prints `PASS` instantly. |
 
 ## Sanity checks of the theory
 
@@ -35,7 +35,7 @@ These are checks, not proofs.
 |---|---|
 | `stratacheck.py` | On the (16,8) network, at points of L_T, at least μ(max_{\|T\|}) of the G_k should vanish, and some G_k should be positive. Observed minima: 2, 6, 6 for \|T\| = 3, 4, 5. Predicted: ≥ 1, 1, 2. |
 | `comb.py` | The counting step in the first (jump-based) proof of μ(max₅) ≥ 2. For d ≥ 5 every hyperplane x_a = x_b is usable, whatever the two excluded pairs are. For d = 4 the exclusion {01, 23} kills all of them, which matches the identity for max_4. |
-| `flatcheck.py` | The Strassen-style flattening from `notes/w2_lower_bound.md`. It holds at nondegenerate points, but degenerate terms occur on 26 of 30 strata, which is why that approach fails. |
+| `flatcheck.py` | The Strassen-style flattening of note §2.4. It holds at nondegenerate points, but degenerate terms occur on 26 of 30 strata, which is why that approach fails. |
 
 ## Inconclusive numerics (kept for the record)
 

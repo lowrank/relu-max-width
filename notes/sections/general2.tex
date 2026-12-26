@@ -1,0 +1,2026 @@
+% ---------------------------------------------------------------------------
+% General first layers, part II: merged normals, support objects, tied points,
+% and defect data on 2-planes.  Label prefix: gb:
+% ---------------------------------------------------------------------------
+
+\section{Merged normals, support objects and tied points}\label{gb:sec:merged}
+
+This section and the next continue the program for general first layers. This section is about
+the hypothesis of type~(C) in the random-restriction template: how often a neuron survives at a
+random flag point with a germ outside the cheap class. The first versions of that hypothesis
+turn out to be false, and correcting them leads to a smaller program.
+\begin{itemize}[leftmargin=*]
+\item \emph{Null blocks.} A flag point never separates normals that have a common support and a
+  common sign pattern. If their weighted sum vanishes, they form a block that vanishes near every
+  flag point. A neuron built from such blocks survives at every flag point, and its germ is not a
+  generalized star (Theorem~\ref{gb:thm:M}). So $(\mathrm{C}_{\mathrm{gen},k})$, with the
+  generalized stars as cheap class, is false.
+\item \emph{Support objects.} At reverse-lexicographic points, and for first-layer supports of
+  size at most $d-k$, the neurons that survive with probability one are exactly the sums of
+  rev-lex-null objects (Theorem~\ref{gb:thm:F}). They include cyclic triples, which are not null
+  blocks (Theorem~\ref{gb:thm:Mpp}). Without a bound on supports, star sums survive with germs
+  outside every reasonable cheap class (Proposition~\ref{gb:prop:starsum}).
+\item \emph{Tied points.} At tied flag points the free class shrinks to the subset-null objects
+  (Theorem~\ref{gb:thm:Ft}). The price is a rate condition on the ties
+  (Proposition~\ref{gb:prop:rate}). With unbounded supports and non-generic normals, every germ
+  tested is again free.
+\end{itemize}
+The statements of type~(L) that remain are all global, by Theorems~N and~N$'$.
+Section~\ref{gb:sec:defect} returns to them.
+
+\subsection{Notation and results used}\label{gb:ssec:notation}
+
+We restate the notation of the preceding sections, and the results from them that we use.
+
+\paragraph{Networks, neurons and germs.}
+Write $\MAX_d(x)=\max_ix_i$ on $\R^d$, with coordinates indexed by $[d]$. By the translation
+reduction proved earlier, a two-hidden-layer network for $\MAX_d$ with $w_2$ second-layer neurons
+may be assumed to give an identity
+\[
+\MAX_d=\sum_{k\le w_2}c_k\,\sigma(G_k)+H,\qquad G_k,H\in\ROh(\R^d),
+\]
+in which every first-layer normal has zero sum and every $G_k$ is translation invariant. A
+\emph{neuron} is therefore a function
+\[
+G(x)=\sum_wa_w\,\sigma(\langle w,x\rangle)+\langle\lambda,x\rangle,
+\]
+a finite sum over zero-sum vectors $w\in\R^d$ (the \emph{normals}), with a zero-sum linear part
+$\lambda$. The \emph{support} of a normal is $\supp w=\{i:w_i\neq0\}$; it has at least two
+elements.
+
+For $U\subseteq[d]$ put $W=[d]\setminus U$,
+\[
+F_U=\{x:\ x_U\text{ constant},\ x_U>x_c\ (c\notin U)\},\qquad L_U=\spn F_U=\{x:\ x_U\text{ constant}\}.
+\]
+Let $p\in F_U$ lie on no first-layer hyperplane that does not contain $L_U$. A neuron $G$
+\emph{survives} at $p$ if it vanishes on a neighbourhood of $p$ in $L_U$; for generic $p$ this is
+the same as $G(p)=0$. We write $V$ for the event that $G$ survives. By the face-restriction
+lemma proved earlier,
+\[
+\MAX_U(z)\equiv\sum_{k:\ G_k\text{ survives at }p}c_k\,\sigma\bigl(\widehat G_k^{\,p}(z)\bigr)
+\pmod{\ROh(\R^U)},
+\]
+where, for $z\in\R^U$,
+\[
+\widehat G^{\,p}(z)=\sum_{\supp w\subseteq U}a_w\,\sigma(\langle w,z\rangle)+\langle\lambda^p,z\rangle .
+\] The \emph{germ} $\widehat G^{\,p}$ involves only the normals supported in $U$; its
+linear part $\lambda^p$ depends on the cell of $p$.
+
+\paragraph{Representations in $\ROh$.}
+Every $f\in\ROh(\R^n)$ can be written as $\sum_Hc_H\,\sigma(\langle n_H,\cdot\rangle)+\ell$, a finite
+sum over hyperplanes $H$ with chosen unit normals $n_H$, plus a linear function $\ell$. The
+coefficient $c_H$ is the jump $J_H(f)$ of the normal derivative of $f$ across $H$, so it is
+determined by $f$. Replacing $n_H$ by $-n_H$ changes only $\ell$, since
+$\sigma(t)=\sigma(-t)+t$. We refer to this as the \emph{uniqueness of $\ROh$ representations}.
+
+\paragraph{Flag points.}
+A \emph{flag} of a $k$-set $U$ is an ordering $\rho=(\rho_1,\dots,\rho_r)$ of $W$, $r=d-k$. Its
+prefix sets are $F_0=U$ and $F_j=U\cup\{\rho_1,\dots,\rho_j\}$, and
+$p(t)=\sum_{j<r}t_j\ones_{F_j}$ with all $t_j>0$. The elements of $U$ have the largest coordinate
+and $\rho_r$ the smallest; we say that $\rho_r$ is the \emph{lowest} element. For $S\not\subseteq U$
+let $\operatorname{low}(S)$ be the lowest element of $S$, which lies in $S\setminus U$, and
+$\operatorname{high}(S)$ the highest element of $S\setminus U$.
+\begin{itemize}[leftmargin=*]
+\item \emph{Lexicographic points}: $t_0\gg t_1\gg\cdots$, so that the gaps shrink downwards. Then
+  $\langle w,p\rangle$ has the sign of the first nonzero term among $w(F_0),w(F_1),\dots$ (proved
+  earlier).
+\item \emph{Reverse-lexicographic points}: $0<t_0\ll t_1\ll\cdots$, so that the gaps grow
+  downwards. By Lemma~RL (proved earlier), if $\supp w\not\subseteq U$ then $\langle w,p\rangle$ has
+  the sign of $-w_{\operatorname{low}(\supp w)}$, and if $\supp w\subseteq U$ then
+  $\langle w,p\rangle=0$. So $\sigma(\langle w,\cdot\rangle)$ is \emph{on} at $p$ if and only if $w$ is
+  negative at the lowest element of its support.
+\end{itemize}
+A \emph{random flag point} of a given kind takes $U$ uniform among the $k$-sets and $\rho$ uniform
+among the orderings of $W$.
+
+\paragraph{Generalized stars.}
+A \emph{generalized star} at the centre $e$ is a function
+$G=\sum_va_v\,\sigma(\langle v,x-x_e\ones\rangle)$, a finite sum over vectors
+$v\in\R^{[d]\setminus e}_{\ge0}$, $v\ne0$. Equivalently, its first-layer normals
+$w_v=v-|v|e_e$ are zero-sum and negative only at $e$. Its \emph{shadow} is $\sum_va_vv$. It
+vanishes on the cone
+\[R^e=\{x:\ x_e=\max_ix_i\},\]
+and conversely an $\ROh$ function that vanishes on $R^e$ is a generalized star (proved earlier).
+\emph{Braid stars} are those in which every $v$ is a coordinate vector. For $k\ge2$ put
+\[
+\cW_k=\spn\{\sigma(G):\ G\text{ a generalized star on }\R^k\}+\ROh(\R^k),
+\]
+where $\ROh$ has arbitrary hyperplanes, and consider the statement
+\[
+(\mathrm{L}_{\mathrm{gen},k})\qquad \MAX_k\notin\cW_k .
+\]
+We write $(\mathrm L_{\mathrm{gen}})$ for $(\mathrm L_{\mathrm{gen},5})$, $X=\R^5/\R\ones$, and
+$\cW=\cW_5$. Lemma~M (proved earlier) gives $(\mathrm L_{\mathrm{gen},k})\Rightarrow
+(\mathrm L_{\mathrm{gen},k+1})$; its proof takes the germ of an identity at the point
+$\ones_{[k]}$ of $\R^{k+1}$.
+
+\paragraph{The template.}
+A \emph{cheap class} $\cC$ assigns to each $k$-set $U$ a set $\cC_U$ of functions on $\R^U$,
+compatibly with relabelling. For a neuron $G$ put
+\[
+F(G)=\Pr\bigl(V\ \text{and}\ \widehat G^{\,p}\notin\cC_U\bigr)
+\]
+over a random flag point of a fixed kind. The following template was proved earlier, by the
+argument of the paper's theorem on braid first layers: at every flag point the surviving neurons
+give an identity for $\MAX_U$, so under~(L) some survivor is not cheap, and summing over the
+neurons gives $1\le w_2\cdot C/d^2$.
+
+\begin{proposition}[template]\label{gb:prop:template}\status{proved}
+Suppose that
+\begin{itemize}[leftmargin=*]
+\item[(L)] $\MAX_k\notin\spn\{\sigma(H):\ H\in\cC_{[k]}\}+\ROh(\R^k)$, and
+\item[(C)] $F(G)\le C/d^2$ for every translation-invariant neuron $G$ on $\R^d$, at random flag
+  points of $k$-faces of the chosen kind.
+\end{itemize}
+Then every two-hidden-layer network for $\MAX_d$ has $w_2\ge d^2/C$.
+\end{proposition}
+
+The first choice of cheap class is $\cC^{0}_U$, the generalized stars on $\R^U$ together with the
+linear functions (whose $\sigma$ lies in $\ROh$). With it, (L) is $(\mathrm L_{\mathrm{gen},k})$, and
+(C) is the statement
+\[
+(\mathrm{C}_{\mathrm{gen},k})\qquad
+\Pr\bigl(V\text{ and }\widehat G^{\,p}\notin\cC^0_U\bigr)\le C/d^2\quad\text{for every neuron }G .
+\]
+Theorem~\ref{gb:thm:M} below shows that $(\mathrm C_{\mathrm{gen},k})$ is false for $k\ge4$.
+
+\paragraph{The chain rule at reverse-lexicographic points.}
+Take a uniformly random permutation $\tau$ of $[d]$, let $P_s=\{\tau_1,\dots,\tau_s\}$, $U=P_k$, and
+let the flag read $P_{k+1}\setminus P_k,\ P_{k+2}\setminus P_{k+1},\dots$ downwards. At the
+reverse-lexicographic point of this flag put
+\[
+D(P_s)=\sum_wa_w\,[w\text{ on}]\,w(P_s)+\lambda(P_s).
+\]
+Then $V$ holds if and only if $D(P_s)=0$ for $k\le s\le d$. Theorem~R$_{\mathrm{hyp}}$ (proved
+earlier) states that the top-down chain rule and the reduction to reflected neurons (the
+paper's Proposition ``top-down chain rule'' and Theorem ``reduction to reflected neurons'') hold
+verbatim for every translation-invariant neuron, of any support, when the cheap class is
+generalized stars and linear functions:
+\[
+F(G)\le\frac{\max\bigl(C_R(k),k(k-1)\bigr)}{d(d-1)},
+\]
+where $C_R(k)$ is the supremum of $m(m-1)F$ over reflected neurons on $m\ge k+1$ elements. The
+proof reveals the flag from the bottom: the status of a normal is decided by its lowest element.
+
+\paragraph{The charge rule and pair traces.}
+Let $H$ be a reflected neuron on a finite set $E$, with blocked set contained in $\{y\}$, and let
+$\beta=c\,\ones_y$ be its defect vector. Let $U$ be the top $k$ elements of $E$ and $W'=E\setminus U$.
+The \emph{charge rule} (proved earlier) says that $V$ holds if and only if every $z\in W'$ satisfies
+\begin{equation}\label{gb:eq:charge}
+\beta_z+\sum_{\substack{w:\ z\in\supp w,\ \operatorname{low}(w)\neq z,\\ \sgn w_{\operatorname{low}(w)}\neq\sgn w_z}}a_w|w_z|=0,
+\end{equation}
+where $\operatorname{low}(w)=\operatorname{low}(\supp w)$. The sum is the \emph{charge} of $z$. Only
+the \emph{traces} $\supp w\cap W'$ with at least two elements matter; the conditions factor over
+the components $K$ of the trace hypergraph, and $\Pr(V\mid U)=\prod_K\varphi(K)$. For pair traces
+the earlier sections proved, with an independent referee check, the following. Lemma~E: a vertex
+with at least one in-neighbour is valid with probability at most $2/3$, and conditions at vertices
+with pairwise disjoint closed in-neighbourhoods are independent. Lemma~LO$_1$: $\varphi\le4\sqrt2/\sqrt{r_z}$
+for every vertex $z$ with $r_z$ in-neighbours. Lemmas~W, LO$_2$ and LO$_t$ and
+Theorem~$\Phi'''_{\log}$: $\varphi_\beta(K)\le C\log^4(2+A')/(1+A')$, where $A'$ is the number of
+arcs that do not enter a vertex of maximal in-degree. The \emph{asymmetric in-star} (a hub $h$
+charged by $D$ free leaves) has $\varphi\asymp D^{-1/2}$, so $A'$ cannot be replaced by the number
+of arcs. The earlier sections also proposed the \emph{hub-robust bound}
+\begin{equation}\label{gb:eq:Phipp}
+\varphi(K)\le\frac{C_0}{1+\min_he(K-h)}\qquad(K\text{ connected, $\beta$ supported on one vertex}),
+\end{equation}
+where $e$ counts the traces that carry a nonzero charge. For pair traces it holds up to a factor
+$\log^4$, by Theorem~$\Phi'''_{\log}$. Proposition~\ref{gb:prop:switch} shows that it fails for
+traces of size three.
+
+\paragraph{Density.}
+Let $\cF$ be the space of positively homogeneous continuous piecewise-linear functions on
+$X=\R^5/\R\ones$, that is, of translation-invariant ones on $\R^5$. For $f\in\cF$ and $p,h\in X$ the
+one-sided derivative $f'(p;h)$ exists. A \emph{germ functional} is a finite sum
+$\Lambda(f)=\sum_j\nu_jf'(p_j;h_j)$; point values are included, since $f(p)=f'(p;p)$.
+
+\begin{theorem}[Theorem N]\label{gb:thm:N}\status{proved}
+If a germ functional vanishes on $\sigma(G)$ for every generalized star $G$ (every centre, finitely
+many vectors $v\ge0$, any coefficients), then it vanishes on all of $\cF$. The same holds if every
+$v$ has support of size at most $2$, that is, if every first-layer normal has support of size at
+most $3$.
+\end{theorem}
+
+\begin{theorem}[Theorem N$'$]\label{gb:thm:Np}\status{proved}
+$\cW$ is dense, in the supremum norm on the unit sphere of $X$, in the space of continuous
+positively homogeneous functions on $X$. Hence no finite signed measure $\mu$ with $\mu(\cW)=0$
+has $\mu(\MAX_5)\ne0$.
+\end{theorem}
+
+Both theorems hold with $\R^k/\R\ones$ in place of $X$, for every $k\ge3$. So no finite germ
+functional and no measure certifies $(\mathrm L_{\mathrm{gen},k})$: these statements are global.
+The proof of Theorem~N is recalled in \S\ref{gb:ssec:BN}, where it is modified.
+
+\subsection{Null blocks and merged neurons}\label{gb:ssec:null}
+
+Group the normals of a neuron by support and sign pattern. A \emph{class} is the set of normals
+with a given support $S$ and a given sign pattern on $S$; its \emph{merged vector} is
+$\sum_{w\in C}a_ww$.
+
+\begin{definition}[null blocks]\label{gb:def:null}
+A \emph{null block} on $S$ is a finite family of normals, all with support $S$ and the same sign
+pattern on $S$, with coefficients satisfying $\sum_wa_ww=0$. Its function is
+$N=\sum_wa_w\,\sigma(\langle w,\cdot\rangle)$. For $U\subseteq[d]$, $\cN_U$ is the span of the functions
+of null blocks on supports $S\subseteq U$. A class whose merged vector is nonzero is
+\emph{visible}.
+\end{definition}
+
+The braid model has no null blocks: a zero-sum normal of support $2$ is a multiple of $e_a-e_b$ or
+of $e_b-e_a$, and these two have different sign patterns.
+
+\begin{lemma}[null blocks are invisible]\label{gb:lem:NB}\status{proved, refereed}
+Let $N$ be a null block on $S$, and let $p$ be a reverse-lexicographic flag point of the face $U$.
+\begin{enumerate}[label=(\alph*)]
+\item If $S\not\subseteq U$, then $N\equiv0$ near $p$.
+\item If $S\subseteq U$, then $N(p)=0$, and the germ of $N$ at $p$ is $N$ itself.
+\end{enumerate}
+So $N$ contributes nothing to any gradient coordinate near $p$, nor to the linear part $\lambda^p$ of
+any germ. Consequently, if $G=G_0+N_1+\dots+N_m$ with null blocks $N_i$, then $G$ survives at $p$
+if and only if $G_0$ does, and $\widehat G^{\,p}=\widehat G_0^{\,p}+N_U$ with $N_U\in\cN_U$.
+\end{lemma}
+
+\begin{proof}
+(a) Every normal of the block has support $S$, so all of them have the same lowest element, and by
+the common sign pattern the same sign there. By Lemma~RL they have the same nonzero sign at $p$.
+Near $p$ they are therefore all on or all off, and
+$N=[\text{all on}]\cdot\langle\sum_wa_ww,x\rangle=0$.
+(b) If $S\subseteq U$, then $\langle w,p\rangle=x_U\cdot w(U)=0$ for every $w$ of the block, so every
+term is at its kink, and the germ is $\sum_wa_w\sigma(\langle w,z\rangle)=N(z)$.
+\end{proof}
+
+The same holds at lexicographic points if, in addition, every subset sum $w(T)$, $T\subseteq S$, has
+one sign throughout the block, counting $0$ as a sign: then the first nonzero term among
+$w(F_0\cap S),w(F_1\cap S),\dots$ has the same index and the same sign for every $w$ of the block.
+For $|S|=3$ this follows from the sign pattern, since $w(T)=-w(S\setminus T)$.
+
+\begin{theorem}[Theorem M: merged neurons survive everywhere]\label{gb:thm:M}\status{proved, refereed}
+Let $d\ge k\ge4$. There is a translation-invariant $G\in\ROh(\R^d)$ such that, at every
+lexicographic and every reverse-lexicographic flag point $p$ of every $k$-face $U$, $G$ survives,
+and its germ $\widehat G^{\,p}$
+\begin{enumerate}[label=(\roman*)]
+\item is nonzero on every cone $R^e$, $e\in U$, so it is not a generalized star, and
+\item takes both signs, and $\sigma(\widehat G^{\,p})\notin\ROh(\R^U)$.
+\end{enumerate}
+\end{theorem}
+
+\emph{Construction.} For a triple $S$ and $c\in S$ write $\{a,b\}=S\setminus c$ and
+\[
+h_{S,c}=\sigma(2x_a+x_b-3x_c)+\sigma(x_a+2x_b-3x_c)-3\sigma(x_a+x_b-2x_c).
+\]
+The three normals have support $S$ and the sign pattern $(+,+,-)$ on $(a,b,c)$, and with the
+coefficients $(1,1,-3)$ they sum to $0$. So $h_{S,c}$ is a null block. Put
+\[
+G=\sum_{|S|=3}\sum_{c\in S}\varepsilon_{S,c}\,h_{S,c},\qquad
+\varepsilon_{S,c}=\begin{cases}+1,&c=\min S,\\-1,&\text{otherwise},\end{cases}
+\]
+where $\min S$ refers to the labels in $[d]$.
+
+\begin{proof}
+\emph{Step 1 (survival).} By Lemma~\ref{gb:lem:NB}, $G$ survives at every reverse-lexicographic point,
+and
+\[
+\widehat G^{\,p}=\sum_{S\subseteq U}\sum_{c\in S}\varepsilon_{S,c}\,h_{S,c}\qquad\text{on }\R^U.
+\]
+Since $|S|=3$, the remark after Lemma~\ref{gb:lem:NB} gives the same at lexicographic points.
+
+\emph{Step 2 (shape of a block).} We claim that $h_{S,c}(x)>0$ exactly when $x_c$ lies strictly
+inside the middle third of the segment between $x_a$ and $x_b$, and $h_{S,c}(x)=0$ otherwise. Put
+$\xi=x_a-x_c$ and $\eta=x_b-x_c$, so that the three forms are $2\xi+\eta$, $\xi+2\eta$ and $\xi+\eta$.
+\begin{itemize}[leftmargin=*]
+\item If $\xi$ and $\eta$ have the same sign, all three forms have that sign. Either all three terms
+  vanish, or $h=(2\xi+\eta)+(\xi+2\eta)-3(\xi+\eta)=0$.
+\item If $\xi>0>\eta$, then $2\xi+\eta>\xi+\eta>\xi+2\eta$. If $\xi+2\eta\ge0$ all terms are active and $h=0$; if
+  $2\xi+\eta\le0$ all vanish. If $\xi+\eta\le0<2\xi+\eta$, then $h=2\xi+\eta$; if $\xi+2\eta<0<\xi+\eta$, then
+  $h=-(\xi+2\eta)$. In both cases $h=\min(2\xi+\eta,\,-(\xi+2\eta))>0$, and the condition
+  $2\xi+\eta>0>\xi+2\eta$ says exactly that $x_c$ lies strictly
+  between $(x_a+2x_b)/3$ and $(2x_a+x_b)/3$.
+\item The case $\eta>0>\xi$ is symmetric.
+\end{itemize}
+
+\emph{Step 3 (not a star; both signs).} Fix $e\in U$ and distinct $a,b,c\in U\setminus e$; this is
+possible since $k\ge4$. Take the point $z\in\R^U$ with $z_a=0$, $z_b=3$, $z_c=3/2$, $z_e=100$, and the
+remaining coordinates of $U$ at $-10^3,-10^4,\dots$. Then $c$ lies in the middle third between
+$z_a$ and $z_b$, and no other element of any triple of $U$ lies in the middle third between the
+other two. (For a triple containing one of the very negative coordinates, the middle value is
+much closer to the top value than to the bottom one; the triples inside $\{a,b,c,e\}$ are checked
+directly.) By Step~2, $\widehat G^{\,p}(z)=\varepsilon_{abc,c}\,h_{abc,c}(z)\neq0$, and $z$ is an
+interior point of $R^e$. Choosing the labelling so that $c$ is, or is not, the smallest label of
+$\{a,b,c\}$ gives either sign.
+
+\emph{Step 4 ($\sigma(\widehat G^{\,p})\notin\ROh$).} That $\widehat G^{\,p}$ takes both signs does
+not suffice: $\sigma(x_1)-2\sigma(-x_1)$ takes both signs, yet its $\sigma$ is $\sigma(x_1)$, which is
+in $\ROh$. Instead, choose four elements of $U$, let $c$ be the one with the smallest label and
+$e$ the one with the largest, and call the other two $a,b$. Then $c=\min\{a,b,c\}$ and
+$e\neq\min\{a,b,e\}$. Put the further coordinates of $U$ at $-10^3,-10^4,\dots$, and let
+$H=\{2z_a+z_b=3z_c\}$.
+\begin{itemize}[leftmargin=*]
+\item Only $h_{abc,c}$ has a kink on $H$: no other block has a normal proportional to
+  $2e_a+e_b-3e_c$.
+\item At $(z_a,z_b,z_c,z_e)=(0,3,1,100)$, which lies on $H$, only $h_{abc,c}$ can be nonzero
+  nearby, and $\varepsilon_{abc,c}=+1$. Near this point $\xi=z_a-z_c$ and $\eta=z_b-z_c$ satisfy
+  $\xi+2\eta>0$ and $\xi+\eta>0$, so $h_{abc,c}=\sigma(-(2z_a+z_b-3z_c))\ge0$ and $\sigma(\widehat G^{\,p})=h_{abc,c}$. So the jump of
+  $\sigma(\widehat G^{\,p})$ across $H$ there is that of $\sigma(\langle(2,1,-3),\cdot\rangle)$, which is nonzero.
+\item At $(0,3,1,7/5)$, also on $H$, the element $e$ lies in the middle third between $z_a$ and
+  $z_b$, and $-h_{abe,e}=-6/5$, while $h_{abc,c}$ vanishes at the point and no other block is
+  active nearby. So $\widehat G^{\,p}<0$ near this point, $\sigma(\widehat G^{\,p})\equiv0$ there,
+  and there is no jump across $H$.
+\end{itemize}
+An $\ROh$ function has a constant jump along each hyperplane, at the generic points of that
+hyperplane. Both points are generic points of $H$ for $\sigma(\widehat G^{\,p})$, with different
+jumps. So $\sigma(\widehat G^{\,p})\notin\ROh$.
+\end{proof}
+
+Every block $h_{S,c}$ is nonnegative, since
+$3\sigma(\xi+\eta)=\sigma\bigl((2\xi+\eta)+(\xi+2\eta)\bigr)\le\sigma(2\xi+\eta)+\sigma(\xi+2\eta)$, with $\xi,\eta$
+as in Step~2 of the proof. An unsigned sum of blocks
+would therefore have $\sigma(\widehat G^{\,p})=\widehat G^{\,p}\in\ROh$, which is harmless; the signs
+$\varepsilon_{S,c}$ close this loophole, and Step~4 proves that they do. The survival claim, the
+witness points of Step~3 for $k=4,\dots,7$ (every $e$, both signs), and the jumps of Step~4 for
+$k=4,5$ were also confirmed by exact computation (not archived).
+
+\begin{corollary}\label{gb:cor:Cfalse}\status{proved, refereed}
+For every $k\ge4$, $(\mathrm C_{\mathrm{gen},k})$ is false at lexicographic and at
+reverse-lexicographic points: the neuron $G$ of Theorem~\ref{gb:thm:M} survives with a germ outside
+$\cC^0_U$ with probability $1$.
+\end{corollary}
+
+\begin{remark}[the largest admissible class]\label{gb:rem:Cmax}
+The template needs only some cheap class for which~(L) holds. The largest such class is
+\[
+\cC_{\max}=\{H:\ \sigma(H)\in\cW_k\},
+\]
+and for it (L) is exactly $(\mathrm L_{\mathrm{gen},k})$. Theorem~\ref{gb:thm:M} refutes (C) for
+$\cC_{\max}$ only if $\sigma(\widehat G^{\,p})\notin\cW_k$, and that is open: it is a membership
+question of the same global type as $(\mathrm L_{\mathrm{gen},k})$. The same loophole remains for
+every refutation below. As stated, however, the template with cheap class $\cC^0$ is vacuous. A
+general network also has more freedom than the generalized-star networks considered earlier:
+$G$ restricts to a non-star at \emph{every} face, and not only to stars with different centres
+on different faces. Theorem~R$_{\mathrm{hyp}}$, the charge rule and all results on pair traces
+remain true as statements; what changes is the target they serve.
+\end{remark}
+
+\begin{remark}[continuous points do not help]\label{gb:rem:continuous}\status{heuristic}
+Null blocks of small angle survive at random points of any bounded density. Let
+$u=2e_a+e_b-3e_c$, $v=e_a-e_b$ and
+\[
+h^\delta=\sigma(\langle u+\delta v,x\rangle)+\sigma(\langle u-\delta v,x\rangle)-2\sigma(\langle u,x\rangle).
+\]
+For $0<\delta<1$ the three normals have the sign pattern $(+,+,-)$, so $h^\delta$ is a null block and
+Theorem~\ref{gb:thm:M} applies to the signed sum of these blocks at flag points. (Its witness
+points must be redone; points on $\{\langle u,x\rangle=0\}$ at which no other block is active work, and
+the referee checked this.) At a random point with bounded density, a block with $S\not\subseteq U$
+fails to vanish near the point only if the point lies in the wedge between the hyperplanes of
+$u\pm\delta v$, which has probability $O(\delta)$. With $\delta\ll d^{-3}$ the neuron survives with
+probability tending to $1$, with the same germs. Numerically, with $k=5$, $x_U=1$ and $x_W$
+i.i.d.\ uniform on $(0,1)$, the fraction of points at which some block split was as follows (exact
+computation, not archived).
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+$\delta$ & $d=10$ & $d=14$\\
+\midrule
+$10^{-2}$ & $57/400$ & $247/400$\\
+$10^{-6}$ & $0/400$ & $0/400$\\
+\bottomrule
+\end{tabular}
+\end{center}
+So, whatever the distribution of the point, a random-restriction template needs a cheap class that
+contains null-block germs, at least those of small angle: either by fiat, or because their $\sigma$
+already lies in $\cW_k$. At flag points it needs all of $\cN$, which has the merit of being a clean
+algebraic class. Remark~\ref{gb:rem:clusters} below sharpens this.
+\end{remark}
+
+\subsection{Support objects and the free class at reverse-lexicographic points}\label{gb:ssec:objects}
+
+Null blocks are classes that cancel by themselves. At reverse-lexicographic points, classes on
+one support with \emph{different} sign patterns can also cancel. The right bookkeeping groups all
+normals with a given support.
+
+\begin{definition}[objects]\label{gb:def:object}
+Let $G=\sum_wa_w\sigma(\langle w,\cdot\rangle)+\langle\lambda,\cdot\rangle$ be a neuron and $S\subseteq[d]$. The
+\emph{object on $S$} is the family of normals of $G$ with support exactly $S$. Put
+\[
+M^S_t=\sum_{\supp w=S,\ w_t<0}a_w\,w\ \in\R^S\qquad(t\in S),
+\]
+extended by zero to $\R^d$ when needed. The object is \emph{rev-lex-null} if $M^S_t=c^S$ does not
+depend on $t$; then put
+\[
+\widetilde N_S=\sum_{\supp w=S}a_w\,\sigma(\langle w,\cdot\rangle)-\langle c^S,\cdot\rangle .
+\]
+For $U\subseteq[d]$ let $\cN''_U$ be the span of the $\widetilde N_S$ with $S\subseteq U$.
+\end{definition}
+
+\begin{itemize}[leftmargin=*]
+\item \emph{Orientations.} Flipping a normal, that is, writing
+  $a_w\sigma(\langle w,x\rangle)=a_w\sigma(\langle-w,x\rangle)+a_w\langle w,x\rangle$, shifts every $M^S_t$ by the same
+  vector $-a_ww$ (because $w_t\ne0$ for all $t\in S$) and adds $a_ww$ to $\lambda$. So $M^S$ modulo
+  constants is intrinsic, and $\widetilde N_S$ does not depend on the orientations.
+\item \emph{Classes.} If the classes on $S$ have sign patterns $\pi_C$ and merged vectors $V_C$,
+  then $M^S_t=\sum_{C:\ \pi_C(t)=-}V_C$. A null block is a rev-lex-null object with one class
+  and $c^S=0$. Conversely, a one-class object with $M^S$ constant is a null block, since its sign
+  pattern takes both signs.
+\item \emph{Two-supports.} On a support $\{a,b\}$ every normal is a multiple of $e_a-e_b$. Orient
+  them so; then $M_b=V$ and $M_a=0$. So a rev-lex-null object on a two-support has $V=0$, and its
+  function is $0$.
+\end{itemize}
+
+\begin{proposition}[validity at reverse-lexicographic points]\label{gb:prop:SO}\status{proved, refereed}
+At a reverse-lexicographic flag point of $U$, with $W'=[d]\setminus U$,
+\[
+V\iff\sum_{S\not\subseteq U}M^S_{\operatorname{low}(S)}\big|_{W'}+\lambda|_{W'}=0 .
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemma~RL a normal $w$ with $\supp w=S\not\subseteq U$ is on at $p$ if and only if
+$w_{\operatorname{low}(S)}<0$, and normals with $\supp w\subseteq U$ vanish on $L_U$. So near $p$ on
+$L_U$ the neuron is linear with gradient
+$g=\sum_{S\not\subseteq U}M^S_{\operatorname{low}(S)}+\lambda$, a zero-sum vector. A linear function
+$\langle g,\cdot\rangle$ vanishes on $L_U=\{x_U\text{ constant}\}$ if and only if $g|_{W'}=0$ and
+$g(U)=0$, and the second condition follows from the first because $g$ has zero sum. Finally, if $G$
+vanishes near $p$ in $L_U$, then $G(p)=0$.
+\end{proof}
+
+The validity condition was also confirmed against direct gradients for several hundred random
+neurons with supports of size $2$ to $5$ and arbitrary sign patterns (exact computation, not
+archived). Group the objects by $T=S\setminus U$ and put
+\[
+g_T(t)=\sum_{S:\ S\setminus U=T}M^S_t\big|_{W'}\qquad(t\in T).
+\]
+Objects with $|T|=1$ contribute fixed vectors, so
+\begin{equation}\label{gb:eq:gT}
+V\iff\sum_{|T|\ge2}g_T(\operatorname{low}T)=b
+\end{equation}
+for a vector $b$ that does not depend on the order of $W'$.
+
+\begin{lemma}[lowest elements are independent]\label{gb:lem:LI}\status{proved, refereed}
+Let $\mathcal T$ be a family of distinct subsets of a finite set $W$, each with at least two
+elements, and let $g_T\colon T\to\R^N$ for $T\in\mathcal T$. If $\sum_Tg_T(\operatorname{low}T)$ is
+the same for every order of $W$, then every $g_T$ is constant.
+\end{lemma}
+
+\begin{proof}
+Induction on $|W|$. If $|W|\le2$ the family is empty or $\{W\}$, and the claim is clear, since
+$\operatorname{low}W$ takes both values. Let $|W|\ge3$ and fix $a\in W$. Over the orders in which $a$
+is lowest, every $T\ni a$ has $\operatorname{low}T=a$, so $\sum_{T\not\ni a}g_T(\operatorname{low}T)$
+is constant over the orders of $W\setminus a$. By induction, $g_T$ is constant for every $T\not\ni
+a$. Every $T\ne W$ misses some $a$, so every $g_T$ with $T\neq W$ is constant. If $W\in\mathcal T$,
+then $g_W(\operatorname{low}W)$ is constant over all orders, and $\operatorname{low}W$ takes every
+value in $W$.
+\end{proof}
+
+\begin{theorem}[Theorem F: the free class at reverse-lexicographic points]\label{gb:thm:F}\status{proved, refereed}
+Suppose that every first-layer support of the neuron $G$ has size at most $d-k$. Then $G$
+vanishes near every reverse-lexicographic flag point of every $k$-face if and only if every object
+of $G$ is rev-lex-null and $G=\sum_S\widetilde N_S$, that is, $\lambda=-\sum_Sc^S$.
+\end{theorem}
+
+\begin{proof}
+($\Leftarrow$) This direction needs no size hypothesis. By
+Proposition~\ref{gb:prop:SO} the $W'$-part of the gradient is
+\[
+\sum_{S\not\subseteq U}c^S|_{W'}-\sum_Sc^S|_{W'}=-\sum_{S\subseteq U}c^S|_{W'}=0,
+\]
+since $c^S$ is supported on $S$.
+
+($\Rightarrow$) Fix $U$. By Proposition~\ref{gb:prop:SO}, \eqref{gb:eq:gT} holds for every order of
+$W'$, so Lemma~\ref{gb:lem:LI} shows that every $g_T$ with $|T|\ge2$ is constant. We show by
+downward induction on $|S|$ that every object is rev-lex-null. Suppose that every object on a
+support strictly containing $S$ is rev-lex-null, and take a $k$-set $U$ disjoint from $S$, which
+exists since $|S|\le d-k$. Then $S\subseteq W'$, and
+\[
+g_S=M^S+\sum_{S\subsetneq S'\subseteq S\cup U}M^{S'}\big|_{W'}.
+\]
+By induction every term of the sum is constant in $t\in S$, and $g_S$ is constant; hence $M^S$ is
+constant. Finally, Proposition~\ref{gb:prop:SO} with all objects rev-lex-null gives
+$\lambda|_{W'}=-\sum_{S\not\subseteq U}c^S|_{W'}=-\sum_Sc^S|_{W'}$ for every $U$. Every coordinate lies
+in some $W'$, so $\lambda=-\sum_Sc^S$.
+\end{proof}
+
+Note that $\widetilde N_S$ vanishes identically near every reverse-lexicographic point of every face
+$U\not\supseteq S$: near such a point every normal of the object has a fixed status, the active
+ones sum to $M^S_{\operatorname{low}(S)}=c^S$, and the linear term cancels this. If $S\subseteq U$,
+the germ of $\widetilde N_S$ is $\widetilde N_S$ itself.
+
+\begin{remark}[consequences of Theorem~\ref{gb:thm:F}]\label{gb:rem:F}
+\begin{enumerate}[leftmargin=*]
+\item For neurons whose supports all have size at most $d-k$, the probability-one free class of the
+  reverse-lexicographic model is exactly $\cN''=\spn\{\widetilde N_S\}$. Let $\cC$ be a cheap class
+  that is invariant under permutations, is a finite union of linear subspaces, and misses some
+  $N\in\cN''_U$. Summing the permuted copies of $N$ with generic coefficients gives a neuron that
+  survives at every reverse-lexicographic point and whose germ at every face is a generic
+  combination of vectors that include a copy of $N$; it avoids each of the finitely many subspaces.
+  So~(C) fails for $\cC$ with probability $1$.
+\item \emph{Dimension.} An $s$-set has $2^{s-1}-1$ partitions into two nonempty parts, that is, sign
+  patterns up to a global sign. Each partition carries a merged vector in the $(s-1)$-dimensional
+  space of zero-sum vectors on $S$, and the normals of a fixed sign pattern span that space.
+  Constancy of $M^S$ is $s-1$ vector conditions $M_t=M_{t_0}$, $t\ne t_0$. They are independent: for
+  the partition $\{t\}\mid S\setminus t$, oriented with $t$ negative, the merged vector enters $M_t$
+  and no other $M_{t'}$. So the rev-lex-null objects on an $s$-set, modulo null blocks, form a space
+  of dimension
+  \[
+  (2^{s-1}-1)(s-1)-(s-1)^2=(2^{s-1}-s)(s-1),
+  \]
+  namely $2$, $12$ and $44$ for $s=3,4,5$, and $10\cdot2+5\cdot12+44=124$ on all supports in $\R^5$.
+  Exact ranks over all normals with entries of absolute value at most $6$ ($s=3$) and $5$ ($s=4$)
+  give $2$ and $12$ (exact computation, not archived).
+\end{enumerate}
+\end{remark}
+
+\begin{theorem}[Theorem M$''$: cyclic triples]\label{gb:thm:Mpp}\status{proved, refereed}
+Let $S=\{s_1,s_2,s_3\}$ and let $v\ne0$ be a zero-sum vector on $S$. For $i\in\{1,2,3\}$ (indices
+mod $3$) write $c=s_i$, $a=s_{i+1}$, $b=s_{i+2}$, and put
+\[
+f_i=\gamma_1^{(i)}\,\sigma(2x_c-x_a-x_b)+\gamma_2^{(i)}\,\sigma(3x_c-2x_a-x_b),\qquad
+\gamma_2^{(i)}=v_b-v_a,\quad\gamma_1^{(i)}=v_a-2v_b .
+\]
+Then $f_i$ is a class with sign pattern $+$ at its centre $c=s_i$ and $-$ elsewhere, with merged
+vector $v$, and:
+\begin{enumerate}[label=(\alph*)]
+\item the object $f_1+f_2+f_3$ on $S$ has $M^S\equiv2v$, so it is rev-lex-null, with
+  $\widetilde N_S=f_1+f_2+f_3-2\langle v,\cdot\rangle$;
+\item $\widetilde N_S$ is not a sum of a generalized star, a linear function and null blocks;
+\item for any choice of $v_T\ne0$, the neuron $G=\sum_{|T|=3}\widetilde N_T$ vanishes near every
+  reverse-lexicographic flag point of every face, and for $k\ge3$ its germ at a $k$-face $U$ is
+  $\sum_{T\subseteq U}\widetilde N_T$, which is not a generalized star plus a linear function plus
+  null blocks.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The merged vector of $f_i$ is
+$\gamma_1(2e_c-e_a-e_b)+\gamma_2(3e_c-2e_a-e_b)$, whose $a$-entry is $-\gamma_1-2\gamma_2=v_a$, whose
+$b$-entry is $-\gamma_1-\gamma_2=v_b$, and whose $c$-entry is $2\gamma_1+3\gamma_2=-v_a-v_b=v_c$.
+
+(a) At a reverse-lexicographic point with $S\not\subseteq U$, the class centred at $c$ is on if and
+only if it is negative at $\operatorname{low}(S)$, that is, if and only if
+$\operatorname{low}(S)\ne c$. So $M^S_t=\sum_{i:\ s_i\ne t}v=2v$ for every $t$.
+
+(b) By the uniqueness of $\ROh$ representations, the jump of a function on each hyperplane, and
+hence the merged vector of each partition of each support up to sign, is determined by the
+function. In $\widetilde N_S$ the three partitions $\{s_i\}\mid S\setminus s_i$ all have merged vector
+$\pm v\neq0$. In a generalized star at $e$ plus a linear function plus null blocks, the only
+partition of $S$ that can have a nonzero merged vector is $\{e\}\mid S\setminus e$.
+
+(c) Survival is the direction ($\Leftarrow$) of Theorem~\ref{gb:thm:F}, which needs no size
+hypothesis. The germ is computed from the remark after Theorem~\ref{gb:thm:F}: the $\widetilde N_T$
+with $T\not\subseteq U$ vanish near the point, and those with $T\subseteq U$ are their own germs.
+Every triple $T\subseteq U$ contributes three partitions with nonzero merged vectors, at the three
+centres of $T$, and a single star can account for at most one of them, as in~(b).
+\end{proof}
+
+\begin{corollary}\label{gb:cor:Cprime}\status{proved, refereed}
+Let $\cC'_U$ consist of the functions $H+N$ with $H$ a generalized star or a linear function on
+$\R^U$ and $N\in\cN_U$. For every $k\ge3$, the statement (C) with cheap class $\cC'$ is false at
+reverse-lexicographic points: the neuron of Theorem~\ref{gb:thm:Mpp}(c) survives with a germ outside
+$\cC'_U$ with probability $1$.
+\end{corollary}
+
+The following were also confirmed by exact computation (not archived). The neuron $G$ of
+Theorem~\ref{gb:thm:Mpp}(c), with random integer $v_T$, vanishes near all $160$ reverse-lexicographic
+flag points tried, for $(d,k)=(6,4),(7,4),(7,5),(8,5)$, each tested at $p$ and at four random nearby
+points of $L_U$. At $27$ of $27$ faces ($d=7$, $k=4$), $\sigma$ of its germ has a hyperplane with a
+non-constant jump, so $\sigma(\widehat G^{\,p})\notin\ROh$. The same $G$ vanishes near none of
+$160$ lexicographic flag points; the reason is given in Proposition~\ref{gb:prop:lexfree}. As in
+Remark~\ref{gb:rem:Cmax}, refuting the largest admissible class
+$\{H:\ \sigma(H)\in\spn\sigma(\cC')+\ROh\}$ would need $\sigma$ of the germ outside that span, which is
+open.
+
+\paragraph{Unbounded supports.}
+Theorem~\ref{gb:thm:F} needs every support to have size at most $d-k$. Without this hypothesis
+reverse-lexicographic points restrict germs very little. The following construction is due to the
+referee.
+
+\begin{proposition}[star sums]\label{gb:prop:starsum}\status{proved, refereed}
+Let $k\ge3$ and $d>k$. Consider
+\[
+G=\sum_{|S|\ge2}\ \sum_{t\in S}b_{|S|}\,\sigma\bigl(x(S)-|S|\,x_t\bigr),\qquad\lambda=0,
+\]
+a sum of generalized stars, one family per centre, and put $\alpha_s=-s\,b_s$. There are
+coefficients with $\alpha_3\neq0$ for which $G$ vanishes near every reverse-lexicographic flag point
+of every $k$-face, and for such coefficients the germ of $G$ at every $k$-face is not of the form
+$H+N$ with $H$ a generalized star or linear and $N\in\cN''_U$.
+\end{proposition}
+
+\begin{proof}
+The normal $w_{S,t}=\ones_S-|S|e_t$ is negative only at $t$, so the object on $S$ has
+$M^S_t=b_{|S|}w_{S,t}=\alpha_{|S|}(e_t-\ones_S/|S|)$. At a reverse-lexicographic point, the normal
+$w_{S,t}$ with $S\not\subseteq U$ is on if and only if $t=\operatorname{low}(S)$. Group by
+$T=S\setminus U$, $|T|=m$, and write $S=T\cup A$ with $A\subseteq U$, $|A|=j$. Then
+\[
+g_T(\operatorname{low}T)=\sum_{j=0}^k\binom kj\alpha_{m+j}\Bigl(e_{\operatorname{low}T}-\frac{\ones_T}{m+j}\Bigr),
+\]
+where $\alpha_1=0$. Impose
+\begin{equation}\label{gb:eq:starsum}
+\sum_{j=0}^k\binom kj\alpha_{m+j}=0\qquad(2\le m\le d-k).
+\end{equation}
+Then every $g_T$ with $|T|\ge2$ is a multiple of $\ones_T$ depending only on $|T|$, and the same is
+true for $|T|=1$, where $g_{\{t\}}$ is a multiple of $e_t$. By symmetry the $W'$-part of the gradient
+is $\gamma\ones_{W'}$, with $\gamma$ depending only on $d,k$ and the $\alpha_s$, not on $U$ or on the
+order. One more linear condition makes $\gamma=0$. These are $d-k$ linear conditions on the $d-1$
+unknowns $\alpha_2,\dots,\alpha_d$, so the solution space has dimension at least $k-1\ge2$. That it
+contains solutions with $\alpha_3\neq0$ was checked for $k=3,\dots,6$ and $d\le40$ (exact
+computation, not archived).
+
+For such a solution $G$ survives everywhere, by Proposition~\ref{gb:prop:SO}. Every $3$-object inside
+$U$ has $M_t-M_{t'}=\alpha_3(e_t-e_{t'})\ne0$ for $t\ne t'$, so it is not constant on $S\setminus c$
+for any $c$. By the centre condition (Proposition~\ref{gb:prop:centre} below), the germ is not in
+$\cC''_U$, the class of functions $H+N$ with $H$ a generalized star or linear and $N\in\cN''_U$.
+\end{proof}
+
+For example, with $d=6$ and $k=3$, the coefficients $(b_2,\dots,b_6)=(77,-54,31,-8,-15)$ satisfy
+these conditions ($\alpha=(-154,162,-124,40,90)$, and both instances of~\eqref{gb:eq:starsum} hold). The
+neuron vanishes near all $120$ reverse-lexicographic flag points, which was checked by the referee
+and again independently (exact computation, not archived). It vanishes near none of $60$
+lexicographic points tried, and at tied flag points (\S\ref{gb:ssec:tied}) exactly at the untied
+ones.
+
+\begin{remark}[every germ is free without a support bound]\label{gb:rem:allfree}\status{computer-verified}
+With all supports allowed, every configuration of objects inside a fixed face, modulo rev-lex-null
+ones, extends to a neuron that vanishes near every reverse-lexicographic flag point, in every case
+computed. The referee's exact projection ranks are full: $7$ of $7$ for $(d,k)=(6,3),(7,3),(8,3)$,
+and $31$ of $31$ for $(7,4),(8,4)$. (Inside a $3$-face there are three $2$-supports, each with a
+$1$-dimensional space of objects, and one $3$-support with $3\cdot2-2=4$ dimensions modulo
+rev-lex-null objects; inside a $4$-face, $6+4\cdot4+(7\cdot3-12)=31$.) With supports at most $d-k$
+the rank is $0$, as Theorem~\ref{gb:thm:F} says. That all germs are free for general $(d,k)$ has not
+been proved.
+\end{remark}
+
+So at reverse-lexicographic points the template needs a bound on supports. In the
+\emph{bounded-support model}, where every first-layer normal has support of size at most $s_0$,
+Theorem~\ref{gb:thm:F} applies at every level $m\ge s_0+k$ of the chain of
+Theorem~R$_{\mathrm{hyp}}$. A reflected residual at a level $m<s_0+k$ costs at most
+$m(m-1)/(d(d-1))\cdot F\le(s_0+k)^2/(d(d-1))$, since $F\le1$.
+
+\subsection{Cheap classes and the corrected templates}\label{gb:ssec:classes}
+
+Theorem~\ref{gb:thm:M} and Remark~\ref{gb:rem:continuous} force every cheap class to contain the
+null-block germs, and Theorem~\ref{gb:thm:F} forces a cheap class for reverse-lexicographic points
+to contain $\cN''$. For a $k$-set $U$ put
+\begin{align*}
+\cC'_U&=\{H+N:\ H\text{ a generalized star or a linear function on }\R^U,\ N\in\cN_U\},\\
+\cC''_U&=\{H+N:\ H\text{ a generalized star or a linear function on }\R^U,\ N\in\cN''_U\}.
+\end{align*}
+Since $\cN_U\subseteq\cN''_U$, we have $\cC^0_U\subseteq\cC'_U\subseteq\cC''_U$. The corresponding
+statements of type~(L) are
+\begin{align*}
+(\mathrm L'_{\mathrm{gen},k})&\qquad\MAX_k\notin\spn\{\sigma(H):\ H\in\cC'_{[k]}\}+\ROh(\R^k),\\
+(\mathrm L''_{\mathrm{gen},k})&\qquad\MAX_k\notin\spn\{\sigma(H):\ H\in\cC''_{[k]}\}+\ROh(\R^k),
+\end{align*}
+so that $(\mathrm L''_{\mathrm{gen},k})\Rightarrow(\mathrm L'_{\mathrm{gen},k})\Rightarrow
+(\mathrm L_{\mathrm{gen},k})$. The last two are equivalent if $\sigma(\cC'_{[k]})\subseteq\cW_k$, and
+whether that holds is open. Relative to $\cC'$, the class $\cC''$ adds $(2^{s-1}-s)(s-1)$ dimensions
+per $s$-support (Remark~\ref{gb:rem:F}), $124$ in $\R^5$. The statements of type~(C) are:
+\begin{itemize}[leftmargin=*]
+\item $(\mathrm C'_{\mathrm{gen},k})$: $F(G)\le C/d^2$ for every neuron, with cheap class $\cC'$, at
+  random reverse-lexicographic points of random $k$-faces. It is false for $k\ge3$, by
+  Corollary~\ref{gb:cor:Cprime}.
+\item $(\mathrm C''_{\mathrm{gen},k})$: in the bounded-support model, $F(G)\le C/d^2$ for every
+  neuron, with cheap class $\cC''$, at random reverse-lexicographic points of random $k$-faces. It is
+  false without a bound on supports, by Proposition~\ref{gb:prop:starsum}, and open with one.
+\end{itemize}
+By Proposition~\ref{gb:prop:template}, $(\mathrm L''_{\mathrm{gen},k})$ and
+$(\mathrm C''_{\mathrm{gen},k})$ together give $w_2\ge d^2/C$ for networks whose first-layer normals
+all have support of size at most $s_0$.
+
+\begin{lemma}[monotonicity]\label{gb:lem:Mmono}\status{proved, refereed}
+$(\mathrm L'_{\mathrm{gen},k})\Rightarrow(\mathrm L'_{\mathrm{gen},k+1})$ and
+$(\mathrm L''_{\mathrm{gen},k})\Rightarrow(\mathrm L''_{\mathrm{gen},k+1})$.
+\end{lemma}
+
+\begin{proof}
+Take an identity $\MAX_{k+1}=\sum_jc_j\sigma(H_j)+R$ on $\R^{k+1}$ with $H_j\in\cC''$ (resp.\ $\cC'$)
+and $R\in\ROh$, and take its germ at $p=\ones_{[k]}$, where the coordinate $k$ is lower than the
+others. As in Lemma~M, $\MAX_{k+1}$ has germ $\MAX_k(z_{[k]})$ and $R$ has an $\ROh$ germ. Write
+$H_j=H+N$ with $H$ a generalized star or linear and $N\in\cN''$ (resp.\ $\cN$). At $p$ the
+reverse-lexicographic rule holds with $k$ as the lowest element: a normal whose support contains $k$
+is on if and only if it is negative at $k$. So an object whose support contains $k$ is linear near
+$p$, and if it is rev-lex-null its $\widetilde N_S$ vanishes near $p$; a null block through $k$
+vanishes near $p$ by Lemma~\ref{gb:lem:NB}. Objects inside $[k]$ vanish at $p$ and are their own germs.
+So $N(p)=0$, with germ in $\cN''_{[k]}$ (resp.\ $\cN_{[k]}$). If $H$ is a star at $e\in[k]$, then
+$H(p)=0$ and its germ is its sub-star on $[k]$, as in Lemma~M. If $H$ is a star centred at $k$, or
+linear, then $H$ is linear near $p$. In every case, either $H_j(p)\neq0$, and $\sigma(H_j)$ has an
+$\ROh$ germ, or $H_j(p)=0$, and the germ of $H_j$ lies in $\cC''_{[k]}$ (resp.\ $\cC'_{[k]}$). Setting
+$z_k=0$ gives an identity for $\MAX_k$ of the same type.
+\end{proof}
+
+\begin{proposition}[centre condition]\label{gb:prop:centre}\status{proved, refereed}
+Write a germ as $\widehat G^{\,p}=\sum_{S\subseteq U}O_S+\langle\mu,\cdot\rangle$ on $\R^U$, where $O_S$ is
+the function of the object on $S$. Then $\widehat G^{\,p}\in\cC''_U$ if and only if one of the
+following holds:
+\begin{enumerate}[label=(\alph*)]
+\item every object inside $U$ is rev-lex-null;
+\item there is $c\in U$ such that every object inside $U$ has $M^S$ constant on $S\setminus c$, with
+  value $m^S$ say, and $\mu+\sum_{S\subseteq U}m^S=0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In case (a), $\widehat G^{\,p}=\sum_S\widetilde N_S+\langle\mu+\sum_Sc^S,\cdot\rangle$ is an element of
+$\cN''_U$ plus a linear function. In case (b), a $c$-star class, oriented with $c$ negative, has
+$M_t=[t=c]V^*$. An object that is constant off $c$ therefore splits as a rev-lex-null object with
+constant $m^S$, plus a $c$-star class with merged vector $M^S_c-m^S$; this uses that every zero-sum
+vector is the merged vector of a class with any prescribed sign pattern. As functions,
+$O_S=\widetilde N^{(1)}_S+(\text{$c$-star class})+\langle m^S,\cdot\rangle$, where $\widetilde N^{(1)}_S$
+is the $\widetilde N$ of the rev-lex-null part. Summing, $\widehat G^{\,p}$ is a generalized star at
+$c$ plus an element of $\cN''_U$ plus $\langle\mu+\sum_Sm^S,\cdot\rangle$, and a generalized star has no
+linear part; so the remainder must vanish, which is the condition in~(b).
+
+Conversely, the vector $\mu+\sum_Sm^S$ is invariant under flips of normals (a flip shifts $M^S$ by a
+constant and $\mu$ by the opposite vector) and it vanishes on generalized stars at $c$ and on every
+$\widetilde N_S$. By the uniqueness of $\ROh$ representations, the objects of a function in $\cC''_U$
+are, up to flips, those of its star part plus those of its $\cN''$ part; so if the germ lies in
+$\cC''_U$ and (a) fails, then all objects are constant off the centre of the star part, and the
+remainder vanishes.
+\end{proof}
+
+In the braid model this is the condition of the paper's lemma on the structure of reflected
+neurons: all edges inside $U$ at one centre $b$, and every $\eta_x=0$. A germ whose objects are all
+constant off a single centre is non-cheap only through the linear remainder, that is, through
+defects.
+
+\begin{proposition}[reduction to visible structure]\label{gb:prop:reduction}\status{proved, refereed}
+At reverse-lexicographic points:
+\begin{enumerate}[label=(\alph*)]
+\item Theorem~R$_{\mathrm{hyp}}$ holds verbatim with $Q'=\{\widehat G^{\,p}\notin\cC'_U\}$ and with
+  $Q''=\{\widehat G^{\,p}\notin\cC''_U\}$ in place of the event $Q$.
+\item Deleting all null blocks from a neuron changes neither $V$, nor the blocked sets, nor $Q'$,
+  nor reflectedness. After the deletion every class is visible, $Q'$ forces a visible class inside
+  $U$, and $V$ depends only on the merged vectors of the signed traces on $W'$.
+\item Subtracting from a neuron a rev-lex-null object, with its linear part, changes neither $V$,
+  nor the blocked sets, nor $Q''$. In the bounded-support model, if all the $g_T$ of~\eqref{gb:eq:gT}
+  are constant for every face, then $G\in\cN''$ (Theorem~\ref{gb:thm:F}) and $Q''$ never holds.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) At the first bad level $m$ of the tilted chain, the residual is the neuron on $P_m$ formed by
+the original normals inside $P_m$, with the contributions of the decided normals absorbed into its
+linear part. It has the same normals inside $U$ and the same $\lambda^p$, hence the same germ, so the
+events $Q'$ and $Q''$ are the same for it as for the original neuron. The rest of the proof of
+Theorem~R$_{\mathrm{hyp}}$ does not involve the cheap class.
+
+(b) By Lemma~\ref{gb:lem:NB}, null blocks contribute nothing to any gradient coordinate, so they do
+not affect $V$, the level values $D(P_s)$ or the blocked sets; and $\cC'_U+\cN_U=\cC'_U$, so they do
+not affect $Q'$. If no visible class lies inside $U$, then the germ is linear, so $Q'$ fails. The
+last claim is the vector form of the charge rule (Proposition~\ref{gb:prop:vector} below).
+
+(c) A rev-lex-null object contributes
+$M^S_{\operatorname{low}(S)}(P_s)-c^S(P_s)=0$ to every level value $D(P_s)$, and by the remark after
+Theorem~\ref{gb:thm:F} it vanishes near every reverse-lexicographic point of a face not containing
+$S$. Also $\cC''_U+\cN''_U=\cC''_U$. The last claim is Theorem~\ref{gb:thm:F}.
+\end{proof}
+
+So $(\mathrm C''_{\mathrm{gen},k})$ is an anti-concentration problem for reflected neurons: bound
+$\Pr\bigl(\sum_Tg_T(\operatorname{low}T)=b\bigr)$ for families $(g_T)$ that are not all constant,
+weighed against the probability of $Q''$. With the readings ``a normal inside $U$'' $=$ ``a visible
+class (or a non-null object) inside $U$'' and ``a live trace'' $=$ ``a trace with nonzero merged
+vector'', the reduction of the earlier sections to reflected neurons and the lemmas on pair traces
+apply unchanged; the latter are statements about arbitrary pair graphs.
+
+\begin{remark}[what null blocks add to $(\mathrm L_{\mathrm{gen}})$]\label{gb:rem:nullL}
+\begin{enumerate}[leftmargin=*]
+\item \emph{On a triple, a null block is a zero-shadow generalized star.} With sign pattern
+  $(+,+,-)$ on $(a,b,c)$, the normals are $w=v_a(e_a-e_c)+v_b(e_b-e_c)$ with $v\in\R^2_{>0}$, so
+  $N=\sum_va_v\sigma(\langle v,x-x_c\ones\rangle)$ with $\sum_va_vv=0$. For the pattern $(+,-,-)$, flip every
+  normal: since $\sum_wa_ww=0$, $N=\sum_wa_w\sigma(\langle-w,x\rangle)$, a block centred at the singleton. So
+  the triple part of $\cC'$ is ``one generalized star plus zero-shadow generalized stars at arbitrary
+  centres''.
+\item \emph{Probes.} Triple blocks are ray-null: $w(T)$ has one sign throughout the block for every
+  $T\subseteq S$, so at $\ones_T$ the normals of the block are all on or all off, and $N(\ones_T)$ is
+  $0$ or $\sum_wa_ww(T)=0$. Hence $\sigma(H+N)$ has the ray values of $\sigma(H)$. Blocks of support at least $4$ need not be: the null block
+  $\sigma(\langle(1,3,-2,-2),x\rangle)+\sigma(\langle(3,1,-2,-2),x\rangle)-\sigma(\langle(4,4,-4,-4),x\rangle)$ takes the value
+  $1$ at $\ones_{\{1,3\}}$. Neither fact matters for certificates: $\cC'$ contains the generalized
+  stars, so Theorems~\ref{gb:thm:N} and~\ref{gb:thm:Np} already exclude probe and measure
+  certificates for $(\mathrm L'_{\mathrm{gen},k})$ and $(\mathrm L''_{\mathrm{gen},k})$.
+\item \emph{Braid model.} It has no null blocks and no rev-lex-null objects (these live on supports
+  of size at least $3$), so the results for braid first layers are unaffected.
+\end{enumerate}
+\end{remark}
+
+\subsection{Hyperedge traces}\label{gb:ssec:hyper}
+
+We return to reflected neurons, now with traces of any size. Let $H$, $E$, $U$, $W'$ and $\beta$ be as
+in the charge rule~\eqref{gb:eq:charge}, and assume (Proposition~\ref{gb:prop:reduction}(b)) that $H$
+has no null blocks. Group the normals by their \emph{signed trace} $\tau=(T^+,T^-)$, where
+$T=T^+\cup T^-=\supp w\cap W'$ has at least two elements and $T^\pm$ are the sets where $w$ is
+positive and negative. Let $V_\tau=\sum_wa_w\,w|_{W'}$, summed over the normals with signed trace
+$\tau$; it is supported on $T$. Note that $\operatorname{low}(w)=\operatorname{low}(T)$.
+
+\begin{proposition}[vector form of the charge rule]\label{gb:prop:vector}\status{proved, refereed}
+The charge of $z\in W'$ is
+\[
+\sum_\tau[z\in T^+_\tau]\,[\operatorname{low}T_\tau\in T^-_\tau]\,V_\tau(z)
+-\sum_\tau[z\in T^-_\tau]\,[\operatorname{low}T_\tau\in T^+_\tau]\,V_\tau(z),
+\]
+and
+\[
+V\iff\sum_\tau[\operatorname{low}T_\tau\in T^-_\tau]\,V_\tau+\beta=\sum_\tau V_\tau|_{T^-_\tau}.
+\]
+\end{proposition}
+
+\begin{proof}
+In~\eqref{gb:eq:charge}, a normal $w$ with $z\in T^+$ (so $w_z>0$) contributes when
+$w_{\operatorname{low}}<0$, that is, when $\operatorname{low}T\in T^-$, and then
+$a_w|w_z|=a_ww_z$. A normal with $z\in T^-$ contributes when $\operatorname{low}T\in T^+$, and then
+$a_w|w_z|=-a_ww_z$. The exclusion $\operatorname{low}(w)\ne z$ is automatic, since the bracket
+vanishes when $z=\operatorname{low}T$. Summing over each group gives the first formula. For the
+second, write $[\operatorname{low}T\in T^+]=1-[\operatorname{low}T\in T^-]$; since $V_\tau$ is
+supported on $T=T^+\cup T^-$, the charge of $z$ becomes
+$\sum_\tau[\operatorname{low}T_\tau\in T^-_\tau]V_\tau(z)-\sum_\tau V_\tau|_{T^-_\tau}(z)$, and $V$ says
+that $\beta_z$ plus the charge vanishes for every $z$.
+\end{proof}
+
+This is the charge rule summed over each group; pair traces, $|T|=2$, give the mixed graphs of the
+earlier sections, and a two-way arc is a $V_\tau$ with full support on its pair. It is also the
+reflected case of Proposition~\ref{gb:prop:SO}, with one class per support, where
+$M^S_t=[\pi(t)=-]\,V$.
+
+\paragraph{Switches.}
+On a triple $\{a,b,c\}$, the normals $w_1=(2,-1,-1)$ and $w_2=(3,-2,-1)$, with coefficients $-3$ and
+$2$, form a visible class with sign pattern $(+,-,-)$ and merged vector $-3w_1+2w_2=e_c-e_b$. A
+\emph{switch} with $r$ leaves consists of $r$ such classes on triples $\{a,b,c_j\}\subseteq W'$,
+$j=1,\dots,r$, with $\beta\equiv0$.
+
+\begin{proposition}[switches]\label{gb:prop:switch}\status{proved, refereed}
+\begin{enumerate}[label=(\alph*)]
+\item A switch with $r$ leaves has $\varphi=\tfrac12+\tfrac1{(r+1)(r+2)}$, and two disjoint switches
+  have the product of their values.
+\item Let $K$ consist of two switches, on $\{a_1,b_1,c_j\}$ and on $\{a_2,b_2,c_j\}$, sharing the
+  leaves $c_1,\dots,c_r$, with $r\ge2$. Then $K$ is connected, $\min_he(K-h)=r$, and $\varphi(K)\ge1/4$.
+  So the hub-robust bound~\eqref{gb:eq:Phipp} fails once traces have size $3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Here $T^+=\{a\}$, $T^-=\{b,c_j\}$ and $V_\tau=e_{c_j}-e_b$. By
+Proposition~\ref{gb:prop:vector}, $a$ is charged $V_\tau(a)=0$, and when $a$ is the lowest element
+of $\{a,b,c_j\}$, $c_j$ is charged $-1$ and $b$ is charged $+1$. So the order is valid if and only if
+no $j$ has $a$ lowest in $\{a,b,c_j\}$, that is, if and only if $b$ lies below $a$, or every $c_j$
+lies below $a$. The first event has probability $\tfrac12$. The second, given that $a$ lies below
+$b$, says that $a$ and $b$ are the two highest of the $r+2$ elements with $b$ on top, which has
+probability $1/((r+1)(r+2))$. Disjoint switches involve disjoint elements, so their events are
+independent.
+
+(b) $K$ is connected through the shared leaves. It has $2r$ traces. Removing $a_1$ or $b_1$ (or
+$a_2$ or $b_2$) leaves $r$ traces, and removing a leaf leaves $2r-2\ge r$. By~(a), the order is valid
+whenever $b_1$ lies below $a_1$ and $b_2$ lies below $a_2$, which has probability $1/4$. The bound
+\eqref{gb:eq:Phipp} would give $\varphi(K)\le C_0/(1+r)$, which fails for large $r$.
+\end{proof}
+
+The value in (a) was also checked for $r\le5$ directly from gradients and the statuses of
+Lemma~RL, without using the charge rule, and for two disjoint switches for $r\le2$; the referee
+recomputed it from $G(p)=0$ at exact reverse-lexicographic points (exact computation, not
+archived). For the configuration of (b), the exact values of $\varphi$ are $7/15$, $7/20$ and $43/140$
+for $r=1,2,3$, obtained independently by the referee and by a direct count of orders.
+
+Pair traces are special: there Lemma~LO$_2$ makes two in-hubs cost $1/r$, while two switches cost
+only a constant. The mechanism is that once $b$ lies below $a$, every condition through the pair
+$\{a,b\}$ is met at once. A switch is a one-class object, so Proposition~\ref{gb:prop:switch} also
+applies to $(\mathrm C''_{\mathrm{gen},k})$.
+
+\begin{remark}[why switches need not hurt the anti-concentration target]\label{gb:rem:slack}\status{heuristic}
+Let the current level have $m$ elements. A class of support $3$ lies inside $U$ with probability at
+most $(k/m)^3$, one factor of $m$ below a pair. A switch has codegree at most $m$, so $p$ disjoint
+switches contribute $O(p\,2^{-p}/m^2)$ to $F$. For classes of support $3$ alone one expects
+$F\lesssim(k/m)^3\,e_3\,\sup_U\varphi(\Gamma-U)$, where $e_3$ is the number of visible $3$-classes,
+so $\varphi\lesssim Lm/e_3$ would suffice: anti-concentration at the scale of the average degree,
+not of $e_3$.
+\end{remark}
+
+\begin{problem}[structural anti-concentration]\label{gb:prob:struct}\status{open}
+Show that if $\varphi_\beta(K)=\lambda$, then all but $O(L^c/\lambda)$ visible traces meet some set $H$
+of $O(L)$ vertices, where $L=\log(e/\lambda)$.
+\end{problem}
+
+Switches show that $|H|\asymp L$ can be needed; for pair traces $|H|=1$ suffices, by
+Theorem~$\Phi'''_{\log}$. A hub argument with $O(L)$ hubs would then pay $O(kL/m)$ for the event
+$H\cap U\ne\emptyset$.
+
+\paragraph{Conditional independence.}
+The next lemma provides, for objects of every size, the independence that the lemmas on pair
+traces use. Realise the order of $W'$ by i.i.d.\ uniform labels $\xi_z$; lower
+labels are lower elements.
+
+\begin{lemma}[conditional independence]\label{gb:lem:CI}\status{proved, refereed}
+Fix $U$ and the functions $g_T$ of~\eqref{gb:eq:gT}. Let $B\subseteq W'$ meet every $T$ with
+non-constant $g_T$ in at most one element, and condition on the labels outside $B$. Then
+\[
+\sum_Tg_T(\operatorname{low}T)=\mathrm{const}+\sum_{z\in B}Y_z(\xi_z),\qquad
+Y_z(s)=\sum_{T\ni z}[s<\theta_T]\,\bigl(g_T(z)-g_T(m_T)\bigr),
+\]
+where $\theta_T$ is the least label on $T\setminus z$ and $m_T$ is its element, and the $Y_z$ are
+independent. The same holds for the projections $(g_T)_I$ to any set $I$ of coordinates, with $B$
+required to meet only those $T$ whose projection is non-constant. Consequently, with
+$\varphi=\Pr(V\mid U)$:
+\begin{enumerate}[label=(\arabic*)]
+\item $\varphi\le\E\bigl[\min\bigl(1,C_{\mathrm{KR}}\bigl(\sum_{z\in B}(1-\mathcal Q(Y_z))\bigr)^{-1/2}\bigr)\bigr]$,
+  where $\mathcal Q(Y)$ is the largest atom of $Y$ and $C_{\mathrm{KR}}$ is an absolute constant;
+\item if each $Y_z$ has a private coordinate $i_z$, used by no other $Y_{z'}$, then
+  $\varphi\le\E\bigl[\prod_{z\in B}\mathcal Q\bigl((Y_z)_{i_z}\bigr)\bigr]$;
+\item $1-\mathcal Q(Y_z)\ge\min(\ell^-,\ell^+)$ whenever some $x$ has nonzero jump
+  $J_x=\sum_{T:\ m_T=x}\bigl(g_T(z)-g_T(x)\bigr)$, where $\ell^\mp$ are the gaps between $\xi_x$ and the
+  neighbouring thresholds $\theta_T$ just below and just above it.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A $T$ with constant $g_T$ contributes a constant. A $T$ with non-constant $g_T$ that misses $B$ has
+$\operatorname{low}T$ determined by the labels outside $B$. A $T$ that meets $B$ in $z$ has
+$\operatorname{low}T=z$ if $\xi_z<\theta_T$ and $\operatorname{low}T=m_T$ otherwise, which gives the
+formula. Given the conditioning, $Y_z$ is a function of $\xi_z$ alone, so the $Y_z$ are independent.
+Since $V$ implies the projected equation, the bounds may be applied to projections.
+(1) $V$ says that $\sum_zY_z$ equals a fixed vector. Each $Y_z$ takes finitely many values. Apply
+the Kolmogorov--Rogozin inequality to $\langle\vartheta,Y_z\rangle$ for a generic $\vartheta$, with an
+interval length smaller than every spacing between atoms, and take expectations over the
+conditioning.
+(2) The coordinate $i_z$ of $\sum_{z'}Y_{z'}$ is $(Y_z)_{i_z}$ plus a constant, so $V$ fixes each
+$(Y_z)_{i_z}$, and independence gives the product.
+(3) $Y_z$ is a step function of $s$ that jumps by $J_x$ when $s$ crosses $\xi_x$. If $J_x\ne0$, it
+takes different values on the two intervals adjacent to $\xi_x$, of lengths $\ell^-$ and $\ell^+$.
+\end{proof}
+
+What the lemma covers:
+\begin{itemize}[leftmargin=*]
+\item Lemma~LO$_1$ and the in-star are case~(1), with $B$ the in-neighbours. On a general graph,
+  LO$_1$ needs the projected form with $I=\{z\}$, since the in-neighbourhood may contain arcs.
+\item Lemma~E is case~(2), up to constants: the largest-atom bound gives $3/4$ per vertex, not $2/3$.
+\item Out-hubs and the switch are case~(2), with $B$ the leaves: given the hub labels, the leaves are
+  independent. The switch's leaves are degenerate exactly when $b$ lies below $a$.
+\item Lemma~W, Lemmas~LO$_2$ and LO$_t$ and Theorem~$\Phi'''_{\log}$ are not instances.
+\end{itemize}
+The lemma does not supply the structural step: once the hubs are fixed, finding a large $B$ whose
+$Y_z$ are non-degenerate.
+
+\subsection{Lexicographic and continuous points}\label{gb:ssec:lex}
+
+The reverse-lexicographic free class is large because a status is decided by a single element. We
+compare the other random points. A normal on $S$ is \emph{generic} if no proper nonempty subset sum
+$w(A)$ vanishes. The hyperplanes $\{w(A)=0\}$, $\emptyset\ne A\subsetneq S$, cut the zero-sum space on
+$S$ into \emph{resonance chambers}; generic normals in one chamber have the same subset-sum sign
+vector. For an object on $S$ with generic normals and $\emptyset\ne A\subsetneq S$ put
+\[
+D^S(A)=\sum_{\supp w=S,\ w(A)<0}a_w\,w,\qquad V^S=\sum_{\supp w=S}a_w\,w .
+\]
+Then $D^S(\{t\})=M^S_t$, and $D^S(A)+D^S(S\setminus A)=V^S$ because $w(S\setminus A)=-w(A)$. Near the
+cube vertex $-\ones_A$ the gradient of $N_S=\sum_{\supp w=S}a_w\sigma(\langle w,\cdot\rangle)$ is $D^S(A)$,
+and near $+\ones_A$ it is $D^S(S\setminus A)$.
+
+\begin{definition}[subset-null objects]\label{gb:def:subsetnull}
+An object on $S$ is \emph{subset-null} if $D^S(A)=c^S$ is the same vector for every nonempty proper
+$A\subseteq S$ (for non-generic normals, see \S\ref{gb:ssec:tied}). Every subset-null object is
+rev-lex-null, with the same $c^S$. Geometrically: rev-lex-null means that $\nabla N_S$ is the same
+near the $s$ points $-e_t$; subset-null means that it is the same near all $2^s-2$ nonconstant cube
+vertices $\pm\ones_A$.
+\end{definition}
+
+\begin{proposition}[objects free by themselves at lexicographic points]\label{gb:prop:lexfree}\status{proved, refereed}
+Let the normals of an object on $S$ be generic, and let $|S|\le\min(k+1,d-k)$, so that every
+nonempty proper $A\subseteq S$ occurs as $S\cap U$ for some $k$-face $U$, and $S\subseteq W'$ also
+occurs. Then the object, together with a linear part $\langle\mu,\cdot\rangle$,
+vanishes near every lexicographic flag point of every $k$-face if and only if it is subset-null and
+$\mu=-c^S$. In particular such objects lie in $\cN''$, and on $3$-supports they are exactly the null
+blocks.
+\end{proposition}
+
+\begin{proof}
+At a lexicographic point, by the sign rule and genericity, a normal $w$ with $\supp w=S$ is on if
+and only if $w_{\operatorname{high}(S)}>0$ when $S\subseteq W'$, and if and only if $w(A)>0$ when
+$S\cap U=A$ is nonempty and proper. So the active normals sum to
+$P^S_{\operatorname{high}(S)}=V^S-M^S_{\operatorname{high}(S)}$ in the first case, where
+$P^S_t=\sum_{w_t>0}a_ww$, and to $V^S-D^S(A)$ in the second. Vanishing near every lexicographic point
+means that the $W'$-part of the gradient vanishes:
+\begin{itemize}[leftmargin=*]
+\item[(i)] $(V^S-M^S_t+\mu)|_{W'}=0$ for every $t\in S$ and every $U$ with $S\subseteq W'$;
+\item[(ii)] $(V^S-D^S(A)+\mu)|_{W'}=0$ whenever $S\cap U=A$;
+\item[(iii)] $\mu|_{W'}=0$ whenever $S\subseteq U$.
+\end{itemize}
+Restricted to $S$, (i) gives $M^S\equiv c:=V^S+\mu|_S$; restricted to coordinates outside $S$, (i) and
+(ii) give that $\mu$ vanishes off $S$. Restricted to $S\setminus A$, (ii) gives $D^S(A)=c$ on
+$S\setminus A$. Apply this to $S\setminus A$ in place of $A$: $D^S(S\setminus A)=c$ on $A$, that is,
+$D^S(A)=V^S-c$ on $A$. The vector $D^S(A)$ has zero sum, so
+$0=c(S\setminus A)+(V^S-c)(A)=(V^S-2c)(A)$, using $c(S\setminus A)=-c(A)$. This holds for every
+nonempty proper $A$, in particular for singletons, so $V^S=2c$. Hence $D^S(A)=c$ on all of $S$, and
+$\mu=c-V^S=-c$. Conversely, if the object is subset-null and $\mu=-c^S$, then $V^S=2c^S$ and (i)--(iii)
+hold.
+
+On a $3$-support, orient the three classes $C_t$ ($t\in S$) so that $t$ is their only negative entry,
+with merged vectors $V_t$. Then $M_t=V_t$ and $V^S=\sum_tV_t$, so subset-null means $V_t=c$ for all $t$
+and $3c=2c$, that is, every class is null.
+\end{proof}
+
+Whether objects on different supports can cancel one another at lexicographic points is not
+settled. The cyclic-triple neuron of Theorem~\ref{gb:thm:Mpp} fails at lexicographic points: the
+active normals of $\widetilde N_T$ sum to $v$ or $2v$ according as $|T\cap U|\le1$ or $|T\cap U|=2$,
+while its linear part is $-2v$.
+
+On $4$-supports more survives, and the lexicographic free class is not inside $\cC'$
+(\status{computer-verified}; exact computation, not archived). Over generic normals with entries of
+absolute value at most $5$:
+\begin{itemize}[leftmargin=*]
+\item the null blocks grouped by sign pattern exceed the chamber-consistent ones (those whose normals
+  lie in one resonance chamber) by $27$ dimensions;
+\item the lex-free objects span $139$ dimensions, of which $130$ lie in the span of sign-pattern null
+  blocks; so $9$ dimensions lie outside $\cN$, and $9$ dimensions of sign-pattern null blocks are not
+  lex-free;
+\item the numbers are the same with entries at most $6$;
+\item an explicit object with $10$ normals has non-null groups for two partitions of type $2\mid2$,
+  so it lies outside $\cC'$ at every centre. Replicated over all $4$-subsets of $[7]$, it vanishes
+  near $25$ of $25$ lexicographic and $25$ of $25$ reverse-lexicographic flag points.
+\end{itemize}
+
+\begin{remark}[continuous points and near-null clusters]\label{gb:rem:clusters}\status{heuristic}
+At a point with $x_U=1$ and $x_W$ i.i.d.\ uniform on $(0,1)$, every hyperplane is crossed separately,
+and there is no probability-one free class. But near-null clusters may mix sign patterns and
+supports. On $(x,y,z)$ take
+\[
+w_1=(1,-1+\epsilon,-\epsilon),\quad w_2=(1-\epsilon,-1,\epsilon),\quad w_3=(1,-1,0),
+\]
+with coefficients $1$, $1$ and $-(2-\epsilon)$. The merged vector is $0$, and the cluster is nonzero
+only in wedges of angle $O(\epsilon)$, except at a face containing $\{x,y\}$ but not $z$, where it
+splits with $W'$-gradient $-\epsilon e_z$. Its germ at a face $U\supseteq\{x,y,z\}$ has non-null groups
+at the centres $x$ and $y$, so it lies outside $\cC'$. Take $N$ such clusters on distinct pairs. For
+$N\le cm^2/k^2$ the survival probability is bounded below by a constant, and the germ is non-cheap
+with probability about $N(k/m)^3$; for $N\asymp m^2/k^2$ this suggests $F\asymp k/m$, so that at
+continuous points the cheap class $\cC'$ would give no superlinear bound. A simulation with $30$
+clusters in $d=24$ and $\epsilon=10^{-6}$ gave survival $83/150$ for random $U$, against a probability
+of about $0.50$ that no cluster pair lies inside $U$, and $88/150$ given a cluster triple inside $U$;
+the referee's rerun gave $80/150$ and $97/150$ (exact computation, not archived). One simulation at
+one size cannot show a scaling. The cyclic triple itself fails at continuous points: $\widetilde N_T$
+is a nonzero piecewise-linear function of $x_T$, so it is nonzero on an open cone.
+\end{remark}
+
+\paragraph{The trade-off.}
+Theorem~R$_{\mathrm{hyp}}$ needs statuses that are decided by the lowest element: that is what makes
+the top-down reading causal. With that rule, Proposition~\ref{gb:prop:SO} makes every rev-lex-null
+object free, and Lemma~\ref{gb:lem:LI} shows that, for supports of size at most $d-k$, nothing else
+is. So, in the bounded-support model, the reverse-lexicographic route needs (L) for $\cC''$, up to
+the loophole of Remark~\ref{gb:rem:Cmax}. The other two models have no proved chain rule; at
+lexicographic points the free objects are not inside $\cC'$, and at continuous points there is no
+probability-one free class and the high-probability survivors are not inside $\cC'$.
+
+\subsection{Tied flag points}\label{gb:ssec:tied}
+
+Tied flag points let every level of the flag below $U$ hold several elements, so that a status is
+decided by a \emph{sum}. This keeps causality block by block, and shrinks the free class, for
+supports of size at most $d-k$, to the subset-null objects.
+
+\begin{definition}[tied flag points]\label{gb:def:tied}
+A \emph{tied flag} of $U$ is an ordered partition of $W=[d]\setminus U$ into blocks $B_0$ (just below
+$U$), $B_1,\dots$, together with an internal order of each block. Put
+$F_j=U\cup B_0\cup\dots\cup B_{j-1}$ and
+\[
+p=\sum_jt_j\ones_{F_j}+\sum_b\delta_b\,\eta^{(b)},\qquad t_{b-1}\ll\delta_b\ll t_b,
+\]
+where $\eta^{(b)}$, supported on $B_b$, is a reverse-lexicographic flag point of the internal order of
+$B_b$. The gap above block $b$ is $t_b$, so the spread inside a block is smaller than the gap above
+it and larger than the gap above that. A tied flag is \emph{untied} if every block has one element;
+then $p$ is a reverse-lexicographic point.
+\end{definition}
+
+\begin{lemma}[status rule at tied points]\label{gb:lem:RLt}\status{proved, refereed}
+Let $w$ be a zero-sum normal with $\supp w=S\not\subseteq U$. Let $B$ be the lowest block meeting $S$
+and $A=S\cap B$. Then $w$ is on at $p$ if and only if $w(A)<0$, or $w(A)=0$ and $w_a<0$, where $a$ is
+the internally lowest element of $A$.
+\end{lemma}
+
+\begin{proof}
+Let $B=B_b$. Then $w(F_j)=0$ for $j>b$, since $F_j\supseteq S$, and $w(F_b)=w(S)-w(A)=-w(A)$. So the
+leading term of $\langle w,p\rangle$ is $-t_bw(A)$. If $w(A)=0$, the next term is
+$\delta_b\langle w_A,\eta^{(b)}\rangle$: every other term is $O(t_{b-1})$ or $O(\delta_{b'})$ with $b'<b$, and
+blocks below $B_b$ do not meet $S$. The restriction $w_A$ is zero-sum and nonzero, so by Lemma~RL
+applied inside $B$ it has the sign of $-w_a$.
+\end{proof}
+
+The rule was confirmed against exact difference quotients for $200$ random neurons with supports of
+size $2$ to $4$, including degenerate normals with $w(A)=0$, and by the referee with a genuine
+internal reverse-lexicographic point on $28218$ normals, $3308$ of them with $w(A)=0$ (exact
+computation, not archived).
+\begin{itemize}[leftmargin=*]
+\item \emph{Causality.} The status of $w$ is decided by its lowest block, so the top-down reading of
+  Theorem~R$_{\mathrm{hyp}}$ is causal block by block: blocks are revealed from the bottom, and
+  removing a block decides the normals whose lowest block it is. It is not causal element by element:
+  revealing $y$ before $x$ cannot decide a normal whose status depends on $w_x+w_y$. The paper's
+  top-down chain rule needs element-by-element causality, so it does not transfer as it stands.
+\item \emph{Braid normals.} For $e_a-e_b$ the rule reduces to the order of $a$ and $b$ in the refined
+  order (blocks from the bottom, each in its internal order). If the refined order is uniform and
+  independent of the cut into blocks, then every braid neuron has the same statuses, the same $V$ and
+  the same germ as in the braid model, so all results for braid first layers hold verbatim at tied
+  flag points.
+\end{itemize}
+
+For an object on $S$ and nonempty $A\subseteq S$, let $D^S(A)$ be the sum of $a_ww$ over the normals
+with $\supp w=S$ that are on when $A$ is the lowest part of $S$, in the sense of
+Lemma~\ref{gb:lem:RLt}. For generic normals this is the $D^S(A)$ of \S\ref{gb:ssec:lex}; in general it
+also depends on the internal order of $A$ (\emph{refined statuses}). As in
+Proposition~\ref{gb:prop:SO},
+\begin{equation}\label{gb:eq:Vtied}
+V\iff\sum_{S\not\subseteq U}D^S(A_S)\big|_{W'}+\lambda|_{W'}=0,\qquad A_S=S\cap(\text{lowest block meeting }S\setminus U).
+\end{equation}
+An object is \emph{subset-null} if $D^S(A)=c^S$ for every nonempty proper $A\subseteq S$, refined
+statuses included.
+
+\begin{lemma}[lowest parts are independent]\label{gb:lem:LIt}\status{proved, refereed}
+Let $\mathcal T$ be a family of distinct subsets of a finite set $W$, each with at least two
+elements, and let $g_T(A)$ be functions of the nonempty $A\subseteq T$ and of the internal order of
+$A$. If $\sum_Tg_T(A_T)$, with $A_T$ the part of $T$ in the lowest block meeting $T$, is the same for
+every tied flag of $W$, then every $g_T$ is constant.
+\end{lemma}
+
+\begin{proof}
+This is the proof of Lemma~\ref{gb:lem:LI}, with ``$a$ is lowest'' read as ``$\{a\}$ is the lowest
+block''. In the step for $T=W$, the lowest block can be any nonempty subset of $W$, with any internal
+order.
+\end{proof}
+
+\begin{theorem}[Theorem F$_{\mathrm t}$: the free class at tied flag points]\label{gb:thm:Ft}\status{proved, refereed}
+Suppose that every first-layer support of $G$ has size at most $d-k$. Then $G$ vanishes near every
+tied flag point of every $k$-face if and only if every object is subset-null and
+$G=\sum_S\widetilde N_S$, with $\widetilde N_S=\sum_{\supp w=S}a_w\sigma(\langle w,\cdot\rangle)-\langle c^S,\cdot\rangle$.
+\end{theorem}
+
+\begin{proof}
+The proof is that of Theorem~\ref{gb:thm:F}, with~\eqref{gb:eq:Vtied} in place of
+Proposition~\ref{gb:prop:SO} and Lemma~\ref{gb:lem:LIt} in place of Lemma~\ref{gb:lem:LI}. Take $U$ disjoint from $S$. An object on
+$S'\supsetneq S$ with $S'\setminus U=S$ has $A_{S'}=A_S$, so by induction it contributes the constant
+$c^{S'}$. Hence $D^S(A)$ is constant over all nonempty $A\subseteq S$, refined statuses included.
+When all of $S$ lies in one block, $w(S)=0$ for every normal, and the internal rule gives
+$D^S(S)=M^S_{\operatorname{low}}=D^S(\{\operatorname{low}\})$; so that case is implied by the
+singletons, and only proper $A$ need to be imposed. The linear part is determined as before.
+\end{proof}
+
+The statement is deterministic. For a probability-one reading, every tied flag must occur with
+positive probability.
+
+\begin{proposition}[structure of subset-null objects]\label{gb:prop:SN}
+\begin{enumerate}[label=(\arabic*)]
+\item \status{proved, refereed} For generic normals and $|S|\le\min(k+1,d-k)$, the subset-null objects
+  are exactly the objects that are free by themselves at lexicographic points
+  (Proposition~\ref{gb:prop:lexfree}).
+\item \status{proved, refereed} A subset-null object has
+  $M^S\equiv c$ and $V^S=2c$, that is, $P^S\equiv M^S$: the gradients near $+e_t$ and $-e_t$ agree. For the
+  merged vectors of the sign patterns this is one vector condition beyond rev-lex-null.
+  \status{computer-verified} Conversely, every configuration of merged vectors of sign patterns with $M\equiv c$ and $V=2c$ refines to a
+  subset-null object; this was checked from all resonance chambers for $s=3,4,5$.
+\item \status{proved, refereed} On $3$-supports the subset-null objects are exactly the null blocks,
+  since there the sign patterns are the resonance chambers. A cyclic triple has $M\equiv2v$ but $V=3v$,
+  so it violates $V=2c$. On any $3$-support, $D(\{a,b\})=P_c$ because $w(\{a,b\})=-w_c$; so at a tied
+  point where the lowest part of $T=S\setminus U$ is a tied pair $\{a,b\}$, a cyclic triple contributes
+  $P_c=v$ instead of $M=2v$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) is Proposition~\ref{gb:prop:lexfree}. For the necessity in (2): $D^S(\{t\})=M^S_t$, and
+$D^S(S\setminus t)=P^S_t$ for generic normals; subset-null gives $M^S_t=P^S_t=c$, and $V^S=M^S_t+P^S_t=2c$.
+(3) follows from the computation at the end of the proof of Proposition~\ref{gb:prop:lexfree}; for the
+cyclic triple, $V=v+v+v$ and $P_c$ is the merged vector of the class centred at $c$.
+\end{proof}
+
+\paragraph{Dimensions.} \status{computer-verified} The scalar dimensions (dimensions divided by
+$s-1$, the dimension of the space of merged vectors) are as follows. Modulo sign-pattern null blocks,
+the subset-null configurations of (2) have scalar dimension $2^{s-1}-s-1=0,3,10$ and the rev-lex-null
+ones $2^{s-1}-s=1,4,11$, for $s=3,4,5$. Per support, and counted modulo the null blocks that lie in a
+single resonance chamber (which belong to both classes), subset-null objects and sign-pattern null
+blocks have the same scalar dimension, $0$, $9$ and $170$ for $s=3,4,5$, with intersections of scalar
+dimension $0$, $6$ and $160$ (generic normals; exact computation, not archived, confirmed by the
+referee). So each class has $0$, $9$ and $40$ dimensions outside the other, and for $s\ge4$ the two
+classes are incomparable. Beyond their intersection with null blocks, subset-null objects give $85$
+dimensions in $\R^5$, against $124$ for rev-lex-null objects. At $s=4$, the $27$ dimensions of
+sign-pattern null blocks beyond the chamber-consistent ones split into $18$ subset-null and $9$ not.
+
+The following were confirmed by exact computation (not archived). The cyclic-triple neuron of
+Theorem~\ref{gb:thm:Mpp}, at tied points with blocks of size at most $2$, vanishes exactly when no
+triple has a tied pair as its lowest part, in agreement with Proposition~\ref{gb:prop:SN}(3) at
+$120$ of $120$ points. The $10$-normal subset-null object of \S\ref{gb:ssec:lex}, replicated over the
+$4$-subsets of $[7]$, vanishes near $30$ of $30$ tied points with blocks of size at most $3$. A
+chamber-consistent null block vanishes near $30$ of $30$ tied points; a sign-pattern null block that
+spreads over two resonance chambers vanishes near $8$ of $30$.
+
+\paragraph{What ties cost.}
+Tied points kill rev-lex-null objects only through ties, and a fixed pair is rarely tied. Let the
+tie law be drawn given $U$ and be exchangeable on $W$, and let $\rho$ bound the conditional
+probability, given $U$, that two given elements of $W$ share a block. Let $\mathcal S_U$ be the class
+of functions $H+N$ with $H$ a generalized star or linear on $\R^U$ and $N$ a sum of subset-null
+objects inside $U$.
+
+\begin{proposition}[sparse cyclic configurations]\label{gb:prop:rate}\status{proved, refereed}
+Let $X\subseteq[d]$ with $|X|=x$, and let $G=\sum_{T\subseteq X,\ |T|=3}\widetilde N_T$ be the
+cyclic-triple neuron on the triples of $X$, with every $v_T\ne0$. At random tied flag points of
+random $k$-faces,
+\[
+F(G)\ge\Pr\bigl(|U\cap X|\ge3\bigr)\,\bigl(1-x^2\rho\bigr),
+\]
+and the germ lies outside $\mathcal S_U$; indeed it lies outside every class whose objects on
+$3$-supports are generalized-star classes and null blocks. In particular, for $k\ge3$ and $x=\lfloor(2\rho)^{-1/2}\rfloor$
+with $3\le x\le d/k$, $F(G)\ge c\,k^3d^{-3}\rho^{-3/2}$.
+\end{proposition}
+
+\begin{proof}
+If some triple of $X$ lies in $U$, the germ contains $\widetilde N_T$, whose non-null groups have
+three different centres. A generalized star absorbs at most one of them, and the other objects of a
+cheap germ on $3$-supports are null blocks. By the uniqueness of $\ROh$ representations the germ is not
+cheap. This holds on $\{|U\cap X|\ge3\}$ whether or not $V$ holds, since the objects inside $U$ do not
+depend on the flag. If no block contains two elements of $X\setminus U$, then every triple $T$ that meets
+$W'$ in at least two elements has a singleton lowest part, and contributes $M^T_{\operatorname{low}}=2v_T$,
+as at reverse-lexicographic points; so
+$V$ holds by~\eqref{gb:eq:Vtied} and the proof of Theorem~\ref{gb:thm:F}. By the union bound, the
+probability, given $U$, that some block contains two elements of $X\setminus U$ is at most
+$\binom x2\rho\le x^2\rho$. For the last claim, $x^2\rho\le\frac12$, and
+$\Pr(|U\cap X|\ge3)\ge c\,(kx/d)^3$ when $kx\le d$.
+\end{proof}
+
+Consequences:
+\begin{itemize}[leftmargin=*]
+\item If the blocks are cut from a uniform order, each gap being tied independently with probability
+  $q<1$, then $\rho\le2q/((1-q)(d-k-1))$. Taking $x\asymp\sqrt d$ gives $F\gtrsim c(q)k^3d^{-3/2}$ (for
+  $k\le\sqrt d$). So with bounded ties, (C) can hold at best at rate $d^{-3/2}$ for the subset-null cheap
+  class: the free class shrinks, but sparse cyclic configurations remain \emph{nearly} free.
+\item (C) at rate $d^{-2}$ with cheap class $\mathcal S$ therefore needs $\rho\ge c(k,C)\,d^{-2/3}$. For an
+  exchangeable law this implies $\E\sum_b|B_b|^2\gtrsim d^{4/3}$; examples are blocks of size $\asymp d^{1/3}$,
+  or a single block of size $d^{2/3}$.
+\item \emph{Higher-order ties} \status{proved, refereed}. This is due to the referee, with the same proof. On a
+  $(2j-1)$-support take the self-dual family $D(A)=c+[|A|\ge j]\,y$ with $y\neq0$. It is rev-lex-null
+  but not subset-null, lies outside $\mathcal S$ for every centre, and is killed only by a block that
+  holds at least $j$ elements of $X\setminus U$. Sparse configurations of such objects force
+  $\rho_j\gtrsim d^{-(j-1)+1/(2j-1)}$, where $\rho_j$ is the probability that $j$ given elements share a
+  block (for example $\rho_3\gtrsim d^{-9/5}$). Uniform blocks of size $d^\beta$ need
+  $\beta\ge1/((j-1)(2j-1))$, which binds at $j=2$; both examples above satisfy every such condition.
+  Realizability of the family follows from the span result below for $2j-1\le7$.
+\item Braid neurons are unaffected. The obstruction found here involves only objects that are
+  rev-lex-null but not subset-null. Rates for other non-free neurons at tied points have not been
+  analysed, and a version of Theorem~R$_{\mathrm{hyp}}$ with blocks is open.
+\item At reverse-lexicographic points, where $\rho=0$, the cyclic neuron on all triples has $F=1$ for
+  $k\ge3$ (some triple always lies in $U$), unless the cheap class contains $\widetilde N_T$; this is
+  Corollary~\ref{gb:cor:Cprime}.
+\end{itemize}
+
+\paragraph{Unbounded supports at tied points.}
+Theorem~\ref{gb:thm:Ft} needs supports of size at most $d-k$, as Theorem~\ref{gb:thm:F} does.
+\begin{itemize}[leftmargin=*]
+\item The star sums of Proposition~\ref{gb:prop:starsum} survive exactly at the untied flags: with
+  $(d,k)=(6,3)$, the integer example survives at $120$ of all $480$ tied flags, exactly the untied ones
+  (referee, enumerating every flag). A tie changes the statuses of the star normals whose support
+  meets the lowest block of $T=S\setminus U$ in two or more elements; with these statuses the
+  computed $g_T$ matches the gradient at $480$ of $480$ flags.
+\item Large supports can still compensate for germs. The question is which configurations of objects
+  inside a fixed face extend to a neuron that vanishes near every tied flag point. It was computed
+  with the families $(D^S(A))_A$ as variables, which is exact by Lemma~\ref{gb:lem:LIt}.
+  \begin{itemize}
+  \item Generic normals realize exactly the self-dual families $D(A)+D(S\setminus A)=V$: the chamber
+    indicators span the self-dual functions for $s\le7$. Their dimension is $2^{s-1}(s-1)=2,8,24,64,160$
+    for $s=2,\dots,6$.
+  \item Non-generic normals have order-dependent refined statuses and realize strictly more families:
+    the span of $\mathrm{st}_w\otimes w$, where $\mathrm{st}_w$ is the vector of statuses of $w$, has
+    dimension $2,8,36,184,660$ for $s=2,\dots,6$ (referee; stable as the entry bound grows).
+  \end{itemize}
+  Ranks were taken modulo $p=2^{31}-1$; at $(6,3)$ they agree with exact integer ranks (exact
+  computation, not archived). The results, counted modulo subset-null objects, are in
+  Table~\ref{gb:tab:tied}.
+\end{itemize}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccccc}
+\toprule
+$(d,k)$ & supports & tied, generic & tied, all normals & rev.-lex. & rev-lex-null mod subset-null\\
+\midrule
+$(5,2)$ & all & $0$ of $1$ & $1$ of $1$ & & $0$\\
+$(6,2)$ & all & $0$ of $1$ & $1$ of $1$ & & $0$\\
+$(7,2)$ & all & $0$ of $1$ & & & $0$\\
+$(5,3)$ & all & $6$ of $9$ & $9$ of $9$ & & $2$\\
+$(6,3)$ & $\le3$ & $0$ of $9$ & & & $2$\\
+$(6,3)$ & all & $2$ of $9$ & $9$ of $9$ & $9$ of $9$ & $2$\\
+$(7,3)$ & all & $2$ of $9$ & & & $2$\\
+$(7,4)$ & $\le3$ & $0$ of $30$ & & & $8$\\
+$(7,4)$ & all & $29$ of $51$ & & & $20$\\
+\bottomrule
+\end{tabular}
+\caption{Dimension of the configurations of objects inside a fixed $k$-face, modulo subset-null
+objects, that extend to a neuron vanishing near every tied flag point (columns 3--4) or every
+reverse-lexicographic flag point (column 5), out of the total dimension; the last column is the
+dimension of rev-lex-null objects modulo subset-null ones. Blank entries were not computed. Exact
+computation, not archived; ranks modulo $2^{31}-1$ except at $(6,3)$.}
+\label{gb:tab:tied}
+\end{table}
+
+\begin{itemize}[leftmargin=*]
+\item With generic normals, the free part at $(6,3)$ and $(7,3)$ is exactly the cyclic direction on the
+  $3$-support inside $U$ ($M\equiv0$, $V\ne0$); at $(7,4)$ it exceeds even the rev-lex-null objects.
+\item With all normals it is full at $(5,2)$, $(6,2)$, $(5,3)$ and $(6,3)$. An explicit witness, due to
+  the referee and re-verified independently: the braid triangle
+  $\sigma(x_0-x_1)+\sigma(x_1-x_2)+\sigma(x_2-x_0)$ inside $U_0=\{0,1,2\}$ lies outside $\cC'$, $\cC''$ and
+  $\mathcal S$, because no centre covers all three edges and $2$-supports carry no null blocks and no
+  rev-lex-null objects. Over $\mathbb Q$ it extends to a neuron on $\R^6$ with $475$ normals, of
+  supports of size at most $5$ and $276$ of them non-generic, that vanishes near all $480$ tied flag
+  points of all $3$-faces. The re-verification used two scale ratios, $10^4$ and $10^6$, in exact
+  integers, found $480$ of $480$, and found no $\langle w,p\rangle=0$ (exact computation, not archived). At
+  $(5,2)$ a single $\sigma(x_0-x_1)$ extends in the same way ($240$ of $240$; referee). Summing permuted
+  copies with generic coefficients, as in Remark~\ref{gb:rem:F}, gives survival with probability $1$
+  and a non-cheap germ at every face.
+\end{itemize}
+So without a support bound, tied points restrict germs no more than reverse-lexicographic points
+do, in every case computed.
+
+\subsection{The two routes in the bounded-support model}\label{gb:ssec:routes}
+
+Both routes below assume that every first-layer normal has support of size at most $s_0$.
+\begin{itemize}[leftmargin=*]
+\item[(A)] \emph{Reverse-lexicographic points, cheap class $\cC''$.} Theorem~R$_{\mathrm{hyp}}$ holds as
+  proved (Proposition~\ref{gb:prop:reduction}), and the levels $m<s_0+k$ of the chain cost at most
+  $(s_0+k)^2/(d(d-1))$. Needed: $(\mathrm L''_{\mathrm{gen},k})$, and $(\mathrm C''_{\mathrm{gen},k})$ as
+  an anti-concentration statement for objects.
+\item[(B)] \emph{Heavily tied flag points, cheap class $\mathcal S$.} Since $\mathcal S_U\subsetneq\cC''_U$,
+  the statement $(\mathrm L^{\mathcal S}_{\mathrm{gen},k})$, defined like $(\mathrm L''_{\mathrm{gen},k})$
+  with $\mathcal S$ in place of $\cC''$, is implied by $(\mathrm L''_{\mathrm{gen},k})$. On objects with
+  $3$-supports, $\mathcal S$ and $\cC'$ agree; for $s\ge4$ they are incomparable
+  (Proposition~\ref{gb:prop:SN}), and no implication between $(\mathrm L^{\mathcal S}_{\mathrm{gen},k})$
+  and $(\mathrm L'_{\mathrm{gen},k})$ is known. Braid results transfer verbatim, and the status rule is
+  causal block by block. Open: a version of Theorem~R$_{\mathrm{hyp}}$ with blocks of size $\asymp d^{1/3}$.
+  The counting factors $(1-b/s)$ of the top-down chain rule assume single-element levels; a block step
+  needs a new notion of blocked set, since removing a block can be valid when removing its elements one
+  at a time is not. The residual at the first bad level must also have the model's law on $m$ elements,
+  so the tie law must be hereditary, for example with block sizes depending on depth. Also open:
+  $(\mathrm C^{\mathcal S}_{\mathrm{gen},k})$, where the anti-concentration comes from the ties as well as
+  from the order.
+\end{itemize}
+Both routes end in a global question of the same kind. Route~(A) asks whether $\sigma$ of generalized
+stars and rev-lex-null objects can form $\MAX_k$; route~(B) asks the same for subset-null objects,
+which differ from the sign-pattern null blocks by $0$, $9$ and $40$ dimensions in each direction on $3$-,
+$4$- and $5$-supports.
+
+\section{Defect data and certificates for \texorpdfstring{$(\mathrm L_{\mathrm{gen}})$}{(L-gen)}}\label{gb:sec:defect}
+
+This section returns to $(\mathrm L_{\mathrm{gen}})$: $\MAX_5\notin\cW$. A proof by certificate would
+exhibit a linear functional that kills $\cW$ but not $\MAX_5$. Earlier sections ruled out four pure
+types of certificate: finite germ functionals (Theorem~\ref{gb:thm:N}), measures
+(Theorem~\ref{gb:thm:Np}), integrals of hyperplane jumps over countably many hyperplanes, and
+integrals of transverse germs along countably many $2$-planes (the proposition on codimension one
+and two, proved earlier for pure types). Here a single invariant, the \emph{defect data} along
+$2$-planes, puts every certificate into a normal form. Theorem~\ref{gb:thm:B} then rules out every
+certificate that sees only countably many $2$-planes, with arbitrary finitely additive weights,
+point masses at rays included; Theorem~\ref{gb:thm:BN} rules out the sums of such certificates with
+finite germ functionals. Like Theorems~N and~N$'$, these are density statements; none of them
+decides $(\mathrm L_{\mathrm{gen}})$.
+
+\subsection{Defect data on \texorpdfstring{$2$}{2}-planes}\label{gb:ssec:defect}
+
+Recall that $X=\R^5/\R\ones$ has dimension $4$ and that $\cF$ is the space of positively homogeneous
+continuous piecewise-linear functions on $X$. Its dual $X^*$ is the space of zero-sum vectors. A
+\emph{plane} is a $2$-dimensional linear subspace $P\subset X$; then $P^\perp\subset X^*$ is
+$2$-dimensional. Let $S$ be the unit sphere of $X$. For $f\in\cF$ and a hyperplane $H$, $J_H(f)$ is the
+jump of the normal derivative of $f$ across $H$; it is a piecewise constant function on $H$ and does
+not depend on the orientation of $H$.
+
+\begin{definition}[defect data]\label{gb:def:defect}
+Let $P\subset X$ be a plane and $f\in\cF$, and let $q\in P$ be \emph{generic}, that is, off finitely
+many lines of $P$ that depend on $f$.
+\begin{itemize}[leftmargin=*]
+\item Every kink hyperplane of $f$ through $q$ contains $P$. So near $q$, $f$ is a linear function
+  plus a function $h_q$ of the transverse coordinate $z\in X/P\cong\R^2$, and $h_q$ is a homogeneous
+  piecewise-linear function on $\R^2$ with kinks on finitely many half-lines.
+\item A hyperplane $H\supset P$ is a line $\ell_H$ through $0$ in $X/P$. Fix its two halves
+  $\ell_H^\pm$ once and for all, and put $D_{P,H}(f)(q)=j(\ell_H^+)-j(\ell_H^-)$, the difference of the
+  jumps of $h_q$ on the two halves.
+\item The \emph{defect data} of $f$ on $P$ at $q$ is $D_P(f)(q)=(D_{P,H}(f)(q))_{H\supset P}$.
+\end{itemize}
+\end{definition}
+
+A ReLU $\sigma(\langle n,\cdot\rangle)$ has equal jumps on the two halves of its line, so $D_P(f)(q)$ is
+exactly the part of $h_q$ that one-hidden-layer germs cannot produce. As $q$ moves, $D_P(f)$ is a step
+function on the circle $P\cap S$. Its values lie in the space $V_P$ of finitely supported vectors,
+indexed by the hyperplanes through $P$, that satisfy the balancing condition of two-dimensional germs,
+$\sum_HD_{P,H}\,n_H=0$, where $n_H$ is $\ell_H^+$ turned by a right angle. (Going once around the
+origin, the gradient of $h_q$ returns to its initial value; the jumps on $\ell_H^+$ and $\ell_H^-$ enter
+with opposite normals.)
+
+\begin{proposition}[D1]\label{gb:prop:D1}\status{proved, refereed}
+$f\in\ROh$ if and only if $D_P(f)=0$ for every plane $P$.
+\end{proposition}
+
+\begin{proof}
+($\Rightarrow$) $\sigma(\langle n,\cdot\rangle)$ has constant jump on its hyperplane.
+
+($\Leftarrow$) $J_H(f)$ is piecewise constant on the $3$-dimensional space $H$. Its pieces are
+separated by $2$-dimensional cones, each lying in a plane $P\subset H$, and the change of $J_H(f)$
+across such a cone, at its generic points $q$, is $D_{P,H}(f)(q)$: the two halves of $\ell_H$ are the
+two sides of $P$ in $H$ near $q$. If all the changes vanish, $J_H(f)$ extends to a locally constant
+function on $H$ minus the finitely many non-generic lines of these planes. A set of codimension $2$
+does not disconnect $H$, so $J_H(f)$ is a constant $c_H$. (The complement in $H$ of finitely many
+$2$-cones can be disconnected; it is the vanishing of the changes that removes the walls.) Then
+$f-\sum_Hc_H\sigma(\langle n_H,\cdot\rangle)$, with unit normals $n_H$, has no kinks, so it is linear.
+\end{proof}
+
+\begin{remark}[D2: polytopes]\label{gb:rem:D2}
+Let $Q$ be a polytope in the zero-sum hyperplane and $f=h_Q$ its support function. The germ of $f$ at
+$q$ is the support function of the face $Q^q$ of $Q$ in direction $q$. It has a defect only if
+$\dim Q^q=2$ and $P$ is the span of the normal cone of $Q^q$, and then $D_P(h_Q)(q)$ lists the
+edge-length asymmetries $\ell(n)-\ell(-n)$ of that polygon. Convexity gives $c_H=J_H(h_Q)\ge0$ in
+Proposition~\ref{gb:prop:D1}. So Proposition~\ref{gb:prop:D1} for polytopes is the classical fact that
+a polytope whose $2$-faces are all centrally symmetric is a zonotope.
+\end{remark}
+
+For a partition of $[5]$ into three blocks, the \emph{braid plane} is the set of points of $X$ that are
+constant on each block. There are $25$ braid planes: ten of type $(3,1,1)$, written
+$P_{abc}=\{x_a=x_b=x_c\}$, and fifteen of type $(2,2,1)$, written $P_{ab|cd}=\{x_a=x_b,\ x_c=x_d\}$.
+
+\begin{proposition}[D3: the defect data of $\MAX_5$]\label{gb:prop:D3}\status{proved, refereed}
+$\MAX_5-\frac15\sum_ix_i=h_{\Delta-c}$, where $\Delta$ is the simplex with vertices $e_i$ and $c$ is its
+centroid. Since $D$ ignores linear terms, we write $D_P(\MAX_5)$. The $2$-faces of $\Delta$ are
+triangles, so $D_P(\MAX_5)=0$ except on the ten planes $P_{abc}$, where
+\[
+D_{P_{abc}}(\MAX_5)=D(\MAX_3)\cdot\ones_{\tau_{abc}} .
+\]
+Here, with $\{d,f\}=[5]\setminus\{a,b,c\}$, $\tau_{abc}=\{x_a=x_b=x_c\ge x_d,x_f\}$ is one of the four
+sectors of $P_{abc}$ cut out by $x_d=x_a$ and $x_f=x_a$. It is the union of two of the six braid arcs
+of $P_{abc}$, and its angle in the quotient metric is $\arccos(-1/4)\approx104.5^\circ$. $D(\MAX_3)$
+has entries $\pm1$ on $H_{ab},H_{bc},H_{ac}$, when the jump across $H_{ab}=\{x_a=x_b\}$ is measured as
+the coefficient of $\sigma(\langle e_a-e_b,\cdot\rangle)$; with unit normals the entries are $\pm\sqrt2$, and
+the signs depend on the choice of halves.
+\end{proposition}
+
+\begin{proof}
+The germ of $h_{\Delta-c}$ at $q$ is the support function of the face of $\Delta$ on which $\langle\cdot,q\rangle$
+is maximal, that is, of the simplex on $\mathrm{Top}(q)$. By Remark~\ref{gb:rem:D2}, defects occur only
+at points $q$ whose face is a triangle, $\mathrm{Top}(q)=\{a,b,c\}$, and then $P$ is the span of the
+normal cone of that triangle, which is $P_{abc}$; the points of $P_{abc}$ with top set $\{a,b,c\}$ form
+the sector $\tau_{abc}$. There the transverse germ is $\MAX_3$ of the coordinates $a,b,c$, whose
+defect is $D(\MAX_3)$. The boundary rays of $\tau_{abc}$ have zero-sum representatives
+$\ones_{abcd}-\frac45\ones$ and $\ones_{abcf}-\frac45\ones$, with inner product $-\frac15$ and squared
+norms $\frac45$; so the angle is $\arccos(-1/4)$.
+\end{proof}
+
+The referee checked Proposition~\ref{gb:prop:D3} exactly on all $25$ braid planes: no defects on the
+fifteen planes of type $(2,2,1)$, nor off $\tau$ (exact computation, not archived).
+
+\begin{proposition}[D4: normal form of certificates]\label{gb:prop:D4}\status{proved, refereed}
+The map $f\mapsto(D_Pf)_P$ embeds $\cF/\ROh$ into the direct sum, over all planes $P$, of the spaces of
+step functions on $P\cap S$ with values in $V_P$. Consequently every linear functional $\Lambda$ on
+$\cF$ that kills $\ROh$ can be written as
+\[
+\Lambda(f)=\sum_P\langle\mu_P,D_P(f)\rangle,
+\]
+where each $\mu_P$ is a finitely additive, $V_P^*$-valued set function on the arcs of $P\cap S$ that
+vanishes on points. For each $f$ the sum is finite.
+\end{proposition}
+
+\begin{proof}
+The map is injective on $\cF/\ROh$ by Proposition~\ref{gb:prop:D1}, and $D_Pf\ne0$ for only finitely
+many $P$. A linear functional on the image extends to the whole direct sum; this uses a Hamel basis,
+hence the axiom of choice. A linear functional on the step functions with values in $V_P$ is given by
+a finitely additive $V_P^*$-valued set function on arcs.
+\end{proof}
+
+The normal form is not unique. We say that $\Lambda$ is \emph{supported on} a set $\cP$ of planes if
+$\Lambda(f)$ depends only on $(D_Pf)_{P\in\cP}$; equivalently, some normal form of $\Lambda$ has
+$\mu_P=0$ for every $P\notin\cP$.
+\begin{itemize}[leftmargin=*]
+\item The proposition on codimension two, proved earlier, is the case of countably many planes with
+  $\mu_P$ given by densities: by Proposition~\ref{gb:prop:D1} in dimension $2$, a functional of
+  two-dimensional germs that kills one-hidden-layer germs factors through $D$.
+\item Atoms of $\mu_P$ are one-sided, $\delta_{\rho\pm}$ at a ray $\rho$, and see the one-sided values
+  $D_P(f)(\rho\pm)$; the jump of $D_P$ across $\rho$ is seen by $\delta_{\rho+}-\delta_{\rho-}$. This is germ
+  data at $\rho$, but only along $P$.
+\item Finite germ functionals, measures and hyperplane-jump integrals are in general not supported on
+  countably many planes. Witnesses (due to the referee): a function pulled back from $X/P_0$ has defects
+  only on $P_0$ (at a generic point of another plane at most one kink hyperplane passes, and balancing
+  forces its defect to vanish), so a functional supported on a countable $\cP$ vanishes on all such
+  pullbacks with $P_0\notin\cP$. The germ functional
+  $\sum_{x\in\{u,v,-u-v\}}[f'(p;x)-f'(p;-x)]$ kills $\ROh$, because the odd part of an $\ROh$ germ is
+  linear, but it is nonzero on suitable pullbacks for an open set of planes $P_0\ni p$. A generic odd
+  measure with zero first moment kills $\ROh$ and is not supported on countably many planes. For the
+  codimension-one type with $\int\varphi_H=0$, a pullback from $P_0\subset H$ has $J_H=a,b$ on the two
+  halves of $H$, so $\Lambda=(a-b)\int_{\text{half}}\varphi_H$, which is nonzero for generic $P_0\subset H$.
+\end{itemize}
+
+\begin{lemma}[D5: where a neuron can have defects]\label{gb:lem:D5}\status{proved, refereed}
+Let $G=\sum_ka_k\sigma(\langle w_k,\cdot\rangle)$, let $P$ be a plane and $q\in P$ generic for $\sigma(G)$.
+Then $\langle w_k,q\rangle=0$ if and only if $w_k\perp P$, and $G(q)\neq0$ unless $G\equiv0$ near $q$ in $P$.
+Put $B=\{k:w_k\perp P\}$ (\emph{balanced} along $P$), $A_q=\{k:\langle w_k,q\rangle>0\}$ (\emph{active}) and
+$\ell_q=\sum_{k\in A_q}a_kw_k$. Then $D_P(\sigma(G))(q)\neq0$ only if both
+\begin{enumerate}[label=(\alph*)]
+\item $G\equiv0$ near $q$ in $P$, that is, $\ell_q\perp P$ (otherwise $\sigma(G)$ is $G$ or $0$ near
+  $q$), and
+\item the germ $\sigma\bigl(\ell_q+\sum_{k\in B}a_k\sigma(\langle w_k,\cdot\rangle)\bigr)$ has a defect.
+\end{enumerate}
+The germ in (b) has no defect if $B=\emptyset$; if $\ell_q=0$ and the $a_k$, $k\in B$, have one sign; or if
+$B=\{k\}$ and $\ell_q\in\R w_k$ (then it is a function of $\langle w_k,\cdot\rangle$ alone).
+\end{lemma}
+
+\begin{proof}
+A hyperplane $w_k^\perp$ through $q$ that does not contain $P$ meets $P$ in a line, which generic $q$
+avoids. Near $q$, $G(q+u)=G(q)+\langle\ell_q,u\rangle+\sum_{k\in B}a_k\sigma(\langle w_k,u\rangle)$. If $G(q)\ne0$,
+$\sigma(G)$ is $G$ or $0$ near $q$, whose germ is in $\ROh$. If $G(q)=0$ and $\ell_q\not\perp P$, then the
+zero set of $G$ in $P$ near $q$ is a line through $q$, which generic $q$ avoids. So a defect needs (a),
+and then the germ of $\sigma(G)$ is the one in (b). In the three listed cases that germ is $\sigma$ of a
+ReLU, a function of one sign (so its $\sigma$ is itself or $0$), or a homogeneous function of one
+variable, and these lie in $\ROh$.
+\end{proof}
+
+Consequently, a generalized star centred at $e$ has defects only on planes $P$ with
+$P^\perp\cap C_e\ne\{0\}$, where $C_e=\operatorname{cone}\{e_c-e_e:\ c\ne e\}$, since all its normals lie
+in $C_e$ and a defect needs $B\neq\emptyset$.
+\begin{itemize}[leftmargin=*]
+\item Call $P$ \emph{reachable from $e$} if $P^\perp\cap C_e\ne\{0\}$, and \emph{reachable} if it is reachable
+  from some centre.
+\item A braid plane is reachable from $e$ if and only if the block of $e$ has at least two elements: a
+  zero-sum vector is orthogonal to a braid plane if and only if it sums to zero on each block, and a
+  nonzero element of $C_e$ is negative only at $e$. For example, $P_{abc}$ is reachable from $a$, $b$ and
+  $c$, but not from $d$.
+\item An open set of planes is unreachable, since each $C_e\cap S^*$ is compact ($S^*$ the unit sphere of
+  $X^*$), so that reachability from $e$ is a closed condition. A rational witness, due to the referee:
+  $P=(\spn\{u,v\})^\perp$ with $u=(100,31,-81,-81,31)$ and $v=(0,95,59,-59,-95)$. Every nonzero element
+  of $P^\perp$ has at least two negative coordinates, so it lies in no $C_e$.
+\end{itemize}
+
+\subsection{Theorem B}\label{gb:ssec:B}
+
+\begin{theorem}[Theorem B]\label{gb:thm:B}\status{proved, refereed}
+Let $\cP$ be a countable set of planes in $X$. There are ten generalized-star neurons
+$\sigma(G_{abc})$, one for each triple $abc$, each centred in $abc$, with four inner terms and
+first-layer normals of support at most $3$, such that
+\[
+\MAX_5-\sum_{abc}\sigma(G_{abc})\ \text{has zero defect data on every plane of }\cP\text{ and on every braid plane.}
+\]
+Consequently, if a linear functional is supported on countably many planes and kills $\sigma(G)$ for
+every generalized star $G$, then it kills $\MAX_5$. (It kills $\ROh$ automatically, by
+Proposition~\ref{gb:prop:D1}.)
+\end{theorem}
+
+\emph{The test neuron.} Fix a triple and a centre $e$ in it; write the triple as $\{e,b,c\}$ and its
+complement as $\{d,f\}$. Put $y=x-x_e\ones$ and $n_i=e_i-e_e$, so that $\langle n_i,x\rangle=y_i$. For
+$\pi=(\alpha,\alpha',v_c,v_d,v'_c,v'_f)\in\R^6_{>0}$ let
+\[
+G_\pi=\sigma(y_c)-\sigma(y_b)+\alpha\,\sigma(v_cy_c+v_dy_d)+\alpha'\,\sigma(v'_cy_c+v'_fy_f).
+\]
+This is a generalized star at $e$ with normals $n_c$, $n_b$, $w=v_cn_c+v_dn_d$ and $w'=v'_cn_c+v'_fn_f$.
+Only $n_b$ has a negative coefficient.
+
+\begin{proof}
+\emph{Braid planes.} A braid plane is given by a partition of $[5]$ into three blocks. We have
+$n_i\perp P$ if and only if $i$ and $e$ share a block; $w\perp P$ if and only if $\{c,d,e\}$ is a block
+(a block containing $\{c,d,e\}$ and a fourth element would leave one element for two blocks); and
+$w'\perp P$ if and only if $\{c,e,f\}$ is a block. Let $q\in P$ be generic, with $G_\pi\equiv0$ near $q$
+in $P$ (otherwise there is no defect, by Lemma~\ref{gb:lem:D5}).
+\begin{itemize}[leftmargin=*]
+\item \emph{Case $\ell_q=0$.} By Lemma~\ref{gb:lem:D5}, a defect needs $n_b\in B$ together with a
+  positive term in $B$. If $n_b,n_c\in B$, then $\{e,b,c\}$ is a block, so $P=P_{ebc}$. The term $n_b$
+  together with $w$ or $w'$ in $B$ would need a block containing $\{b,c,d,e\}$ or $\{b,c,e,f\}$, which
+  no braid plane has. On $P_{ebc}$ we have $y_b=y_c=0$, so
+  $G_\pi=\alpha\sigma(v_dy_d)+\alpha'\sigma(v'_fy_f)$ there, which vanishes exactly on $\tau_{ebc}$. At a
+  point of $\tau_{ebc}$ the terms $w,w'$ are inactive, $n_b,n_c$ are balanced, and the germ is
+  \[
+  \sigma\bigl(\sigma(z_c-z_e)-\sigma(z_b-z_e)\bigr)=\max(z_e,z_b,z_c)-z_e-\sigma(z_b-z_e),
+  \]
+  whose defect is $D(\MAX_3)$.
+\item \emph{Case $\ell_q\ne0$.} Then $\sum_{k\in A_q}a_k\,w_k|_P=0$. Also $\langle\ell_q,q\rangle=G_\pi(q)=0$,
+  and $n_b$ is the only negative term, so $n_b\in A_q$. If $w$ or $w'$ is active, the equation is a
+  nontrivial affine equation in $(\alpha,\alpha')$, since an active $w$ has $w|_P\ne0$, whatever $v$ is.
+  There are finitely many such equations, one for each plane and each subset of
+  $\{n_c,n_b,w,w'\}$. Off their zero sets, $A_q\subseteq\{n_b,n_c\}$. Since $n_b|_P\ne0$, the sum vanishes
+  only if $A_q=\{n_b,n_c\}$ and $n_c-n_b\perp P$, so that $x_b=x_c>x_e$ on $P$ near $q$. Then $n_b$ and
+  $n_c$ are active, not balanced, and $w,w'$ are not balanced either, since $c$ and $e$ lie in
+  different blocks. So $B=\emptyset$, and there is no defect.
+\end{itemize}
+So for $\pi$ off a proper algebraic subset, the only braid-plane defect data of $\sigma(G_\pi)$ is
+$D(\MAX_3)\cdot\ones_{\tau_{ebc}}$ on $P_{ebc}$. The case $\ell_q=0$ needs no genericity.
+
+\emph{Non-braid planes.} Fix a non-braid plane $P$. If $D_P(\sigma(G_\pi))\ne0$, then $B\ne\emptyset$ by
+Lemma~\ref{gb:lem:D5}. The condition $w(\pi)\perp P$ is a proper algebraic condition on $\pi$: if it held
+for all $\pi$, then $n_c,n_d\perp P$, so $P\subseteq\{x_c=x_d=x_e\}$, that is, $P=P_{cde}$, a braid plane.
+The same holds for $w'$. Off these conditions, $B\subseteq\{n_b,n_c\}$, and $B$ is not both of them,
+since that would give $P=P_{ebc}$.
+\begin{itemize}[leftmargin=*]
+\item If $B=\{n_b\}$, then $A_q\subseteq\{n_c,w,w'\}$, all with positive coefficients, and
+  $\langle\ell_q,q\rangle=0$ forces $A_q=\emptyset$, with no genericity needed. So $\ell_q=0$, and a single
+  balanced term gives no defect.
+\item If $B=\{n_c\}$, genericity is really needed. Off a proper algebraic set (as above),
+  $A_q\subseteq\{n_b\}$. Since $n_b|_P\ne0$ (otherwise $n_b\in B$), $\ell_q\perp P$ forces $A_q=\emptyset$,
+  and again there is no defect.
+\end{itemize}
+For example (due to the referee, checked exactly), the plane
+$P=\{x_c=x_e,\ x_b-x_e=\kappa(x_d-x_e)\}$ with $\kappa>0$, $\kappa\ne1$, carries defects of
+$\sigma(G_\pi)$ if and only if $\alpha v_d=\kappa$: on $P$, $-\sigma(y_b)+\alpha\sigma(v_dy_d)=(\alpha v_d-\kappa)\sigma(y_d)$.
+So the bad set $Z_P\subseteq\R^6_{>0}$ of parameters for which $\sigma(G_\pi)$ has defects on $P$ is
+contained in a proper algebraic subset (it is itself only semialgebraic).
+
+\emph{Choice.} A countable union of proper algebraic subsets of $\R^6$ is Lebesgue-null. So $\pi$ can be
+chosen outside $Z_P$ for every non-braid $P\in\cP$ and outside the finitely many exceptional sets of the
+braid case. Do this for each triple independently. On $P_{abc}$ the ten neurons contribute
+$D(\MAX_3)\cdot\ones_{\tau_{abc}}$ (only the neuron of $abc$ has defects there), which equals
+$D_{P_{abc}}(\MAX_5)$ by Proposition~\ref{gb:prop:D3}. On the other braid planes and on the non-braid
+planes of $\cP$, neither side has defects.
+\end{proof}
+
+\begin{remark}[the braid exceptional set]\label{gb:rem:Bexc}\status{proved, refereed}
+The exceptional set of the braid case is exactly $\{\alpha v_d=1\}\cup\{\alpha'v'_f=1\}$; these add defects
+on $P_{ec|bd}$ and on $P_{ec|bf}$ respectively. On $P_{ec|bd}=\{x_e=x_c,\ x_b=x_d\}$, for instance,
+$y_d=y_b$, so $-\sigma(y_b)$ and $\alpha\sigma(v_dy_d)$ cancel when $\alpha v_d=1$. The other formal solutions
+are infeasible: either $n_c$ is forced to be active together with $n_b$, or the solution needs negative
+parameters (examples: $\alpha(v_c+v_d)=1$ on $P_{bcd}$, $\alpha v_c=1$ on $P_{bc|de}$, and
+$\alpha'v'_c=1$ on $P_{bc|ef}$). The referee confirmed this by enumerating every plane and every active
+set, with region feasibility, and by exact defect computations.
+\end{remark}
+
+\emph{Check} (exact computation, not archived). Take one test neuron, with parameters
+$\pi=(3/2,\,5/7,\,2,\,3,\,1/3,\,4/5)$. Its defect data was computed from the exact transverse germ at generic
+rational points of all $25$ braid planes (about $1500$ points per seed, three seeds). In every case it
+equals $D(\MAX_5)$ on $\tau_{012}$ and vanishes elsewhere. The jumps were extracted by finite
+differences and the candidate lines by sampling directions; the referee's symbolic computation agrees
+everywhere, and it also confirmed that $\MAX_5-\sum_{abc}\sigma(G_{abc})$, with random centres and
+random $\pi$, has zero defect data at $750$ braid-plane points and on $6$ non-braid planes. Integer
+parameters with $\alpha v_d=1$ or $\alpha'v'_f=1$ give extra defects on planes of type $(2,2,1)$, so the
+genericity clause is needed.
+
+\paragraph{The defect planes of the test neuron.} \status{computer-verified} Write the positive terms
+of $G_\pi$ as $y_c$, $w$, $w'$ (as linear forms), with coefficients $1$, $\alpha$, $\alpha'$. For each
+positive form $w_k$ and each subset $A'$ of the other two, consider the plane
+\[
+\Bigl\{w_k=0,\ y_b=\sum_{j\in A'}a_jw_j\Bigr\},
+\]
+which gives $3\times4=12$ planes. Exactly one of them is a braid plane, $P_{ebc}$ ($w_k=y_c$,
+$A'=\emptyset$); it carries the $\tau_{ebc}$ defect. The planes with $A'=\emptyset$ come from two normals
+orthogonal to $P$ with mixed signs ($B=\{n_b,w_k\}$, $\ell_q=0$), the others from the mechanism
+$\ell_q\neq0$ of Lemma~\ref{gb:lem:D5} ($B=\{w_k\}$, $\ell_q=-n_b+\sum_{A'}a_jw_j\perp P$). The plane
+$\{w=w'=0\}$ carries no defect, since both terms there are positive. A defect plane has $P^\perp$
+spanned by two kink normals of $\sigma(G_\pi)$; testing all $55$ such planes for two generic $\pi$, exactly
+these $12$ carry defects (exact computation, not archived). So for generic $\pi$ each test neuron has
+exactly $11$ non-braid defect planes, and they depend on $\pi$.
+
+\paragraph{What Theorem B says.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Certificate types now excluded:} finite germ functionals (Theorem~\ref{gb:thm:N}); measures
+  (Theorem~\ref{gb:thm:Np}); hyperplane-jump integrals over countably many hyperplanes (proved earlier);
+  defect functionals along countably many planes, with arbitrary finitely additive weights
+  (Theorem~\ref{gb:thm:B}, which contains the codimension-two case proved earlier); and their sums with
+  finite germ functionals (Theorem~\ref{gb:thm:BN} below).
+\item \emph{What a certificate must do.} No countable set of planes supports it: every normal form of a
+  certificate has uncountably many nonzero $\mu_P$, including planes where $\MAX_5$ has no defect. By
+  Lemma~\ref{gb:lem:D5}, only reachable planes matter. Heuristically, the relevant planes move with the
+  parameters of the neurons.
+\item \emph{Reformulation.} Put $\Theta_\pi=\sum_{abc}\sigma(G_{abc,\pi})\in\cW$. Then
+  $(\mathrm L_{\mathrm{gen}})$ holds if and only if $\MAX_5-\Theta_\pi\notin\cW$, for any one (equivalently
+  every) $\pi$. For admissible $\pi$, $\MAX_5-\Theta_\pi$ has no defects on braid planes; its defects lie on
+  finitely many non-braid reachable planes that depend on $\pi$ (eleven per test neuron), and for any
+  countable $\cP$ they can be made to avoid $\cP$.
+\item \emph{Mixtures with germ functionals} are covered by Theorem~\ref{gb:thm:BN}, but the two
+  arguments do not simply add: the germ of $\sigma(G_\pi)$ at a fixed point need not converge to the germ
+  of $\sigma(g)$ as $\alpha,\alpha'\to0$, where $g=\sigma(y_c)-\sigma(y_b)$. Take $p$ with $y_b=0>y_c$ and
+  $\alpha\sigma(v_cy_c+v_dy_d)>0$. Then $G_\pi(p)>0$, so the germ of $\sigma(G_\pi)$ is that of $G_\pi$, which
+  tends to $-\sigma(z_b-z_e)$ plus a linear term; the germ of $\sigma(g)$ at $p$ is $\sigma(-\sigma(z_b-z_e))=0$.
+  The referee checked exactly that this germ converges, but to the wrong limit.
+\item \emph{Mixtures with measures} \status{heuristic} are not covered. A measure is continuous in the
+  supremum norm, and $\sigma(G_\pi)\to\sigma(g)$ uniformly as $\alpha,\alpha'\to0$; but the defect of
+  $\sigma(g)$ fills the whole circle $P_{ebc}$, not only $\tau_{ebc}$, so the limit does not reproduce the
+  braid data of the test neuron.
+\end{itemize}
+
+\subsection{Finite germs plus countably many planes}\label{gb:ssec:BN}
+
+\paragraph{The proof of Theorem~N.} We recall the structure of the proof of Theorem~\ref{gb:thm:N}
+from earlier in the note, in the form modified below. Let $\Lambda=\sum_j\nu_jf'(p_j;h_j)$.
+\begin{itemize}[leftmargin=*]
+\item[(F1)] For homogeneous $f$, $f'(p;h+tp)=f'(p;h)+tf(p)$ and $f'(\lambda p;h)=f'(p;h)$ for $\lambda>0$. So
+  one may write $\Lambda=\sum_p\Lambda_p$, $\Lambda_p(f)=\sum_k\nu_{pk}f'(p;h_{pk})$, over pairwise distinct rays
+  $\R_{>0}p$. Let $\bar\nu_p$ be the image of $\sum_k\nu_{pk}\delta_{h_{pk}}$ in $T_p=X/\R p$. It is
+  \emph{ray-null} on a set if on every ray $\rho$ in that set the weight $\sum_{z\in\rho}\bar\nu_p(z)|z|$
+  vanishes. If $\bar\nu_p$ is ray-null on $T_p\setminus0$, then $\Lambda_p(f)=\beta_pf(p)$ for a scalar
+  $\beta_p$.
+\item[(F2)] If $\sum_ic_i\sigma(\langle b,z_i\rangle)=0$ for all $b$, then $\mathrm{wt}(\rho)+\mathrm{wt}(-\rho)=0$
+  for every ray $\rho$; if all $z_i$ lie in a closed orthant, every ray has weight $0$.
+\end{itemize}
+Fix a centre $e$, put $y=x-x_e\ones$, and for a finite set $V\subset\R^{[5]\setminus e}_{\ge0}$ put
+$\phi(x)=(\sigma(\langle v,y\rangle))_{v\in V}$ and $G_a=\langle a,\phi\rangle$ for $a\in\R^V$; for $v\in V$ write
+$w_v=v-|v|e_e$.
+\begin{itemize}[leftmargin=*]
+\item[Step 1.] A base point $p$ is \emph{dead} if $\phi(p)=0$, that is, if $e\in\mathrm{Top}(p)$, the set
+  of coordinates where $p$ is maximal, and \emph{live} otherwise. Then
+  \[
+  \Lambda(\sigma(G_a))=D(a)+\sum_{p\text{ live}}\Lambda_p(\sigma(G_a)),\qquad
+  D(a)=\sum_{p\text{ dead}}\sum_k\nu_{pk}\,\sigma(\langle a,\phi'(p;h_{pk})\rangle).
+  \]
+  Put $U_p=\sum_k\nu_{pk}\phi'(p;h_{pk})$ and $W_p=\phi(p)^\perp$. For live $p$, the value
+  $\Lambda_p(\sigma(G_a))$ is $\langle a,U_p\rangle$ where $\langle a,\phi(p)\rangle>0$, it is $0$ where
+  $\langle a,\phi(p)\rangle<0$, and it is $\sum_k\nu_{pk}\sigma(\langle a,\phi'(p;h_{pk})\rangle)$ on the wall $W_p$. If $V$ is rich enough, the rays $\R_+\phi(p)$, $p$ live, are distinct
+  and differ from every ray $\R_+\phi'(q;h)$, $q$ dead. Crossing $W_p$ at a generic point, where everything
+  else is linear, gives $U_p=0$ and the \emph{wall identity}
+  \begin{equation}\label{gb:eq:wall}
+  \textstyle\sum_k\nu_{pk}\sigma(\langle a,\phi'(p;h_{pk})\rangle)=0\qquad(a\in W_p),
+  \end{equation}
+  and then $D\equiv0$. By (F2), $D\equiv0$ gives
+  \begin{equation}\label{gb:eq:dead}
+  \text{for each }T\ni e,\ \text{the image of }\textstyle\sum_{\mathrm{Top}(q)=T}\bar\nu_q\text{ under }
+  h\mapsto u=(h_c-h_e)_{c\in T\setminus e}\text{ is ray-null off }\{u\le0\}.
+  \end{equation}
+\item[Step 2.] Unpacking~\eqref{gb:eq:wall} by (F2) shows that $\bar\nu_p$ is ray-null outside $V_p^\perp$,
+  where $V_p=\{v\in V:\ \langle v,y_p\rangle=0\}$ is the set of vectors \emph{balanced} at $p$ and
+  $V_p^\perp=\{h:\ \langle v,y_h\rangle=0\ \forall v\in V_p\}$.
+\item[Step 3.] For $p$ with at least three values, a centre at a middle value gives $V_p^\perp=0$ in $T_p$,
+  so $\Lambda_p=\beta_pf(p)$; then (F1) applied to the inner neurons gives $U_p=\beta_p\phi(p)$, and $U_p=0$ gives
+  $\beta_p=0$. For $p=\ones_T$, live centres $e\notin T$ and dead centres $e\in T$, via~\eqref{gb:eq:dead},
+  together make $\bar\nu_p$ ray-null on $T_p\setminus0$, and $\beta_p=0$ as before.
+\end{itemize}
+The proof uses the values of $\Lambda(\sigma(G_a))$ only at $a$ in the open cells of a finite fan in $\R^V$
+and at generic points of its walls.
+
+\begin{theorem}[Theorem BN]\label{gb:thm:BN}\status{proved, refereed}
+Let $\Lambda=\Lambda_N+\Lambda_B$, where $\Lambda_N$ is a finite germ functional and $\Lambda_B$ is supported on
+a countable set $\cP$ of planes. If $\Lambda$ kills $\ROh$ and $\sigma(G)$ for every generalized star $G$,
+then $\Lambda(\MAX_5)=0$.
+\end{theorem}
+
+\begin{proof}
+Enlarge $\cP$ to contain the $25$ braid planes. $\Lambda_B$ kills $\ROh$ by Proposition~\ref{gb:prop:D1},
+so $\Lambda_N$ does too. Write $\Lambda_N=\sum_p\Lambda_p$ over pairwise distinct rays $\R_{>0}p$, $p\ne0$; a
+germ at $0$ is a value, and a value is a germ at another point ($f'(0;h)=f(h)=f'(h;h)$). A point
+of $X$ with two values is a positive multiple of some $\ones_S$, $\emptyset\neq S\subsetneq[5]$; note that
+$\ones_{S^c}\equiv-\ones_S$. For $T\subseteq[5]$ and $f\in\cF$ let $s_Tf(h)=f'(\ones_T;h)$ for $h\in\R^T$
+(extended by zero off $T$); this is the \emph{slice} of $f$ at $\ones_T$.
+
+\emph{Step 1 (structure of $\Lambda_N$).} We claim:
+\begin{itemize}[leftmargin=*]
+\item $\Lambda_p=0$ unless $p\in\R_{>0}\ones_S$ with $|S|\in\{2,3\}$;
+\item for $|T|=3$, $\Lambda_{\ones_T}(f)=\Psi_T(s_Tf)$, where $\Psi_T$ is a finite combination of point values
+  of functions on $\R^T$ that kills linear functions;
+\item for $S=\{a,b\}$, $\Lambda_{\ones_S}(f)=\kappa_S\,\gamma_S(f)$, where
+  $\gamma_S(f)=f'(\ones_S;e_a-e_b)+f'(\ones_S;e_b-e_a)$ and $\kappa_S$ is a scalar.
+\end{itemize}
+To prove this, rerun the proof of Theorem~\ref{gb:thm:N} with three changes.
+
+\emph{(i) Families.} Each step below uses its own family $V$, consisting of rich generic full-support
+vectors together with at most one of the following special kinds:
+\begin{itemize}[leftmargin=*]
+\item nothing more;
+\item generic vectors in the relative interior of the balanced cone $\{v\ge0:\ \langle v,y_p\rangle=0\}$; these
+  have full support when $p$ has values on both sides of $p_e$;
+\item generic vectors of support $3$ in $S\setminus e$, for dead points with $\mathrm{Top}=S$, $|S|=4$; or
+  generic vectors on $S^c\setminus e$ for the live point $\ones_S$, $|S|=1$, $e\notin S$ (also support $3$);
+\item the braid vector $e_z$, for the live point $\ones_T$, $|T|=3$, $e\notin T$, $T^c=\{e,z\}$;
+\item two generic vectors $K$ supported on $S^c\setminus e$, for the live point $\ones_S$, $|S|=2$, $e\notin S$.
+  This is the only \emph{visible} family.
+\end{itemize}
+(Putting two braid vectors $e_c,e_{c'}$, or $K$ together with some $e_c$, into one family would make
+$|B|=2$ on a braid plane.) A full-support vector, or a vector of support $3$, has $w_v$ orthogonal to no
+braid plane: a block containing $e$ would have to contain the whole support of $v$ and $e$, at least
+four elements. For generic $V$ and a fixed non-braid $P\in\cP$, no $w_v$ is orthogonal to $P$; for the
+vectors $K$ this holds unless $P=P_{S^c}$: for one generic $v$ supported on $S^c\setminus e$, the
+condition $w_v\perp P$ is proper unless it holds for every such $v$, which forces $P=P_{S^c}$. So $B=\{v:\ w_v\perp P\}$ has $|B|\le1$ for every $P\in\cP$,
+except $B=K$ on $P_{S^c}$ in the visible family. By Lemma~\ref{gb:lem:D5} there are two mechanisms for a
+defect:
+\begin{itemize}[leftmargin=*]
+\item $A_q=\emptyset$ with $|B|=2$ and mixed signs (a face restriction): this occurs only in the visible
+  family, on $P_{S^c}$, where the defect is that of $\sigma(g_0(a_K))$, with
+  $g_0(a_K)=\sum_{v\in K}a_v\sigma(\langle w_v,\cdot\rangle)$, on a sector $\tau_V\supseteq\tau_{S^c}$ of $P_{S^c}$
+  that depends only on $V$;
+\item $A_q\neq\emptyset$ with $\ell_q\perp P$: this confines $a$ to the linear subspace
+  $E_{P,A}=\{a:\ \sum_{v\in A}a_v\,w_v|_P=0\}$, for $A=A_q$; it is a proper subspace since an active $w_v$
+  has $w_v|_P\ne0$.
+\end{itemize}
+In every family other than the visible one, the $a$ for which $\sigma(G_a)$ has a defect on some
+$P\in\cP$ therefore lie in the countable union of the subspaces $E_{P,A}$ ($P\in\cP$,
+$A\ne\emptyset$). None of them contains a wall $W_p$, by the argument in (ii) below. Off this union
+$\Lambda_B(\sigma(G_a))=0$, so $\Lambda_N(\sigma(G_a))=0$. Since $\Lambda_N(\sigma(G_a))$ is piecewise linear on a finite
+fan in $a$, it vanishes on every open cell and at generic points of every wall. These are the only values
+the proof of Theorem~\ref{gb:thm:N} uses.
+
+\emph{(ii) Crossing the wall in the visible family.} Let $p=\ones_S$, $|S|=2$, $e\notin S$, with the visible
+family. For generic $a$, the only defects of $\sigma(G_a)$ on $\cP$ are those of $\sigma(g_0(a_K))$ on
+$\tau_V\subseteq P_{S^c}$, so $\Lambda_B(\sigma(G_a))=h(a_K)$ for some function $h$, and
+$\Lambda_N(\sigma(G_a))=-h(a_K)$. Theorem~\ref{gb:thm:N} crosses $W_p=\phi(p)^\perp$ at a generic point $a_0$. We
+cross instead along a direction $\delta$ with $\delta_K=0$ and $\langle\delta,\phi(p)\rangle\ne0$; it exists because
+$\phi(p)\neq0$ and $\phi(p)$ vanishes on $K$, the vectors of $K$ being balanced at $p$. Choose $a_0$ generic in
+$W_p$.
+\begin{itemize}[leftmargin=*]
+\item No subspace $E=E_{P,A}$ contains $W_p$. Otherwise, since $W_p$ is a hyperplane and $E\ne\R^V$, we
+  would have $E=W_p$: the map $a\mapsto\sum_{v\in A}a_vw_v|_P$ would have rank one and kernel $W_p$, so
+  $\sum_{v\in A}a_vw_v|_P=\langle a,\phi(p)\rangle\,\theta$ for a fixed $\theta\in P^*$. Comparing coefficients:
+  $\phi(p)_v=0$ for $v\notin A$, and $w_v|_P=0$ for $v\in A$ with $\phi(p)_v=0$; but active vectors have
+  $w_v|_P\neq0$. Hence $A$ is the set $A_p$ of vectors active at $p$, and
+  $\langle w_v,u\rangle=\langle w_v,p\rangle\,\theta(u)$, that is, $\langle w_v,u-\theta(u)p\rangle=0$, for all $v\in A_p$ and
+  $u\in P$. Since $V$ is rich, the $w_v$ with $v\in A_p$ span $X^*$, so $P\subseteq\R p$, which is absurd.
+\item So $a_0$ lies on none of the subspaces $E_{P,A}$, and the line $a_0+\R\delta$ meets their union in a
+  countable set.
+\end{itemize}
+Along the line, $a_K=(a_0)_K$ is constant, so $\Lambda_N(\sigma(G_a))=-h((a_0)_K)$ off a countable set; it is
+also piecewise linear with finitely many pieces, so it is constant, and also equal to this constant at
+$a_0$ itself, which lies off the union. Near $a_0$, $\Lambda_N(\sigma(G_a))-\Lambda_p(\sigma(G_a))$ is linear in
+$a$ (the other walls and the kinks of $D$ do not pass through a generic point of $W_p$), and $\Lambda_p$ is $0$
+on one side of $W_p$ and $\langle a,U_p\rangle$ on the other. Comparing the two sides gives
+$\langle a_0,U_p\rangle=0$ and $\langle\delta,U_p\rangle=0$. The points $a_0$ range over a dense subset of $W_p$, so
+$U_p\in\R\phi(p)$, and $\langle\delta,\phi(p)\rangle\neq0$ gives $U_p=0$. Then, at $a_0$, $\Lambda_p(\sigma(G_{a_0}))$ equals
+the value on the zero side, which is $0$; by continuity in $a_0$ this is the wall
+identity~\eqref{gb:eq:wall} at $p$.
+
+\emph{(iii) Base points $\ones_T$ with $|T|=3$.} Theorem~\ref{gb:thm:N} uses centres $e\notin T$ (live) and
+$e\in T$ (dead, whose face restrictions at $T$ are visible on $P_T$). Use only $e\notin T$. With
+$T^c=\{e,z\}$, the only vector balanced at $\ones_T$ is $e_z$ (since $y_p=\ones_T$, a vector $v\ge0$ is
+balanced if and only if $v(T)=0$). A face restriction with one term has no defect, so this family is
+invisible. Steps~1--2 of Theorem~\ref{gb:thm:N} give $\bar\nu_p$ ray-null outside
+$V_p^\perp=\{h_z=h_e\}=A_T$, where $A_T=\{h\text{ constant on }T^c\}$. Every $h\in A_T$ is congruent modulo
+$\R\ones$ to an element of $\R^T$, so by (F1), $\Lambda_{\ones_T}(f)=\widetilde\Psi(s_Tf)+\beta f(\ones_T)$ for a
+finite combination $\widetilde\Psi$ of point values. Now $U_p=0$, applied to the inner ReLUs
+$\sigma(\langle v,y\rangle)$ with $v\in V$ touching $T$, gives $\widetilde\Psi(\langle v|_T,\cdot\rangle)+\beta v(T)=0$: these
+ReLUs are active at $\ones_T$, and $y_h=h$ on $\R^T$ since $e\notin T$. The family $V$ contains at least
+three such vectors whose restrictions to $T$ are linearly independent. So
+$\Psi_T:=\widetilde\Psi+\beta\cdot(\text{evaluation at }\ones_T)$ kills linear functions, and
+$\Lambda_{\ones_T}(f)=\Psi_T(s_Tf)$, since $s_Tf(\ones_T)=f(\ones_T)$.
+
+The other base points are treated in the following order.
+\begin{itemize}[leftmargin=*]
+\item \emph{$p$ with at least three values.} The centre at a middle value, with full-support balanced
+  vectors (invisible), gives $V_p^\perp=0$ and then $\beta_p=0$, as in Theorem~\ref{gb:thm:N}.
+\item \emph{$\ones_S$ with $|S|=1$.} Live centres $e\notin S$, with support-$3$ balanced vectors on
+  $S^c\setminus e$ (invisible), give $\bar\nu_p$ ray-null outside $A_S/\R p=0$. So $\Lambda_p=\beta f(p)$, and
+  $U_p=0$ gives $\beta=0$.
+\item \emph{$\ones_S$ with $|S|=4$.} Dead centres $e\in S$, with support-$3$ vectors in $S\setminus e$
+  (invisible, $|B|=0$), give~\eqref{gb:eq:dead} for $T=S$. Dead points with $|\mathrm{Top}|\le3$ have
+  $\phi'=0$ in this family (the support-$3$ vectors are not supported in $\mathrm{Top}\setminus e$, and
+  full-support vectors are inactive at dead points), so they do not interfere, and $\ones_S$ is the only
+  dead point with top set $S$. Since $T_p\cong\R^S/\R\ones_S$, \eqref{gb:eq:dead} over all $e\in S$ says that
+  $\bar\nu_p$ is ray-null off $\bigcap_{e\in S}\{h_e=\max_Sh\}=\{0\}$. The live centre $e\notin S$, for which
+  $V_p=\emptyset$, then gives $\beta=0$.
+\item \emph{$\ones_S$ with $|S|=2$, $S=\{a,b\}$.} Use live centres $e\notin S$ only, with the visible family
+  and (ii). Steps~1--2 of Theorem~\ref{gb:thm:N} give $\bar\nu_p$ ray-null outside
+  $A_S/\R p=\R(e_a-e_b)$. So
+  \[
+  \Lambda_p(f)=\nu_+f'(p;e_a-e_b)+\nu_-f'(p;e_b-e_a)+\beta f(p).
+  \]
+  Applying $U_p=0$ to the active inner ReLUs, as in (iii), gives
+  $\nu_+(v_a-v_b)+\nu_-(v_b-v_a)+\beta(v_a+v_b)=0$ for $(v_a,v_b)$ spanning $\R^2$. So $\beta=0$ and
+  $\nu_+=\nu_-=:\kappa_S$.
+\end{itemize}
+This proves the claim of Step~1.
+
+\emph{Step 2 ($\Psi_T$ kills two-dimensional ReLUs).} Let $u$ be a zero-sum vector on $T$ with all three
+entries nonzero, write $T^c=\{d,f\}$, and put $n=u+s(e_d-e_f)$ with $s$ generic. Then $n$ is zero-sum,
+and $\langle n,\ones_{T'}\rangle\ne0$ for the other nine triples $T'$: if $T'\supseteq\{d,f\}$ it is the entry
+$u_c$ for the remaining element $c$, and otherwise it is $u_x+u_y\pm s$. The two-valued rays at which
+$\sigma(\langle n,\cdot\rangle)$ is balanced are $\ones_T$ and $\ones_{df}\equiv-\ones_T$, where $n_d+n_f=0$; any other
+balanced $\ones_{S'}$ would need $u_x+u_y=0$, $n_x=0$ or $u_x\pm s=0$, which fail for generic $s$. Since
+$\Lambda_N$ kills $\ROh$, $\Lambda_N(\sigma(\langle n,\cdot\rangle))=0$. At every unbalanced point the germ is linear or $0$,
+and the $\Psi_{T'}$ and $\gamma_{S'}$ kill linear germs. So by Step~1,
+\[
+0=\Psi_T(\sigma(\langle u,\cdot\rangle))+\kappa_{df}\,\gamma_{df}(\sigma(\langle n,\cdot\rangle))
+=\Psi_T(\sigma(\langle u,\cdot\rangle))+2|s|\,\kappa_{df},
+\]
+since $s_T\sigma(\langle n,\cdot\rangle)=\sigma(\langle u,\cdot\rangle)$ on $\R^T$ and
+$\gamma_{df}(\sigma(\langle n,\cdot\rangle))=\sigma(2s)+\sigma(-2s)=2|s|$. Two values of $|s|$ give $\kappa_{df}=0$ and
+$\Psi_T(\sigma(\langle u,\cdot\rangle))=0$. Every pair is the complement of a triple, so all $\kappa_S=0$, and
+$\Lambda_N=\sum_{|T|=3}\Psi_T(s_T\,\cdot)$. Finally, $\Psi_T$ is a finite combination of point values, hence
+continuous in $u$; so $\Psi_T(\sigma(\langle u,\cdot\rangle))=0$ for every zero-sum $u$ on $T$, including the braid
+normals $e_a-e_b$.
+
+\emph{Step 3 (conclusion).} Take the ten neurons of Theorem~\ref{gb:thm:B} for $\cP$, and let $\Theta_\pi$ be
+their sum. Since $\Lambda(\Theta_\pi)=0$ and $\Lambda_B(\MAX_5-\Theta_\pi)=0$,
+\[
+\Lambda(\MAX_5)=\Lambda_N(\MAX_5-\Theta_\pi)=\sum_{|T|=3}\Psi_T\bigl(s_T(\MAX_5-\Theta_\pi)\bigr).
+\]
+Fix $T$.
+\begin{itemize}[leftmargin=*]
+\item $s_T\MAX_5=\MAX_T$, the function $h\mapsto\max_{i\in T}h_i$.
+\item For the neuron of $T$ itself (centre $e\in T$, $T=\{e,b,c\}$), the completion terms $w,w'$ are inactive
+  at $\ones_T$ (for instance $\langle w,\ones_T\rangle=-v_d<0$). So
+  $s_T\sigma(G_T)=\sigma(g_T)=\MAX_T-h_e-\sigma(h_b-h_e)$, where $g_T=\sigma(h_c-h_e)-\sigma(h_b-h_e)$.
+\item For the neuron of $T'\neq T$, with centre $e'$, $T'=\{e',b',c'\}$ and complement $\{d',f'\}$: if $e'\in T$,
+  then $G_{T'}(\ones_T)=0$ and $s_T\sigma(G_{T'})$ is $\sigma$ of the face restriction of $G_{T'}$ to $T$. On
+  $\{e',c',d'\}$ and $\{e',c',f'\}$ that face restriction is $\sigma(y_{c'})$ plus one positive term; on
+  $\{e',b',d'\}$ and $\{e',b',f'\}$ it is $-\sigma(y_{b'})$ alone; on $\{e',d',f'\}$ it is empty. In every case
+  its $\sigma$ is a sum of two-dimensional ReLUs or $0$. If $e'\notin T$, the terms balanced at $\ones_T$ have
+  normals supported off $T$, which vanish on $\R^T$; so $s_T\sigma(G_{T'})$ is linear, a ReLU $\sigma(\ell)$ with
+  $\ell(\ones_T)=0$, or $0$.
+\end{itemize}
+So $s_T(\MAX_5-\Theta_\pi)$ is a linear function plus two-dimensional ReLUs of zero-sum normals on $T$, and
+$\Psi_T$ kills it by Steps~1--2. Hence $\Lambda(\MAX_5)=0$.
+\end{proof}
+
+\begin{remark}[why only live centres at pair points]\label{gb:rem:livecentres}
+At $\ones_S$ with $|S|=2$, the proof uses only live centres $e\notin S$, and the separate visible family of
+(ii). Dead centres $e\in S$ would merge the pair points with the triple points. With the family $\{e_c\}$
+($S=\{c,e\}$), the dead points $\ones_{ce}$, $\ones_{cc'e}$ and $\ones_{cc'c''e}$ all have $\phi'$ on the ray
+$\R_+e_c$, so~\eqref{gb:eq:dead} only gives $\kappa_{ce}+\sum_{c'}\Psi_{cc'e}(\sigma(h_c-h_e))=0$. Separating
+these terms, as Theorem~\ref{gb:thm:N} does, needs a vector on $\{c,c'\}$, which together with $e_c$ makes
+$|B|=2$ on $P_{ecc'}$; the referee checked that this produces a defect. The live-centre form
+$\kappa_S\gamma_S$ and the term $2|s|\kappa_{df}$ in Step~2 are what make the argument work.
+\end{remark}
+
+The proof was checked by the referee by hand and with exact rational computation (not archived):
+$14540$ checks of the slices in Step~3 ($s_T\MAX_5=\MAX_T$; $s_T\sigma(G_T)$ for every centre and labelling
+with random $\pi$; zero two-dimensional defect of $s_T\sigma(G_{T'})$ for the other nine triples, including
+$63$ balanced cases), with no failure, and a check that the defect test is not vacuous.
+
+\begin{remark}[the strong relative Theorem~N is false]\label{gb:rem:strongN}\status{proved, refereed}
+Step~1 alone does not give $\Lambda_N=0$ on $\cF_\cP=\{f:\ D_Pf=0\ \text{for all }P\in\cP\}$; Step~3 is
+needed. For each triple $T$ let $\Psi_T$ be a finite combination of point values of functions on $\R^T$ that
+kills linear functions and two-dimensional ReLUs, for example
+$\Psi_T(g)=\sum_{x\in\{u,v,-u-v\}}[g(x)-g(-x)]$ with $u,v$ zero-sum on $T$. Such a $\Psi_T$ vanishes on the
+kernel of $D$, so $\Psi_T=\chi_T\circ D$ for some $\chi_T\in V_{P_T}^*$, where $D(g)$ is the defect of $g$ as a
+function on $\R^T/\R\ones_T\cong X/P_T$, up to a linear term. Let
+\[
+\Lambda^0(f)=\sum_{|T|=3}\Bigl[\chi_T\bigl(D_{P_T}(f)(\ones_T^+)\bigr)-\Psi_T(s_Tf)\Bigr],
+\]
+where $\ones_T^+$ is a one-sided atom inside $\tau_T$. The first term is supported on $\cP$ (which contains
+the braid planes), and the second is a first-order finite germ functional at $\ones_T$.
+\begin{itemize}[leftmargin=*]
+\item \emph{$\Lambda^0$ kills $\ROh$ and every $\sigma(G)$, $G$ a generalized star.} For centres in $T$ both terms
+  equal $\chi_T(D(\sigma(g_0)))$, where $g_0$ is the face restriction of $G$ to $T$: at points of $\tau_T$ near
+  $\ones_T$ the transverse germ is $\sigma(g_0)$. For centres outside $T$, $D_{P_T}=0$ (no normal is orthogonal
+  to $P_T$), and $s_T$ is linear, $0$, or a two-dimensional ReLU.
+\item \emph{$\Lambda^0(\MAX_5)=0$}, since both terms equal $\chi_T(D(\MAX_3))$.
+\item \emph{But $\Lambda^0$ is nonzero on $\cF_\cP$.} Take $f=F\circ\pi_0$ with $\pi_0\colon X\to X/P_0$,
+  $F=\max(0,\ell_1,\ell_2)$ in general position, and $P_0\ni\ones_T$ a generic plane not in $\cP$. Then $f$ has
+  defects only on $P_0$, so $f\in\cF_\cP$. Its slice $s_Tf=F\circ\pi_0|_{\R^T}$ is a two-dimensional maximum of
+  three linear forms. With $\Psi_T(s_Tf)\neq0$ and $\Psi_{T'}=0$ for $T'\ne T$, we get $\Lambda^0(f)=-\Psi_T(s_Tf)\ne0$.
+  For instance, with $T=\{0,1,2\}$, $u=(2,-1,-1)$, $v=(-1,3,-2)$ and $P_0=\spn(\ones_T,(3,-5,7,2,-11))$, the
+  referee found $\Psi_T(s_Tf)=-13/8$ (exact computation, not archived).
+\end{itemize}
+So the germ part $\Lambda^0_N=-\sum_T\Psi_T(s_T\,\cdot)$ kills $\ROh$ and every generalized star invisible on
+$\cP$, but not $\cF_\cP$.
+\end{remark}
+
+\begin{remark}[the compact certificate cannot be repaired]\label{gb:rem:compact}\status{computer-verified}
+Earlier in this note a compact finite germ functional $\Lambda_{\mathrm c}$ was proposed for the braid
+case: an $S_5$-symmetrised combination of ray values and one-sided edge derivatives at the rays
+$\ones_{[3]}$ and $\ones_{[4]}$ of a chamber, with $\Lambda_{\mathrm c}(\MAX_5-\text{mean})=1$, which by exact
+computation kills the braid stars and the ReLUs of zero-sum normals in a test box (that it kills all braid
+stars is conjectured there). By Theorem~\ref{gb:thm:BN}, no countable-plane term turns it into a
+certificate for generalized stars; this can also be seen directly. On the test neurons, $\Lambda_{\mathrm c}(\sigma(G_\pi))=-1/2$ for every $\pi$ tried, which is
+consistent with a repair $\Lambda_{\mathrm c}+\Lambda_B$; that would give
+$\Lambda(\MAX_5-\text{mean})=1+5=6$, by Theorem~\ref{gb:thm:B}. But $\Lambda_{\mathrm c}$ is nonzero (with values
+such as $2$, $16/5$ and $1/2$) on $20$ of $60$ random generalized stars whose normals all have full support.
+Such stars have no braid-plane defects, since no full-support normal is orthogonal to a braid plane, and for
+generic parameters they have none on any fixed countable set of planes. So $\Lambda_B$ vanishes on them, and
+$\Lambda_{\mathrm c}+\Lambda_B$ does not kill them (exact computation, not archived).
+\end{remark}
+
+\begin{remark}[tangential kinks along the braid $2$-skeleton]\label{gb:rem:skeleton}\status{computer-verified}
+Consider the $S_5$-symmetric family
+\[
+\Lambda(f)=\sum_S\alpha_{|S|}f(\ones_S)+\sum_{S\subsetneq T}\sum_\rho J_\rho\,\psi_{|S|,|T|}(\rho),\qquad
+\psi\in\spn\{1,\rho,1/\rho,\rho^2,1/\rho^2\},
+\]
+where the inner sum runs over the kinks $\rho>0$, with jumps $J_\rho$, of $g(b)=f(\ones_S+b\ones_T)$. These are
+ray values plus weighted tangential kinks along the $2$-cones of the braid fan. For $\psi=1$ and $\psi=\rho$
+the terms are germ functionals: $\sum J_\rho=f(\ones_T)-f'(\ones_S;\ones_T)$ and
+$\sum J_\rho\rho=f(\ones_S)-f'(\ones_T;\ones_S)$. So, for the basis $\{1,\rho\}$, the result below is predicted by
+Theorem~\ref{gb:thm:N}, and only $1/\rho$, $\rho^2$ and $1/\rho^2$ test anything new. These terms are not
+obviously of the pure types above; for example
+$\sum J_\rho/\rho=2\int_0^\infty\bigl(g(b)-g(0)-bg'(0)\bigr)b^{-3}\,db$ is a germ-renormalised infinite
+measure.
+\begin{itemize}[leftmargin=*]
+\item \emph{Braid case.} The constraints from braid stars, ReLUs of zero-sum normals and linear functions
+  leave a one-dimensional solution space for the bases $\{1,\rho\}$ and $\{1,\rho,1/\rho\}$, and it separates
+  $\MAX_5-\text{mean}$, as the paper's theorem that cheap neurons are not enough predicts. With all five basis
+  functions the solution space is two-dimensional (referee).
+\item \emph{General case.} With the stars drawn as a mixture ($30\%$ braid, $70\%$ general), the system has
+  full rank ($16$, $22$ and $34$ unknowns for $2$, $3$ and $5$ basis functions; also for a reduced ansatz, over
+  four seeds). So no certificate of this shape exists for these bases.
+\end{itemize}
+The kink extraction was checked against direct evaluation, with no mismatch in $9600$ cases (exact
+computation, not archived).
+\end{remark}
+
+\subsection{Status of the general case}\label{gb:ssec:status}
+
+For general first layers, every random-restriction route to a superlinear bound on $w_2$ reduces to two
+statements, one global and one probabilistic, and both are open.
+
+\emph{The global statement.} Some version of $(\mathrm L)$ is needed:
+$(\mathrm L_{\mathrm{gen},k})$, or, for the cheap classes forced by the restriction, one of
+$(\mathrm L'_{\mathrm{gen},k})$, $(\mathrm L''_{\mathrm{gen},k})$ or $(\mathrm L^{\mathcal S}_{\mathrm{gen},k})$, with
+$(\mathrm L''_{\mathrm{gen},k})\Rightarrow(\mathrm L'_{\mathrm{gen},k})\Rightarrow(\mathrm L_{\mathrm{gen},k})$ and
+$(\mathrm L''_{\mathrm{gen},k})\Rightarrow(\mathrm L^{\mathcal S}_{\mathrm{gen},k})$, each monotone in $k$.
+
+\begin{problem}\label{gb:prob:L}\status{open}
+Decide $(\mathrm L_{\mathrm{gen},k})$ for some $k$; that is, decide whether $\MAX_k$ lies in
+$\spn\{\sigma(G):\ G\text{ a generalized star}\}+\ROh(\R^k)$.
+\end{problem}
+
+No certificate of the following types exists: finite germ functionals (Theorem~\ref{gb:thm:N}), measures
+(Theorem~\ref{gb:thm:Np}), hyperplane-jump integrals over countably many hyperplanes, functionals
+supported on countably many planes (Theorem~\ref{gb:thm:B}), and sums of the last with finite germ
+functionals (Theorem~\ref{gb:thm:BN}). A certificate, if one exists, has uncountably many nonzero $\mu_P$ in
+every normal form. Sums with measures are not covered. The density results hold at every level $k\ge3$,
+so raising $k$ creates no certificate of these types. A proof must therefore use that an identity is exact on
+all of $\R^k$ with finitely many neurons, for instance through an extremal argument that uses the
+convexity of $\sigma$.
+
+\emph{The probabilistic statement.} The first targets are false: $(\mathrm C_{\mathrm{gen},k})$ with
+generalized stars (Theorem~\ref{gb:thm:M}) and $(\mathrm C'_{\mathrm{gen},k})$ with null blocks added
+(Theorem~\ref{gb:thm:Mpp}). The free classes are known for supports of size at most $d-k$:
+rev-lex-null objects at reverse-lexicographic points (Theorem~\ref{gb:thm:F}) and subset-null objects at
+tied points (Theorem~\ref{gb:thm:Ft}). Without a bound on supports, neither model restricts germs in any
+case computed (Proposition~\ref{gb:prop:starsum}, Remark~\ref{gb:rem:allfree}, Table~\ref{gb:tab:tied}).
+
+\begin{problem}\label{gb:prob:C}\status{open}
+In the bounded-support model, prove $(\mathrm C''_{\mathrm{gen},k})$: at random reverse-lexicographic
+points of random $k$-faces, every neuron survives with a germ outside $\cC''$ with probability $O(1/d^2)$.
+\end{problem}
+
+By Proposition~\ref{gb:prop:reduction} this is an anti-concentration problem for reflected neurons with
+hyperedge traces. For pair traces the needed bound holds up to $\log^4$ (Theorem~$\Phi'''_{\log}$), but the
+hub-robust form fails for traces of size $3$ (Proposition~\ref{gb:prop:switch}). The next steps would be the
+structural statement of Problem~\ref{gb:prob:struct} for traces of size at most $3$, then a hub argument with
+$O(L)$ hubs. The alternative route through tied points needs, in addition, a version of
+Theorem~R$_{\mathrm{hyp}}$ for blocks of size about $d^{1/3}$ and the statement
+$(\mathrm C^{\mathcal S}_{\mathrm{gen},k})$. Together with $(\mathrm L''_{\mathrm{gen},k})$ for some fixed $k$,
+Problem~\ref{gb:prob:C} would give $w_2=\Omega(d^2)$ for networks whose first-layer normals have bounded
+support.

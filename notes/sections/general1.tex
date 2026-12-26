@@ -1,0 +1,1858 @@
+% ---------------------------------------------------------------------------
+% General first layers, part 1: the random-restriction program, the
+% generalized-star model, and coverage (reverse-lexicographic points, pair traces).
+% Label prefix: ga:
+% ---------------------------------------------------------------------------
+
+\section{General first layers: the random-restriction program}\label{ga:sec:program}
+
+The braid theorem of the paper is proved by a random restriction. The network is restricted to a
+random flag point of a random face of size~$5$. There $\MAX_d$ becomes $\MAX_U$ with $|U|=5$, so
+by the theorem of the paper that stars and linear neurons are not enough, some surviving neuron
+has a germ that is neither a star nor linear. By the \emph{survival bound} of the paper (the
+theorem that every neuron survives, with a germ that is neither a star nor linear, with probability
+at most $C_0/(d(d-1))$), each neuron does so with probability $O(1/d^2)$. Comparing the two gives
+$w_2=\Omega(d^2)$. The proof of the survival bound splits according to how many vertices of high
+degree (\emph{hubs}) the random face contains; we call this case analysis the \emph{hub
+argument}.
+
+Most of this frame makes sense for arbitrary first layers. This section sets up the general
+version: the reductions that hold for all first layers (\S\ref{ga:sec:setting}), a template that
+turns two statements $(\mathrm L_k)$ and $(\mathrm C_k)$ into a quadratic bound
+(\S\ref{ga:sec:template}), and a list of what does not carry over (\S\ref{ga:sec:nocarry}).
+Section~\ref{ga:sec:genstar} studies the natural cheap class, generalized stars, and the
+statement that this class cannot produce $\MAX_k$. Section~\ref{ga:sec:coverage} studies
+coverage, that is, statements of type $(\mathrm C_k)$. The later sections of this note, on merged
+normals, support objects, tied flag points and defect data, show that the cheap class must be
+larger than the generalized stars, and continue the program from there.
+
+\subsection{Reductions valid for all first layers}\label{ga:sec:setting}
+
+Throughout, $\sigma(t)=\max\{t,0\}$. Let $E$ be a finite set. A function $f$ on $\R^E$ is
+\emph{translation invariant} if $f(x+t\ones)=f(x)$ for all $x\in\R^E$ and $t\in\R$. A vector
+$w\in\R^E$ is \emph{zero-sum} if $\langle w,\ones\rangle=0$. For $S\subseteq E$ we write
+$w(S)=\sum_{a\in S}w_a$, and $\ones_S$ for the indicator vector of $S$. We regard $\R^U$, for
+$U\subseteq E$, as the subspace of vectors that vanish off~$U$.
+
+Let $N$ be a network with two hidden layers, possibly with affine skip connections, such that
+$N=\MAX_d$ on an open set containing a point $t\ones$ of the diagonal. Steps~1 and~2 of the proof
+of the set-function form lemma of the paper (germs of the first and of the second layer at $t\ones$)
+go through for any first layer, with the germ lemma of the paper in place of the explicit braid
+computation. They give an identity
+\begin{equation}\label{ga:eq:id}
+\MAX_d=H+\sum_{\nu=1}^{w}c_\nu\,\sigma(G_\nu)\quad\text{on }\R^d,\qquad
+H,\,G_\nu\in\ROh(\R^d),\qquad w\le w_2 .
+\end{equation}
+
+\begin{lemma}[Lemma G1, translation reduction]\label{ga:lem:G1}\status{proved}
+If \eqref{ga:eq:id} holds, then there is an identity of the same form, with at most $w$
+second-layer terms, in which every first-layer normal (of $H$ and of every $G_\nu$) is zero-sum,
+and every $G_\nu$ is translation invariant.
+\end{lemma}
+
+\begin{proof}
+We take the germ of \eqref{ga:eq:id} at $\ones$. Write $F\in\ROh(\R^d)$ as
+$F(x)=\sum_i\beta_i\sigma(\langle u_i,x\rangle)+\langle\mu,x\rangle$. For $|z|$ small, every hinge
+with $\langle u_i,\ones\rangle\ne0$ keeps its sign at $\ones+z$, and every hinge with
+$\langle u_i,\ones\rangle=0$ equals $\sigma(\langle u_i,z\rangle)$. Hence
+$F(\ones+z)=F(\ones)+\widehat F(z)$ for small $z$, where
+\[
+\widehat F(z)=\sum_{\langle u_i,\ones\rangle=0}\beta_i\sigma(\langle u_i,z\rangle)+\langle\hat\mu,z\rangle,
+\qquad \hat\mu=\mu+\sum_{\langle u_i,\ones\rangle>0}\beta_iu_i ,
+\]
+is an element of $\ROh(\R^d)$ all of whose normals are zero-sum.
+\begin{itemize}[leftmargin=*]
+\item If $G_\nu(\ones)>0$, then $\sigma(G_\nu(\ones+z))=G_\nu(\ones)+\widehat G_\nu(z)$ for small
+  $z$. If $G_\nu(\ones)<0$, then $\sigma(G_\nu(\ones+z))=0$ for small $z$.
+\item If $G_\nu(\ones)=0$, then $\sigma(G_\nu(\ones+z))=\sigma(\widehat G_\nu(z))$ for small $z$.
+  Moreover $\widehat G_\nu(s\ones)=G_\nu((1+s)\ones)-G_\nu(\ones)=sG_\nu(\ones)=0$ for small $s>0$.
+  Since zero-sum normals vanish on $\ones$, this says $\langle\hat\mu_\nu,\ones\rangle=0$, so
+  $\widehat G_\nu$ is translation invariant.
+\end{itemize}
+Since $\MAX_d(\ones+z)=1+\MAX_d(z)$, comparing both sides of \eqref{ga:eq:id} at $\ones+z$ gives,
+for small $z$,
+\[
+\MAX_d(z)=\widehat H(z)+\sum_{G_\nu(\ones)>0}c_\nu\widehat G_\nu(z)+\sum_{G_\nu(\ones)=0}c_\nu\,\sigma(\widehat G_\nu(z))+\mathrm{const}.
+\]
+At $z=0$ the constant is $0$. Both sides are positively homogeneous in $z$, so the identity holds
+on all of $\R^d$. It has the required form, with at most $w$ terms.
+\end{proof}
+
+From now on we assume \eqref{ga:eq:id} with the normalizations of Lemma~\ref{ga:lem:G1}, and write
+\begin{equation}\label{ga:eq:G}
+G_\nu(x)=\sum_{i=1}^{n}a_{\nu i}\,\sigma(\langle w_i,x\rangle)+\langle\lambda_\nu,x\rangle ,
+\end{equation}
+with a common list of distinct nonzero zero-sum normals $w_1,\dots,w_n$, and
+$\langle\lambda_\nu,\ones\rangle=0$.
+
+For a nonempty $U\subseteq[d]$ put
+\begin{gather*}
+F_U=\{x\in\R^d:\ x_a=x_b\ \text{for } a,b\in U,\ \ x_a>x_c\ \text{for } a\in U,\ c\notin U\},\\
+L_U=\spn F_U=\{x:\ x\text{ is constant on }U\}.
+\end{gather*}
+The set $F_U$ is an open subset of $L_U$, and $\dim L_U=d-|U|+1$.
+
+\begin{lemma}[Lemma G2, restriction to a face]\label{ga:lem:G2}\status{proved}
+Let $U\subseteq[d]$ and $I_U=\{i:\supp w_i\subseteq U\}$.
+\begin{enumerate}[label=(\roman*)]
+\item For a zero-sum $w$, the hyperplane $w^\perp$ contains $L_U$ if and only if
+  $\supp w\subseteq U$.
+\item Let $p\in F_U$ lie on no hyperplane $w_i^\perp$ with $i\notin I_U$. Put
+  $\lambda^p_\nu=\lambda_\nu+\sum_{i:\,\langle w_i,p\rangle>0}a_{\nu i}w_i$ and
+  \[
+  \widehat G^p_\nu(z)=\sum_{i\in I_U}a_{\nu i}\,\sigma(\langle w_i,z\rangle)+\langle\lambda^p_\nu,z\rangle .
+  \]
+  Then $G_\nu(p+z)=G_\nu(p)+\widehat G^p_\nu(z)$ for small $z$, and, as functions of $z\in\R^U$,
+  \begin{equation}\label{ga:eq:face}
+  \MAX_U(z)-\sum_{\nu:\,G_\nu(p)=0}c_\nu\,\sigma\bigl(\widehat G^p_\nu(z)\bigr)\in\ROh(\R^U).
+  \end{equation}
+\item If, in addition, $p$ lies outside a certain finite union of hyperplanes of $L_U$ (depending on
+  the $G_\nu$), then $G_\nu(p)=0$ if and only if $G_\nu$ vanishes on a neighbourhood of $p$ in
+  $L_U$.
+\end{enumerate}
+\end{lemma}
+
+We call $\widehat G^p_\nu$, restricted to $\R^U$, the \emph{germ} of $G_\nu$ at $p$, and say that
+$G_\nu$ \emph{survives} at $p$ if $G_\nu(p)=0$. Only first-layer neurons whose normal is supported
+in $U$ enter the germs. The vector $\lambda^p_\nu$ depends on the cell of $p$, that is, on the
+signs of the $\langle w_i,p\rangle$. After restriction to $\R^U$ only the coordinates of
+$\lambda^p_\nu$ in $U$ matter. In the braid model these do not depend on the order of the
+coordinates below $U$: a braid normal $e_a-e_b$ with $a\in U$ and $b\notin U$ is positive at
+every point of $F_U$, and a braid normal with $a,b\notin U$ vanishes on $\R^U$.
+
+\begin{proof}
+(i) $L_U$ is spanned by $\ones_U$ and the $e_c$ with $c\notin U$. A vector $w$ is orthogonal to
+every $e_c$, $c\notin U$, if and only if $\supp w\subseteq U$, and then
+$\langle w,\ones_U\rangle=\langle w,\ones\rangle=0$.
+
+(ii) For small $z$, every hinge with $\langle w_i,p\rangle\ne0$ keeps its sign at $p+z$. By (i),
+$\langle w_i,p\rangle=0$ exactly for $i\in I_U$, and these hinges equal
+$\sigma(\langle w_i,z\rangle)$ at $p+z$. This gives the formula for $G_\nu(p+z)$, and likewise
+$H(p+z)=H(p)+\widehat H^p(z)$ with $\widehat H^p\in\ROh$. At $p$ the coordinates in $U$ are tied and
+strictly larger than the others, so $\MAX_d(p+z)=\MAX_d(p)+\MAX_U(z_U)$ for small $z$. A neuron
+with $G_\nu(p)<0$ vanishes near $p$; a neuron with $G_\nu(p)>0$ satisfies
+$\sigma(G_\nu(p+z))=G_\nu(p)+\widehat G^p_\nu(z)$; a neuron with $G_\nu(p)=0$ satisfies
+$\sigma(G_\nu(p+z))=\sigma(\widehat G^p_\nu(z))$. Substituting into \eqref{ga:eq:id}, the constants
+cancel at $z=0$, and positive homogeneity extends the identity in $z$ to all of $\R^d$. Restricting
+to $z\in\R^U$ gives \eqref{ga:eq:face}, since $\widehat H^p$ and the $\widehat G^p_\nu$ with
+$G_\nu(p)>0$ lie in $\ROh$.
+
+(iii) Let $C$ be the cell of $p$ in $L_U$ for the hyperplanes $w_i^\perp\cap L_U$, $i\notin I_U$.
+On $C$ the hinges with $i\in I_U$ vanish, by (i), and the others are linear, so
+$G_\nu(x)=\langle\lambda^p_\nu,x\rangle$ for $x\in C$. If $p$ avoids the zero set in $L_U$ of each
+such linear form that does not vanish identically on $L_U$ (finitely many cells, finitely many
+$\nu$), then $G_\nu(p)=0$ forces $\lambda^p_\nu\perp L_U$, so $G_\nu$ vanishes on the
+neighbourhood $C$ of $p$ in $L_U$. The converse is clear.
+\end{proof}
+
+\begin{lemma}[Lemma G3, lexicographic flag points]\label{ga:lem:G3}\status{proved}
+Let $|U|=k$, $W=[d]\setminus U$, $r=d-k$, let $\rho=(\rho_1,\dots,\rho_r)$ be an ordering of $W$,
+and put $F_j=U\cup\{\rho_1,\dots,\rho_j\}$ for $0\le j\le r$ and
+$p(t)=\sum_{j=0}^{r-1}t_j\ones_{F_j}$. There is $K_0$, depending only on the normals, such that the
+following holds on the open cone
+$\Theta=\{t:\ t_0>Kt_1>K^2t_2>\dots>K^{r-1}t_{r-1}>0\}$ for every $K\ge K_0$.
+\begin{enumerate}[label=(\roman*)]
+\item $\langle w_i,p(t)\rangle=0$ if $\supp w_i\subseteq U$. Otherwise $\langle w_i,p(t)\rangle$
+  has the sign of the first nonzero number among $w_i(F_0),w_i(F_1),\dots,w_i(F_{r-1})$. In
+  particular $p(t)\in F_U$ satisfies the hypothesis of Lemma~\ref{ga:lem:G2}(ii), and its cell
+  depends only on $(U,\rho)$.
+\item Write $[w_i\succ0]$ for the indicator that this first nonzero number is positive. Then
+  \[
+  G_\nu(p(t))=\sum_{j=0}^{r-1}t_j\,D_j(G_\nu;U,\rho),\qquad
+  D_j(G_\nu;U,\rho)=\sum_ia_{\nu i}[w_i\succ0]\,w_i(F_j)+\lambda_\nu(F_j).
+  \]
+  So for $t\in\Theta$ outside finitely many hyperplanes, $G_\nu(p(t))=0$ if and only if
+  $D_j(G_\nu;U,\rho)=0$ for all $j$, and then $G_\nu$ vanishes on a neighbourhood of $p(t)$ in
+  $L_U$.
+\item The \emph{insertion condition} at $c=\rho_j$ is
+  $D_j-D_{j-1}=\sum_{i:\,c\in\supp w_i}a_{\nu i}[w_i\succ0]\,w_{i,c}+\lambda_{\nu,c}=0$. If
+  $w_i(U)=0$, then $[w_i\succ0]=1$ if and only if $w_i$ is positive at the first element of
+  $\supp w_i\setminus U$ in the order $\rho$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Since $F_r=[d]$, $w(F_r)=0$ for every zero-sum $w$. If $w(F_j)=0$ for all $j<r$, then
+$w_{\rho_j}=w(F_j)-w(F_{j-1})=0$ for $1\le j\le r$, so $\supp w\subseteq U$; conversely
+$\supp w\subseteq U$ gives $w(F_j)=w(U)=0$. Otherwise let $j_0$ be the first index with
+$w(F_{j_0})\ne0$, and let $m_w$ and $M_w$ be the smallest nonzero and the largest of the numbers
+$|w(F_j)|$. On $\Theta$,
+\[
+\Bigl|\sum_{j>j_0}t_jw(F_j)\Bigr|\le M_w\,t_{j_0}\sum_{l\ge1}K^{-l}=\frac{M_w\,t_{j_0}}{K-1}<m_w\,t_{j_0}\le|t_{j_0}w(F_{j_0})|
+\]
+as soon as $K>1+M_w/m_w$. Take $K_0=\max_i(1+M_{w_i}/m_{w_i})$. The coordinates of $p(t)$ are
+$\sum_jt_j$ on $U$ and $\sum_{j\ge l}t_j$ at $\rho_l$, so $p(t)\in F_U$.
+
+(ii) On the cell of $p(t)$, $\sigma(\langle w_i,p(t)\rangle)=[w_i\succ0]\langle w_i,p(t)\rangle$ and
+$\langle w_i,p(t)\rangle=\sum_jt_jw_i(F_j)$. So $G_\nu(p(t))$ is linear in $t\in\Theta$, which gives
+the formula and the statement for generic $t$. If all $D_j$ vanish, then $G_\nu$ vanishes at every
+$p(t)+s\ones$ with $t\in\Theta$ and $s\in\R$, by translation invariance. The map
+$(t,s)\mapsto p(t)+s\ones$ is a linear isomorphism onto $L_U$, since $\ones_{F_0},\dots,\ones_{F_{r-1}},\ones$
+form a basis of $L_U$, so this set is open in $L_U$.
+
+(iii) The first formula is the difference of two consecutive $D_j$. If $w(U)=0$, then
+$w(F_j)=\sum_{l\le j}w_{\rho_l}$, whose first nonzero value is $w$ at the first $\rho_l$ in
+$\supp w$.
+\end{proof}
+
+In the braid model $D_j=g(F_j)$, and Lemma~\ref{ga:lem:G3} is the flag restriction lemma of the
+paper. There, vanishing at a random flag point is a condition on a random order of the vertices of
+a weighted graph. For general normals, Lemma~\ref{ga:lem:G3}(iii) shows that the status of a
+normal of support at least~$3$ with $w(U)=0$ depends on which element of $\supp w\setminus U$ comes
+first. So the random-order constraints of the braid model become \emph{hypergraph} constraints.
+
+\begin{lemma}[Lemma G4, top content at odd level]\label{ga:lem:G4}\status{proved}
+For $f\colon\R^n\to\R$ put $\kappa_n(f)=\sum_{S\subseteq[n]}(-1)^{n-|S|}f(\ones_S)$.
+\begin{enumerate}[label=(\roman*)]
+\item If $n$ is odd and $F\in\ROh(\R^n)$ is translation invariant with zero-sum normals, then
+  $\kappa_n(F)=0$.
+\item $\kappa_5(\MAX_5)=1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $\varepsilon_S=(-1)^{n-|S|}$. Translation invariance gives
+$f(\ones_{[n]\setminus S})=f(\ones_{[n]\setminus S}-\ones)=f(-\ones_S)$, and for odd $n$,
+$\varepsilon_{[n]\setminus S}=(-1)^{|S|}=-\varepsilon_S$. Reindexing $S\mapsto[n]\setminus S$ therefore
+gives $\kappa_n(f)=-\sum_S\varepsilon_Sf(-\ones_S)$, and averaging the two expressions,
+\[
+\kappa_n(f)=\tfrac12\sum_S\varepsilon_S\bigl(f(\ones_S)-f(-\ones_S)\bigr).
+\]
+So $\kappa_n(f)$ depends only on the odd part of $f$. For $F=\sum_i\beta_i\sigma(\langle u_i,x\rangle)+\langle\mu,x\rangle$
+the odd part is the linear function $x\mapsto\frac12\sum_i\beta_i\langle u_i,x\rangle+\langle\mu,x\rangle$.
+Finally $\kappa_n$ vanishes on linear functions $\ell$ for $n\ge2$, because
+$\kappa_n(\ell)=\sum_a\ell_a\sum_{S\ni a}\varepsilon_S$ and each inner sum is $0$.
+
+(ii) $\MAX_5(\ones_S)=1$ for $S\ne\emptyset$, so $\kappa_5(\MAX_5)=\sum_{S\ne\emptyset}(-1)^{5-|S|}=0-(-1)^5=1$.
+\end{proof}
+
+\begin{remark}\label{ga:rem:G4}\status{computer-verified}
+For even $n$ the statement fails: for $n=4$, $114$ of the $230$ zero-sum $w\in[-3,3]^4$ give
+$\kappa_4(\sigma(\langle w,\cdot\rangle))\ne0$ (exact computation, not archived). For odd $n$ the
+same brute-force computation over all zero-sum $w\in[-3,3]^n$, $n=3,5$, and $w\in[-2,2]^7$ gives
+$0$, as Lemma~\ref{ga:lem:G4} predicts. In the braid model, $\kappa_5(\Lov f)=\hat f(U)$ is the
+M\"obius coefficient, and the content of the paper is $\cont(g)=\kappa_5(\sigma(\Lov g))$. So the
+content bookkeeping in the proof of the theorem that stars and linear neurons are not enough is
+not special to braid normals: it is the parity lemma of the paper (the odd part of an element of
+$\ROh$ is linear), applied after the restriction to a face of odd size.
+\end{remark}
+
+\begin{lemma}[Lemma G5, dead first-layer pieces]\label{ga:lem:G5}\status{proved}
+For a zero-sum $w$, the function $\sigma(\langle w,x\rangle)$ vanishes on all of $F_U$ if and only if
+$w_c\ge0$ for every $c\notin U$, that is, if and only if $\supp w^-\subseteq U$.
+\end{lemma}
+
+\begin{proof}
+On $F_U$ write $x_U$ for the common value of the coordinates in $U$. Since $w(U)=-\sum_{c\notin U}w_c$,
+$\langle w,x\rangle=\sum_{c\notin U}w_c(x_c-x_U)$, and the numbers $x_c-x_U$, $c\notin U$, range
+over all negative values independently. So $\langle w,x\rangle\le0$ on $F_U$ if and only if
+$w_c\ge0$ for all $c\notin U$.
+\end{proof}
+
+Call $H\in\ROh(\R^d)$ \emph{$b$-dead} if $H\le0$ wherever $x_b$ is maximal. Examples are the
+generalized stars of Definition~\ref{ga:def:genstar} below, which vanish wherever $x_b$ is maximal,
+and $\max(x_a,x_c)-x_b$. A neuron that vanishes wherever $x_b$ is maximal survives at every point of
+every face $F_U$ with $U\ni b$, that is, at a fraction $k/d$ of the faces of size $k$. Since
+$k/d\gg1/d^2$, a statement of type $(\mathrm C_k)$ below can only hold if the cheap class contains
+the germs of such neurons. A $b$-dead neuron that does not vanish at $p\in F_U$ is inactive there
+and does not survive; being $\le0$ is not enough.
+
+\subsection{The template}\label{ga:sec:template}
+
+\begin{definition}\label{ga:def:template}
+Fix $k\ge2$.
+\begin{itemize}[leftmargin=*]
+\item A \emph{cheap class} is a family $\cC=(\cC_U)$, indexed by the $k$-subsets $U$ of $[d]$ for
+  all $d\ge k$, with $\cC_U\subseteq\ROh(\R^U)$, and invariant under bijections between index sets.
+\item A \emph{random face point} at level $k$ is a random pair $(U,p)$, where $U$ is a uniform
+  $k$-subset of $[d]$ and $p\in F_U$, such that almost surely $p$ satisfies the hypotheses of
+  Lemma~\ref{ga:lem:G2}(ii) and~(iii). Examples are lexicographic flag points
+  (Lemma~\ref{ga:lem:G3}), reverse-lexicographic flag points (Lemma~\ref{ga:lem:RL} below), and
+  continuous points ($x_U=1$, $x_W$ i.i.d.\ uniform on $(0,1)$).
+\end{itemize}
+Consider the two statements:
+\begin{itemize}[leftmargin=*]
+\item[$(\mathrm L_k)$] $\MAX_k\notin\spn\{\sigma(H):H\in\cC_{[k]}\}+\ROh(\R^k)$;
+\item[$(\mathrm C_k)$] there is $C_1$ such that for every $d\ge k$ and every translation-invariant
+  $G\in\ROh(\R^d)$ with zero-sum normals,
+  $\Pr\bigl(G(p)=0\ \text{and}\ \widehat G^p\notin\cC_U\bigr)\le C_1/(d(d-1))$.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[template]\label{ga:thm:template}\status{proved}
+Suppose that $(\mathrm L_k)$ and $(\mathrm C_k)$ hold for the same cheap class and the same random
+face points. Then every network with two hidden layers that computes $\MAX_d$, $d\ge k$, on an open
+set containing a point of the diagonal has $w_2\ge d(d-1)/C_1$.
+\end{theorem}
+
+\begin{proof}
+Take the identity \eqref{ga:eq:id} with the normalizations of Lemma~\ref{ga:lem:G1}. For almost
+every value of $(U,p)$, Lemma~\ref{ga:lem:G2} gives \eqref{ga:eq:face}. If every $\widehat G^p_\nu$
+with $G_\nu(p)=0$ were in $\cC_U$, then \eqref{ga:eq:face} would express $\MAX_U$ as an element of
+$\spn\{\sigma(H):H\in\cC_U\}+\ROh(\R^U)$, contradicting $(\mathrm L_k)$ after relabelling $U$ as
+$[k]$. So almost surely some $\nu$ has $G_\nu(p)=0$ and $\widehat G^p_\nu\notin\cC_U$. Taking
+expectations and applying $(\mathrm C_k)$ to each $G_\nu$,
+\[
+1\le\sum_{\nu=1}^{w}\Pr\bigl(G_\nu(p)=0,\ \widehat G^p_\nu\notin\cC_U\bigr)\le\frac{w\,C_1}{d(d-1)}\le\frac{w_2\,C_1}{d(d-1)}.\qedhere
+\]
+\end{proof}
+
+\begin{remark}\label{ga:rem:template}
+\begin{itemize}[leftmargin=*]
+\item \emph{The braid case.} The proof of the braid theorem of the paper is this template with
+  $k=5$, the cheap class of star and linear germs, and flag points. There $(\mathrm L_5)$ is the
+  theorem that stars and linear neurons are not enough, and $(\mathrm C_5)$ is the survival
+  bound. In the braid model the cell of a point depends only on the order of its
+  coordinates, so all natural choices of random point agree. For general normals they differ, and
+  the choice decides which parts of the braid machinery survive (\S\ref{ga:sec:coverage}).
+\item \emph{The tension.} $(\mathrm L_k)$ asks for a small cheap class and $(\mathrm C_k)$ for a
+  large one. By the discussion after Lemma~\ref{ga:lem:G5} and by
+  Proposition~\ref{ga:prop:basic}(b) below, every generalized star survives at a fraction $k/d$ of
+  the faces with a generalized-star germ. So $\cC$ must contain the generalized stars.
+\item \emph{Generalized stars are not enough.} With $\cC$ the class of generalized stars and linear
+  functions, $(\mathrm C_k)$ is false for every $k\ge4$, at lexicographic and at
+  reverse-lexicographic points: a neuron assembled from null blocks survives at every flag point
+  of every face with a germ that is not a generalized star (Theorem~M in the section on merged
+  normals below). The cheap class must therefore contain null blocks, and at reverse-lexicographic
+  points it must be larger still; without a bound on the supports of the first-layer normals,
+  reverse-lexicographic points do not suffice at all (see the discussion of support objects in the section on merged normals below).
+  Everything in \S\S\ref{ga:sec:genstar}--\ref{ga:sec:coverage} that involves $(\mathrm C_k)$ should
+  be read with the enlarged class in mind; we point this out where it matters.
+\end{itemize}
+\end{remark}
+
+\subsection{What does not carry over}\label{ga:sec:nocarry}
+
+\begin{remark}\label{ga:rem:nocarry}
+Three ingredients of the braid proof use the braid structure.
+\begin{enumerate}[leftmargin=*]
+\item The theorem that stars and linear neurons are not enough uses the braid structure. For
+  instance, on the cone where $x_\beta$ is maximal, a braid star centred at $b\ne\beta$ depends on
+  $x_\beta$ only through the single linear term $w_\beta(x_\beta-x_b)$, so none of its kinks there
+  involves $x_\beta$. For generalized stars this fails, because a vector $v$ with $v_\beta>0$ and
+  another positive entry gives a kink there that involves $x_\beta$. The class of generalized stars is
+  much larger than the class of braid stars, and whether it can carry the top content is the
+  question $(\mathrm L_{\mathrm{gen}})$ of \S\ref{ga:sec:genstar}.
+\item The top-down chain rule and the reduction to reflected neurons of the paper use that $g$ is
+  quadratic, so that the bad levels are reflections of a graph. Lemma~\ref{ga:lem:G3} replaces the
+  graph by a hypergraph, with constraints of the form ``$c$ is the first element of
+  $\supp w_i\setminus U$''. At reverse-lexicographic points the chain rule and the reduction survive
+  for all first layers (Theorem~\ref{ga:thm:Rhyp}).
+\item The random-orders theorem of the paper concerns pairwise constraints. For
+  pairwise constraints with arbitrary weights it survives up to logarithmic factors
+  (\S\ref{ga:sec:pairs}); for hyperedge constraints it is open, and its natural hub-robust form is
+  false for traces of size $3$ (see the section on merged normals below).
+\end{enumerate}
+\end{remark}
+
+\begin{problem}[the bounded-support program]\label{ga:prob:bounded}\status{open}
+Fix $s_0$, and consider networks in which every first-layer normal has support of size at most
+$s_0$. Find $k$ and a cheap class $\cC$ for which both $(\mathrm L_k)$ and $(\mathrm C_k)$ hold at
+reverse-lexicographic points. The natural class is the span of generalized stars, linear
+functions, and the objects that are free at reverse-lexicographic points (null blocks and the
+support objects described in the section on merged normals below). Together the two statements
+would give $w_2=\Omega(d^2)$ for such networks, by Theorem~\ref{ga:thm:template}.
+\begin{itemize}[leftmargin=*]
+\item $(\mathrm L_k)$ for this class is a global statement: no finite or analytic certificate of the
+  usual types can prove it (Theorems~\ref{ga:thm:N} and~\ref{ga:thm:Nprime}, and the section on
+  defect data below).
+\item For $(\mathrm C_k)$ it suffices, by Theorem~\ref{ga:thm:Rhyp}, to treat reflected neurons.
+  For those one needs an anti-concentration bound for a hypergraph analogue of the random-order
+  theorem of the paper, together with analogues of part~(d) of the lemma on the structure of
+  reflected neurons and of the hub argument. For pairwise constraints, with
+  arbitrary~$\beta$ and with weights that may act in one direction only, the analogue of the
+  random-orders theorem holds up to a polylogarithmic factor (Theorem~\ref{ga:thm:Philog}).
+\end{itemize}
+\end{problem}
+
+% ---------------------------------------------------------------------------
+\section{The generalized-star model}\label{ga:sec:genstar}
+
+\subsection{Generalized stars and the statement \texorpdfstring{$(\mathrm L_{\mathrm{gen}})$}{(L-gen)}}
+
+Let $E$ be a finite set and $e\in E$. Put
+\[
+\Omega_e=\{x\in\R^E:\ x_e\ge x_c\ \text{for all }c\in E\},\qquad
+\Omega_e^-=\{x\in\R^E:\ x_e\le x_c\ \text{for all }c\in E\}.
+\]
+For $v\in\R^E$ with $v\ge0$ and $v_e=0$ write $|v|=\sum_cv_c$.
+
+\begin{definition}\label{ga:def:genstar}
+A \emph{generalized star} at $e$ is a function
+\[
+G(x)=\sum_{v\in V}a_v\,\sigma(\langle v,x-x_e\ones\rangle),
+\]
+with $V$ a finite set of nonzero vectors $v\ge0$ with $v_e=0$, and $a_v\in\R$. Equivalently,
+$G=\sum_ia_i\sigma(\langle w_i,x\rangle)$ with zero-sum normals $w_i$ that are negative exactly at
+$e$; the correspondence is $w=v-|v|e_e$. It is a \emph{braid star} if every $v$ is a unit vector
+$e_c$. Its \emph{braid shadow} is $w(G)=\sum_va_vv\in\R^{E\setminus e}$, or the braid star
+$\sum_{c\ne e}w(G)_c\,\sigma(x_c-x_e)$. Generalized stars are translation invariant and vanish on
+$\Omega_e$. Put
+\[
+\cW_E=\spn\{\sigma(G):\ G\text{ a generalized star on }\R^E\text{ at any centre}\}+\ROh(\R^E),
+\qquad\cW_k=\cW_{[k]}.
+\]
+Let $m_0(k)$ be the least $m$ such that $\MAX_k=\sum_{j\le m}c_j\sigma(G_j)+H$ with generalized stars
+$G_j$ and $H\in\ROh(\R^k)$, and $m_0(k)=\infty$ if there is none.
+\end{definition}
+
+Thus $m_0(k)$ is the least second width of a network for $\MAX_k$ in which every second-layer
+neuron is a generalized star and the one-hidden-layer part is a skip connection.
+
+\begin{problem}[$(\mathrm L_{\mathrm{gen},k})$]\label{ga:prob:Lgen}\status{open}
+Is $\MAX_k\notin\cW_k$, that is, $m_0(k)=\infty$, for some $k$? We write $(\mathrm L_{\mathrm{gen}})$
+for the case $k=5$.
+\end{problem}
+
+\begin{proposition}\label{ga:prop:basic}\status{proved}
+Let $e\in E$.
+\begin{enumerate}[label=(\alph*)]
+\item An element $F\in\ROh(\R^E)$ vanishes on $\Omega_e$ if and only if it is a generalized star at
+  $e$.
+\item Let $G$ be a generalized star at $e$, let $e\in U\subseteq E$, and let $p\in F_U$. Then $G$
+  vanishes on a neighbourhood of $p$ in $L_U$, and $G(p+z)=G_U(z)$ for small $z$, where $G_U$ is the
+  generalized star formed by the terms of $G$ with $\supp v\subseteq U$. In particular the germ of
+  $G$ at $p$ is a generalized star on $\R^U$.
+\item For $S\subseteq E$, $G(\ones_S)=w(G)(S)$ if $e\notin S$, and $G(\ones_S)=0$ if $e\in S$. So
+  $\sigma(G)$ and $\sigma$ of the braid shadow have the same values at all points $\ones_S$, and
+  in particular the same $\kappa_{|E|}$.
+\item $\MAX_5\notin\spn\{\sigma(G):G\text{ a braid star}\}+\ROh(\R^5)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(a) Generalized stars vanish on $\Omega_e$. Conversely, write
+$F=\sum_\Pi\beta_\Pi\sigma(\langle u_\Pi,x\rangle)+\langle\mu,x\rangle$, with one term for each of
+finitely many distinct hyperplanes $\Pi=u_\Pi^\perp$ and $\beta_\Pi\ne0$. Across $\Pi$ the gradient
+of $F$ jumps by $\beta_\Pi u_\Pi\ne0$ at every point of $\Pi$ that lies on no other of these
+hyperplanes. If $\Pi$ met the interior of $\Omega_e$, such a point could be chosen inside
+$\Omega_e$, where $F\equiv0$ has no jump. So every $\Pi$ misses the interior of $\Omega_e$, which is
+connected, and $\langle u_\Pi,\cdot\rangle$ has constant sign there. Using
+$\sigma(t)=\sigma(-t)+t$ we may orient each $u_\Pi$ so that $\langle u_\Pi,x\rangle\le0$ on
+$\Omega_e$; this changes only $\mu$. Then $F=\langle\mu',x\rangle$ on $\Omega_e$, and since
+$\Omega_e$ has nonempty interior and $F=0$ there, $\mu'=0$. Finally,
+$\Omega_e=\R\ones+\{x:\ x_e=0,\ x_c\le0\ (c\ne e)\}$, so $\langle u,x\rangle\le0$ on $\Omega_e$ if
+and only if $\langle u,\ones\rangle=0$ and $u_c\ge0$ for $c\ne e$, that is, $u=v-|v|e_e$ with
+$v\ge0$. So $F$ is a generalized star at $e$.
+
+(b) For $x\in L_U$ near $p$, $\langle v,x-x_e\ones\rangle=\sum_{c\notin U}v_c(x_c-x_e)$, which is
+$0$ if $\supp v\subseteq U$ and negative otherwise. Both claims follow, since the terms with
+$\supp v\not\subseteq U$ stay strictly inactive near $p$, and the terms with $\supp v\subseteq U$ have
+$\langle v,(p+z)-(p+z)_e\ones\rangle=\langle v,z-z_e\ones\rangle$.
+
+(c) For $e\notin S$, $\langle v,\ones_S\rangle=v(S)\ge0$, so $G(\ones_S)=\sum_va_vv(S)=w(G)(S)$; this is
+also the value of the braid shadow. For $e\in S$, $\langle v,\ones_S-\ones\rangle=-v(E\setminus S)\le0$,
+so both vanish.
+
+(d) Suppose $\MAX_5=H+\sum_jc_j\sigma(G_j)$ with braid stars $G_j$ and $H\in\ROh(\R^5)$. The proof of
+Lemma~\ref{ga:lem:G1} does not change the braid stars (each has $G_j(\ones)=0$ and is its own germ
+at $\ones$), and makes every normal of $H$ zero-sum. In the notation of the paper, a braid star at
+$b$ is $\Lov g$ with $g=(1-s_b)\psi$ reduced; a hinge $\sigma(\langle u,x\rangle)$ with zero-sum $u$
+is $\sigma(\Lov g)$ with $g$ linear and reduced; and a linear function lies in $\Lov(\Q)$. So we
+obtain an identity of the form of the theorem of the paper that stars and linear neurons are not
+enough in which every neuron is a star or linear. That theorem says this is impossible.
+\end{proof}
+
+By (d), $(\mathrm L_{\mathrm{gen}})$ concerns only generalized stars with non-braid normals. By (c),
+ray values cannot tell a generalized star from its braid shadow; the two differ only inside
+chambers. For example, $\sigma(x_1+x_2+x_3-3x_0)$ vanishes near the face where $x_0=x_1$ is on top,
+while its shadow $\sum_{c=1}^3\sigma(x_c-x_0)$ has a kink there. By (b) and the discussion after
+Lemma~\ref{ga:lem:G5}, together with (a), the neurons that survive at every face containing $e$ because they vanish on
+$\Omega_e$ are exactly the generalized stars at $e$. (Neurons that survive at every flag point for
+other reasons exist: see the section on merged normals below.)
+
+\begin{conjecture}[a compact braid certificate]\label{ga:conj:compact}\status{conjecture}
+For translation-invariant $f$ on $\R^5$ let $r_k=\ones_{\{1,\dots,k\}}$, and let $\partial_{a\to b}f$ be
+the one-sided derivative of $f$ at $r_a$ in the direction $r_b$. Put
+\[
+\Lambda(f)=\sum_{\tau\in S_5}\Bigl[\tfrac18\bigl(\partial_{3\to1}-\partial_{3\to2}\bigr)-\tfrac1{12}\bigl(\partial_{4\to1}-\partial_{4\to3}\bigr)\Bigr](f\circ\tau)
++\tfrac1{24}\sum_{\tau\in S_5}\bigl(f(\tau r_2)-f(\tau r_4)\bigr).
+\]
+Then $\Lambda$ vanishes on $\sigma(G)$ for every braid star $G$ on $\R^5$, and on every
+$\sigma(\langle w,x\rangle)$ with zero-sum $w$.
+\end{conjecture}
+
+Since the base points coincide, the differences $\partial_{a\to b}-\partial_{a\to c}$ do not depend
+on whether the direction is taken to be $r_b$ or $r_b-r_a$. The following facts are known.
+\begin{itemize}[leftmargin=*]
+\item On translation-invariant functions that are linear on every braid chamber, $\Lambda=\kappa_5$.
+  Indeed $r_3+\epsilon r_1$, $r_3+\epsilon r_2$, $r_4+\epsilon r_1$ and $r_4+\epsilon r_3$ stay in the
+  closed chamber $x_1\ge\dots\ge x_5$, so the derivative differences become $f(r_1)-f(r_2)$ and
+  $f(r_1)-f(r_3)$. With $\Sigma_j=\sum_{|S|=j}f(\ones_S)$ and $\sum_\tau f(\tau r_j)=j!\,(5-j)!\,\Sigma_j$,
+  one gets $\Lambda(f)=\Sigma_1-\Sigma_2+\Sigma_3-\Sigma_4=\kappa_5(f)$, using $\Sigma_0=\Sigma_5=0$.
+  So $\Lambda(\MAX_5)=1$, and $\Lambda$ kills conforming neurons (those whose chain vectors are
+  never mixed), by \cite[Prop.~B.2]{GHL25}, as explained in the remark on conforming neurons in the
+  paper.
+\item $\Lambda$ vanishes on all $624$ braid stars with weights in $[-2,2]^4$, degenerate ones
+  included, and on all ReLUs of zero-sum normals in the same box; within the $16$-parameter family
+  of $S_5$-symmetric functionals built from ray values and edge derivatives at rays, it is the
+  unique solution up to scale (exact computations, not archived).
+\item In fold form, a chamber with chain vector $v$ contributes
+  $T(v)=\tfrac18\bigl([v_3>0](v_1^--v_2^-)+[v_3<0](v_1^+-v_2^+)\bigr)-\tfrac1{12}\bigl([v_4>0](v_1^--v_3^-)+[v_4<0](v_1^+-v_3^+)\bigr)$.
+  The function $T$ is even, positively homogeneous and zero on non-mixed vectors, so it could replace
+  the function $Y$ of the certificate proposition of the paper, which needs a table at interior
+  zeros. The conjecture is equivalent to the identity of the certificate proposition with $T$ in
+  place of $Y$; a hand proof by the counting of the paper has not been written.
+\item Each term of $\Lambda$ is a parity functional of a germ: $\kappa_5$ at the face of size $5$,
+  and the germs at the faces of $\ones_{\{1,2,3\}}$ and $\ones_{\{1,2,3,4\}}$. So each term kills
+  $\ROh$ separately, and stars cancel only in the sum.
+\item By Theorem~\ref{ga:thm:N} below, no functional of this type kills all generalized stars. In
+  accordance with this, $\Lambda$ is nonzero on many generalized stars whose normals have full
+  support (exact computation, not archived).
+\end{itemize}
+
+\subsection{Generalized stars are locally dense}\label{ga:sec:N}
+
+Let $X=\R^5/\R\ones$, and let $\cF$ be the space of continuous piecewise-linear functions on
+$\R^5$ that are translation invariant and positively homogeneous, viewed as functions on $X$. For $f\in\cF$ and
+$p,h\in X$ the one-sided derivative $f'(p;h)=\lim_{t\downarrow0}(f(p+th)-f(p))/t$ exists. A
+\emph{germ functional} is a finite sum $\Lambda(f)=\sum_{j=1}^{n}\gamma_jf'(p_j;h_j)$. Point values
+are included, since $f(p)=f'(p;p)$ by homogeneity.
+
+\begin{theorem}[Theorem N]\label{ga:thm:N}\status{proved}
+Let $\Lambda$ be a germ functional with $\Lambda(\sigma(G))=0$ for every generalized star $G$ on
+$\R^5$, at every centre, with any finite set of vectors $v$ and any coefficients. Then
+$\Lambda(f)=0$ for every $f\in\cF$. The same holds if only generalized stars whose vectors $v$ have
+support of size at most~$2$ (first-layer normals of support at most~$3$) are used.
+\end{theorem}
+
+Equivalently, for every finite set of probes $(p_j,h_j)$, the probe vectors
+$(f'(p_j;h_j))_j$ of the functions $\sigma(G)$, $G$ a generalized star, span the probe vectors of
+all $f\in\cF$. In particular, on any finite set of probes, the translation-invariant function
+$\MAX_5-\frac15\sum_ax_a$ agrees with a finite linear combination of functions $\sigma(G)$, even
+without one-hidden-layer terms.
+
+\smallskip\noindent\textbf{Preliminaries.}
+Let $Y$ be a finite-dimensional real vector space with a norm, and let $\mu=\sum_ic_i\delta_{z_i}$ be a
+finitely supported signed measure on $Y$. For an open ray $\rho=\R_{>0}u$ put
+$\mathrm{wt}_\mu(\rho)=\sum_{z_i\in\rho}c_i|z_i|$. For a closed cone $B\subseteq Y$ we say that $\mu$
+is \emph{ray-null outside $B$} if $\mathrm{wt}_\mu(\rho)=0$ for every ray $\rho\not\subseteq B$, and
+\emph{ray-null} if this holds with $B=\{0\}$. If $f$ is positively homogeneous, then
+$\sum_ic_if(z_i)=\sum_\rho\mathrm{wt}_\mu(\rho)f(u_\rho)$, with $u_\rho$ the unit vector of $\rho$.
+Ray-nullness is preserved under linear maps (off the kernel), since a linear map sends rays to rays
+or to~$0$, scaling norms by positive factors on each ray.
+
+\emph{(F1)} For positively homogeneous $f$, $f'(p;h+tp)=f'(p;h)+tf(p)$ and $f'(sp;h)=f'(p;h)$ for
+$s>0$. Indeed $f(p+\epsilon(h+tp))=(1+\epsilon t)f(p+\tfrac{\epsilon}{1+\epsilon t}h)$ and
+$f(sp+\epsilon h)=sf(p+\tfrac\epsilon sh)$. Consequently, for $p\ne0$, fix a complement $C_p$ of
+$\R p$ in $X$, identify $T_p=X/\R p$ with $C_p$, and write $h_k=\tilde h_k+t_kp$ with
+$\tilde h_k\in C_p$. If $\Lambda_p(f)=\sum_k\gamma_kf'(p;h_k)$ and the measure
+$\bar\gamma_p=\sum_k\gamma_k\delta_{\tilde h_k}$ on $T_p$ is ray-null, then
+$\Lambda_p(f)=\beta_pf(p)$ for all $f\in\cF$, with $\beta_p=\sum_k\gamma_kt_k$. This follows from the
+previous paragraph, applied to the positively homogeneous function $f'(p;\cdot)$ on $C_p$.
+
+\emph{(F2)} Let $z_1,\dots,z_m\in Y$ and $c_i\in\R$ satisfy $\sum_ic_i\sigma(\langle b,z_i\rangle)=0$
+for all $b\in Y^*$. Then $\mathrm{wt}(\rho)+\mathrm{wt}(-\rho)=0$ for every ray $\rho$. Indeed, group
+the points by rays: $\sum_\rho\mathrm{wt}(\rho)\sigma(\langle b,u_\rho\rangle)=0$. As a function of $b$,
+the gradient of $\mathrm{wt}(\rho)\sigma(\langle b,u_\rho\rangle)+\mathrm{wt}(-\rho)\sigma(-\langle b,u_\rho\rangle)$
+jumps by $(\mathrm{wt}(\rho)+\mathrm{wt}(-\rho))u_\rho$ across $u_\rho^\perp$, and at a point of $u_\rho^\perp$
+on no other $u_{\rho'}^\perp$ every other term is linear. If all $z_i$ lie in a closed orthant
+$\R^V_{\ge0}$, then no ray $-\rho$ with $\rho$ in the orthant meets it, so every ray has weight~$0$.
+
+\begin{proof}[Proof of Theorem~\ref{ga:thm:N}]
+By (F1) and $f'(0;h)=f(h)=f'(h;h)$ we may assume that all base points are nonzero and lie on
+pairwise distinct open rays, and write $\Lambda=\sum_p\Lambda_p$ with
+$\Lambda_p(f)=\sum_k\gamma_{pk}f'(p;h_{pk})$.
+
+\emph{Step 1: one centre.} Fix a centre $e$ and put $y(x)=(x_c-x_e)_{c\ne e}$; this is a linear
+isomorphism $X\to\R^{[5]\setminus e}$. Write $y_p=y(p)$, and
+\[
+P(p),\ Z(p),\ N(p)=\{c\ne e:\ y_{p,c}>0,\ =0,\ <0\}.
+\]
+Call $p$ \emph{dead} (for $e$) if $P(p)=\emptyset$, that is, if $e\in\mathrm{Top}(p)$, the set of
+coordinates where $p$ is maximal; otherwise $p$ is \emph{live}. Let $P_0$ and $P_+$ be the sets of
+dead and live base points. Let $V$ be a finite set of nonzero vectors $v\ge0$ with $v_e=0$, put
+$\phi(x)=(\sigma(\langle v,y(x)\rangle))_{v\in V}\in\R^V_{\ge0}$ and $G_a=\langle a,\phi\rangle$ for
+$a\in\R^V$; each $G_a$ is a generalized star at $e$. The germs are
+\[
+\phi'(p;h)_v=\begin{cases}\langle v,y_h\rangle,&\langle v,y_p\rangle>0,\\ \sigma(\langle v,y_h\rangle),&\langle v,y_p\rangle=0,\\ 0,&\langle v,y_p\rangle<0,\end{cases}
+\qquad
+\sigma(G_a)'(p;h)=\begin{cases}\langle a,\phi'(p;h)\rangle,&G_a(p)>0,\\ \sigma(\langle a,\phi'(p;h)\rangle),&G_a(p)=0,\\ 0,&G_a(p)<0.\end{cases}
+\]
+We choose $V$ \emph{rich}, consisting of vectors of support at most $2$:
+\begin{itemize}[leftmargin=*]
+\item[(R1)] $e_c\in V$ for every $c\ne e$;
+\item[(R2)] $e_c+t_0e_{c'}\in V$ for all distinct $c,c'\ne e$, where $t_0>0$ is so small that
+  $y_{p,c}+t_0y_{p,c'}>0$ whenever $p$ is a base point and $y_{p,c}>0$, and
+  $u_c+t_0u_{c'}>0$ whenever $u=(h_{qk,a}-h_{qk,e})_a$ for a base point $q$, a direction $h_{qk}$,
+  and $u_c>0$;
+\item[(R3)] $|y_{p,n}|e_c+y_{p,c}e_n\in V$ for every live base point $p$, every $c\in P(p)$ and every
+  $n\in N(p)$.
+\end{itemize}
+By (R1), $p$ is dead if and only if $\phi(p)=0$. Richness has three consequences.
+\begin{enumerate}[label=(\alph*)]
+\item For live $p$, the $v\in V$ with $\langle v,y_p\rangle>0$ span $\R^{[5]\setminus e}$: if
+  $y_{p,c}>0$, then $e_c$ and all $e_c+t_0e_{c'}$ qualify.
+\item The rays $\R_{>0}\phi(p)$, $p\in P_+$, are pairwise distinct, and distinct from every nonzero
+  ray $\R_{>0}\phi'(q;h_{qk})$, $q\in P_0$. Suppose $\phi(p)=s\phi(p')$ with $s>0$ and $p,p'$ live.
+  If some $c$ has $y_{p,c}>0$ and $y_{p',c}>0$, the entries at $e_c$ and $e_c+t_0e_{c'}$ give
+  $y_{p,c'}=sy_{p',c'}$ for all $c'$, so $p,p'$ are on the same ray. Otherwise the entry at $e_c$
+  with $y_{p,c}>0$ is positive for $p$ and zero for $p'$. Now let $q$ be dead. Since $y_q\le0$,
+  $\phi'(q;h)_v$ vanishes unless $\supp v\subseteq Z(q)=\mathrm{Top}(q)\setminus e$. If
+  $\phi(p)=s\phi'(q;h)$, then every $c$ with $y_{p,c}>0$ lies in $Z(q)$; but some $c'\ne e$ lies
+  outside $\mathrm{Top}(q)$, because $q\ne0$ in $X$, and then the entry at $e_c+t_0e_{c'}$ is positive
+  for $p$ and zero for $q$.
+\item For dead $q$, $\phi'(q;h)$ depends only on $T=\mathrm{Top}(q)$ and on
+  $u=(h_c-h_e)_{c\in T\setminus e}$, through $\phi'(q;h)_v=\sigma(\langle v,u\rangle)$ for
+  $\supp v\subseteq T\setminus e$ and $0$ otherwise. If $u\not\le0$, then $\phi'(q;h)\ne0$ and its
+  ray determines $T$ and the ray of $u$: choose $c_0$ with $u_{c_0}>0$; then
+  $T\setminus e$ is the union of the supports of the $v$ with nonzero entry (by (R2), the entry at
+  $e_{c_0}+t_0e_c$ is positive for every $c\in T\setminus e$), and $u_c=(\phi'_{e_{c_0}+t_0e_c}-\phi'_{e_{c_0}})/t_0$.
+\end{enumerate}
+
+For dead $p$ we have $G_a(p)=0$ for all $a$. Hence, for all $a\in\R^V$,
+\[
+0=\Lambda(\sigma(G_a))=D(a)+\sum_{p\in P_+}\Lambda_p(\sigma(G_a)),\qquad
+D(a)=\sum_{q\in P_0}\sum_k\gamma_{qk}\,\sigma(\langle a,\phi'(q;h_{qk})\rangle),
+\]
+and all the points $\phi'(q;h_{qk})$ lie in the orthant $\R^V_{\ge0}$. For live $p$, with
+$U_p=\sum_k\gamma_{pk}\phi'(p;h_{pk})$ and the wall $W_p=\phi(p)^\perp\subseteq\R^V$,
+\[
+\Lambda_p(\sigma(G_a))=\begin{cases}\langle a,U_p\rangle,&\langle a,\phi(p)\rangle>0,\\
+\Psi_p(a):=\sum_k\gamma_{pk}\,\sigma(\langle a,\phi'(p;h_{pk})\rangle),&a\in W_p,\\ 0,&\langle a,\phi(p)\rangle<0.\end{cases}
+\]
+Fix a live $p$, and let $a_0\in W_p$ avoid the finitely many proper subspaces $W_p\cap W_{p'}$
+($p'\in P_+\setminus p$) and $W_p\cap\phi'(q;h_{qk})^\perp$ ($q\in P_0$, $\phi'(q;h_{qk})\ne0$); these are proper by (b),
+since nonnegative vectors on distinct rays have distinct orthogonal hyperplanes. Near $a_0$ every
+term other than $\Lambda_p(\sigma(G_a))$ is linear in $a$; call their sum $\ell(a)$. The total
+vanishes, so $\ell=0$ on the side $\langle a,\phi(p)\rangle<0$, hence $\ell\equiv0$ near $a_0$; then
+$\langle a,U_p\rangle=0$ on the other side, so $U_p=0$; and on the wall $\Psi_p=0$ near $a_0$. Such
+$a_0$ are dense in $W_p$ and $\Psi_p$ is continuous, so
+\begin{equation}\label{ga:eq:N1}
+U_p=0\quad\text{and}\quad \Psi_p(a)=\sum_k\gamma_{pk}\,\sigma(\langle a,\phi'(p;h_{pk})\rangle)=0\ \ \text{for all }a\in W_p .
+\end{equation}
+Consequently every live contribution vanishes identically, and $D\equiv0$. By (F2) for points in
+the orthant, every ray of $\R^V$ has weight $0$ for the measure
+$\sum_{q,k}\gamma_{qk}\delta_{\phi'(q;h_{qk})}$. By (c), and since $\phi'(q;h)$ is a positively
+homogeneous function of $u$ that is injective on rays off $\{u\le0\}$, this says:
+\begin{equation}\label{ga:eq:N2}
+\begin{minipage}{0.86\linewidth}
+for each $T\ni e$, the image of $\sum_{q\in P_0,\ \mathrm{Top}(q)=T}\bar\gamma_q$ under
+$h\mapsto u=(h_c-h_e)_{c\in T\setminus e}$ is ray-null outside $\{u\le0\}$.
+\end{minipage}
+\end{equation}
+(The map $h\mapsto u$ vanishes on $q$, so it is defined on $T_q$.)
+
+\emph{Step 2: unpacking \eqref{ga:eq:N1}.} Let $p$ be live and $V_p=\{v\in V:\langle v,y_p\rangle=0\}$.
+For $a\in W_p$,
+\[
+\langle a,\phi'(p;h)\rangle=\langle w,y_h\rangle+\sum_{v\in V_p}a_v\,\sigma(\langle v,y_h\rangle),\qquad
+w=\sum_{\langle v,y_p\rangle>0}a_vv ,
+\]
+and the constraint $a\in W_p$ reads $\langle w,y_p\rangle=0$. By (a), $w$ ranges over all of
+$y_p^\perp$, independently of the coefficients $a_v$, $v\in V_p$. Both terms are unchanged when $h$ is
+replaced by $h+tp$. So \eqref{ga:eq:N1} says that
+$\sum_k\gamma_{pk}\sigma(\langle b,\Psi(h_{pk})\rangle)=0$ for all linear forms $b$, where
+\[
+\Psi(h)=\bigl(y_h\bmod\R y_p,\ (\sigma(\langle v,y_h\rangle))_{v\in V_p}\bigr),
+\]
+a positively homogeneous map on $T_p$ that is injective already in its first component. Apply (F2).
+A point $\Psi(h)$ with a positive $\sigma$-coordinate has no point of the image of $\Psi$ on its
+opposite ray, since $\sigma\ge0$. If $\Psi(h')=-s\Psi(h)$ with $s>0$, then $h'=-sh$ in $T_p$, and the
+$\sigma$-coordinates force $\langle v,y_h\rangle=0$ for all $v\in V_p$. So
+\[
+\bar\gamma_p\ \text{is ray-null outside}\ V_p^\perp=\{h\in T_p:\ \langle v,y_h\rangle=0\ \text{for all }v\in V_p\}.
+\]
+We compute $V_p^\perp$.
+\begin{itemize}[leftmargin=*]
+\item If $N(p)\ne\emptyset$, then $V_p^\perp=0$ in $T_p$. Indeed $V_p$ contains $e_c$ for
+  $c\in Z(p)$, and, by (R3), $|y_{p,n}|e_c+y_{p,c}e_n$ for $c\in P(p)$, $n\in N(p)$. So $h\in V_p^\perp$
+  has $y_{h,c}=0$ on $Z(p)$ and $y_{h,c}/y_{p,c}=y_{h,n}/y_{p,n}$ for $c\in P(p)$, $n\in N(p)$; hence
+  $y_h$ is a multiple of $y_p$, and $h\in\R p$.
+\item If $N(p)=\emptyset$, then $V_p=\{v\in V:\supp v\subseteq Z(p)\}$, and by (R1)
+  $V_p^\perp=\{h:\ h_c=h_e\ \text{for } c\in Z(p)\}$.
+\end{itemize}
+
+\emph{Step 3: all centres.} Now use Steps 1 and 2 for every centre.
+\begin{itemize}[leftmargin=*]
+\item \emph{$p$ takes at least three distinct values.} Take $e$ with $p_e$ neither the largest nor
+  the smallest value. Then $p$ is live and $N(p)\ne\emptyset$, so $\bar\gamma_p$ is ray-null on
+  $T_p\setminus0$, and $\Lambda_p=\beta_pf(p)$ on $\cF$ by (F1). Applying this to each coordinate
+  $\phi_v\in\cF$ gives $U_p=\beta_p\phi(p)$. Since $U_p=0$ and $\phi(p)\ne0$, $\beta_p=0$, so
+  $\Lambda_p=0$.
+\item \emph{$p$ takes two values.} Up to translation and positive scaling $p=\ones_T$ with
+  $\emptyset\ne T\subsetneq[5]$, and $\mathrm{Top}(p)=T$.
+  \begin{itemize}[leftmargin=*]
+  \item For $e\notin T$, $p$ is live with $N(p)=\emptyset$ and $Z(p)=[5]\setminus(T\cup e)$, so
+    $\bar\gamma_p$ is ray-null outside $A_T=\{h:\ h\text{ constant on }[5]\setminus T\}$. The map
+    $h\mapsto h|_T\bmod\R\ones_T$ is injective on $A_T/\R p$, since $h$ constant on $T$ and on its
+    complement lies in $\spn(\ones,p)$.
+  \item For $e\in T$, $p$ is dead, and we use \eqref{ga:eq:N2}. The other dead base points $q$ with
+    $\mathrm{Top}(q)=T$ take at least three values, so their measures $\bar\gamma_q$ are ray-null on
+    $T_q\setminus0$ by the first case, and so are their images. Hence the image $\mu$ of $\bar\gamma_p$
+    in $\R^T/\R\ones_T$ is ray-null outside $\{h:\ h_e=\max_Th\}$, for every $e\in T$. A nonzero
+    $h\in\R^T/\R\ones_T$ is not maximal at every $e\in T$, so $\mu$ is ray-null on
+    $(\R^T/\R\ones_T)\setminus0$.
+  \item Together: a ray of $T_p$ outside $A_T$ has weight $0$; a ray inside $A_T$ is the only ray of
+    $A_T$ with its image, and the other rays with the same image lie outside $A_T$ and have weight
+    $0$, so its weight is the weight of its image, which is $0$. Hence $\bar\gamma_p$ is ray-null on
+    $T_p\setminus0$, and $\Lambda_p=\beta_pf(p)$. Using a live centre $e\notin T$ as in the first case,
+    $U_p=\beta_p\phi(p)=0$ with $\phi(p)\ne0$, so $\beta_p=0$.
+  \end{itemize}
+\end{itemize}
+So $\Lambda_p=0$ on $\cF$ for every base point $p$, and $\Lambda=0$ on $\cF$. All vectors used in
+$V$ have support at most $2$.
+\end{proof}
+
+\begin{remark}[a check, and the mechanism]\label{ga:rem:Ncheck}\status{computer-verified}
+Take the $972$ probes given by the $S_5$-symmetrized germs at all multi-level points of
+$\{0,1,2\}^5$ in all directions of $\{0,1,2\}^5$ (coordinates indexed by $\{0,\dots,4\}$). Random
+general neurons give probe vectors of rank $252$, random generalized stars only $251$. The missing
+functional is a mixed second difference at $\ones_{\{0,1,2\}}$. It is detected by
+$\sigma\bigl(2\sigma(x_0-x_3)-3\sigma(x_1-x_3)+\sigma(x_2-x_3)+2\sigma(x_4-x_3)\bigr)$, a star that is
+\emph{balanced} at $\ones_{\{0,1,2\}}$: the inner function vanishes there and its germ is live. This is
+the mechanism of Step~2. With it the stars span all $252$ dimensions, and $\MAX_5$ lies in their
+span on these probes (exact computation, not archived). Random dictionaries rarely contain balanced
+stars. This explains why exact span tests of $\MAX_5$ against fixed finite dictionaries of
+generalized stars, and natural finite families of germ certificates (ray values with edge
+derivatives at rays; all directions in $\{0,1,2\}^5$ at the points $\ones_{\{1,\dots,k\}}$; germs at all
+multi-level points of $\{0,1,2\}^5$), appeared to separate $\MAX_5$ from the generalized stars. By
+Theorem~\ref{ga:thm:N} such tests only certify that the dictionary is too small; they are not
+evidence for $(\mathrm L_{\mathrm{gen}})$.
+\end{remark}
+
+\begin{remark}[consequences]\label{ga:rem:Ncons}
+\begin{enumerate}[leftmargin=*]
+\item No finite germ certificate, on any grid, proves $(\mathrm L_{\mathrm{gen}})$. The certificate
+  method of the paper works for braid stars because braid stars together with $\ROh$ are not
+  locally dense. The jump happens between first-layer normals of support $2$ (braid) and of
+  support~$3$.
+\item $(\mathrm L_{\mathrm{gen}})$ is a genuinely global statement, and it could be false. A proof
+  must use that an identity is exact on all of $\R^5$ with finitely many neurons.
+\item If $(\mathrm L_{\mathrm{gen},k})$ fails for every $k$, then random restriction to faces with
+  generalized stars as the cheap class cannot give a superlinear bound on $w_2$ for general
+  networks; one would have to use that one global neuron restricts to related germs on different
+  faces (\S\ref{ga:sec:consistency}).
+\end{enumerate}
+\end{remark}
+
+\subsection{Level four, and where finiteness must enter}\label{ga:sec:level4}
+
+In this subsection coordinates are indexed by $\{0,1,2,3\}$.
+
+\begin{proposition}[$\MAX_4$ from twelve stars]\label{ga:prop:max4}\status{computer-verified}
+On $\R^4$,
+\[
+4\MAX_4(x)-\sum_ax_a=\frac23\sum_{e\ne c}\sigma\Bigl(\sum_{a\notin\{e,c\}}\sigma(x_a-x_e)-\sigma(x_c-x_e)\Bigr)
+-\frac13\sum_{ab|cd}|x_a+x_b-x_c-x_d| ,
+\]
+where the first sum runs over the $12$ ordered pairs $(e,c)$ of distinct indices and the second over
+the $3$ perfect matchings $\{ab,cd\}$.
+\end{proposition}
+
+\begin{proof}
+Both sides are continuous, positively homogeneous, translation invariant, and linear on every cell
+of the arrangement of all their kink hyperplanes ($21$ hyperplanes). In the quotient $\R^4/\R\ones$
+the cells are pointed cones, so both sides are determined by their values on the rays of the
+arrangement. The script \texttt{code/verify\_max4\_stars.py} lists every kink hyperplane, including
+every possible piece of the zero set of each outer ReLU, and checks the identity in exact
+arithmetic on all $420$ rays, in both directions.
+\end{proof}
+
+So $m_0(4)\le12$, and the level-$5$ obstruction of the theorem that stars and linear neurons are
+not enough has no level-$4$ shadow, even in the braid model.
+
+\begin{lemma}[where a centre's stars can have defects]\label{ga:lem:defects}\status{proved}
+Say that a continuous piecewise-linear $f$ has a \emph{defect} at $x_0$ if its germ at $x_0$ is not
+in $\ROh$. If $G$ is a generalized star at $e$, then $\sigma(G)$ has no defect in the interior of
+$\Omega_e$ or in the interior of $\Omega_e^-$; so its defects lie where $x_e$ is neither strictly
+maximal nor strictly minimal. Consequently, on $\R^4$ with $y=x-x_e\ones$ and
+$\{c_1,c_2,c_3\}=\{0,1,2,3\}\setminus e$, the function $\max(0,y_{c_1},y_{c_2},y_{c_3})=\MAX_4-x_e$ is
+not in $\spn\{\sigma(G):G\text{ a generalized star at }e\}+\ROh(\R^4)$.
+\end{lemma}
+
+\begin{proof}
+In the interior of $\Omega_e$, $\sigma(G)$ vanishes identically, so its germ is $0$. In the interior
+of $\Omega_e^-$ we have $y>0$, so every inner term $\sigma(\langle v,y\rangle)$ with $v\ge0$, $v\ne0$,
+is active; hence $G$ is linear there, $\sigma(G)$ is near each point the ReLU of a linear form, and its
+germ lies in $\ROh$.
+
+For the consequence, the ridge $\{y_{c_1}=y_{c_2}=y_{c_3}>0\}$ lies in the interior of $\Omega_e^-$.
+At a point of the ridge the germ of $\max(0,y_{c_1},y_{c_2},y_{c_3})$ is
+$\max(z_{c_1},z_{c_2},z_{c_3})-z_e$. It is not in $\ROh(\R^4)$: otherwise its restriction to
+$\{z_e=0\}$ would put $\MAX_3$ in $\ROh(\R^3)$, contradicting the absolute-values theorem of the
+paper ($\mu(\MAX_3)\ge1$). On the other hand, a combination of functions $\sigma(G)$ with $G$ centred
+at $e$, plus an element of $\ROh$, has germs in $\ROh$ at every point of the interior of
+$\Omega_e^-$, by the first part.
+\end{proof}
+
+So already at level $4$, several centres are needed.
+
+\begin{remark}[how finiteness enters]\label{ga:rem:finite}\status{heuristic}
+At a generic point $q$ of a stratum, the only inner neurons of a fixed finite network that are
+balanced ($\langle w,q\rangle=0$) are those whose first-layer normal is orthogonal to the whole
+stratum. For example, on the plane $\Pi_{abc}=\{x_a=x_b=x_c\}$, at a generic point, these are the
+inner neurons of stars centred at $e\in\{a,b,c\}$ with normals supported in $\{a,b,c\}$; a star
+centred at $d\notin\{a,b,c\}$ can be balanced only at isolated points of $\Pi_{abc}$. At generic
+points of the arc where $a,b,c$ are on top this recovers Lemma~\ref{ga:lem:G2} for a face of size
+$3$; elsewhere on $\Pi_{abc}$ it gives conditions on the neurons that vanish on whole sectors. The
+densifying stars in the proof of Theorem~\ref{ga:thm:N} are balanced at chosen special points, the
+braid rays $\ones_T$, where $V_p^\perp$ is largest. So a proof of $(\mathrm L_{\mathrm{gen}})$ must
+use germ data along continuous families of points, along which a finite network is generic almost
+everywhere, for instance a germ functional integrated over an arc. Such continuous certificates are
+not covered by Theorem~\ref{ga:thm:N}; Theorem~\ref{ga:thm:Nprime} and
+Proposition~\ref{ga:prop:codim} below exclude the natural ones, and the section on defect data
+below excludes more.
+\end{remark}
+
+\subsection{Reduction to one two-centre neuron}\label{ga:sec:twocentre}
+
+In this subsection coordinates are indexed by $\{0,\dots,4\}$, and $m_{ab}=\max(x_a,x_b)$. The
+concluding remarks of the paper mention an exact representation $h+\sum_kc_k|g_k|$ of $\MAX_5$ with
+six terms, found by integer programming and verified on all chambers. It reads
+\[
+\MAX_5=L+\tfrac12|m_{01}-m_{23}|+\tfrac14|m_{03}-m_{34}|+\tfrac14|m_{14}-m_{24}|-\tfrac14|F|-\tfrac14|F\circ\tau|+\tfrac14|m_{04}+m_{14}-m_{24}-m_{34}|,
+\]
+with $L\in\spn\{m_{ab},x_a\}\subseteq\ROh(\R^5)$, $\tau=(0\,3)(1\,2)$, and
+\[
+F=m_{03}-m_{34}+m_{14}-m_{12}=\bigl[\sigma(x_0-x_3)-\sigma(x_4-x_3)\bigr]+\bigl[\sigma(x_4-x_1)-\sigma(x_2-x_1)\bigr].
+\]
+
+\begin{proposition}\label{ga:prop:twocentre}\status{proved}
+$(\mathrm L_{\mathrm{gen}})$ holds if and only if $\sigma(F)+\sigma(F\circ\tau)\notin\cW_5$. The
+function $F$ is a sum of two braid stars, at centres $3$ and $1$, sharing the element $4$, and
+$\sigma(F)+\sigma(F\circ\tau)\notin\spn\{\sigma(G):G\text{ a braid star}\}+\ROh(\R^5)$.
+\end{proposition}
+
+\begin{proof}
+Work modulo $\mathcal B=\spn\{\sigma(G):G\text{ a braid star}\}+\ROh(\R^5)$.
+\begin{itemize}[leftmargin=*]
+\item $m_{03}-m_{34}=\sigma(x_0-x_3)-\sigma(x_4-x_3)$, $m_{14}-m_{24}=\sigma(x_1-x_4)-\sigma(x_2-x_4)$ and
+  $m_{04}+m_{14}-m_{24}-m_{34}=\sum_{a\in\{0,1\}}\sigma(x_a-x_4)-\sum_{a\in\{2,3\}}\sigma(x_a-x_4)$ are
+  braid stars, at centres $3$, $4$ and $4$.
+\item $|m_{01}-m_{23}|=2\max(x_0,\dots,x_3)-m_{01}-m_{23}$, and $\max(x_0,\dots,x_3)\in\mathcal B$ by
+  Proposition~\ref{ga:prop:max4}, read as an identity on $\R^5$.
+\item For $g\in\ROh$, $|g|=2\sigma(g)-g\equiv2\sigma(g)$.
+\end{itemize}
+Hence $\MAX_5\equiv-\frac12\bigl(\sigma(F)+\sigma(F\circ\tau)\bigr)\pmod{\mathcal B}$. Since $\mathcal B\subseteq\cW_5$,
+$\MAX_5\in\cW_5$ if and only if $\sigma(F)+\sigma(F\circ\tau)\in\cW_5$. If
+$\sigma(F)+\sigma(F\circ\tau)$ were in $\mathcal B$, so would be $\MAX_5$, contradicting
+Proposition~\ref{ga:prop:basic}(d).
+\end{proof}
+
+So the whole question is whether generalized stars can produce one neuron pair built from two braid
+stars with different centres.
+
+\begin{remark}[closed families do not contain it]\label{ga:rem:closed}\status{computer-verified}
+Let $A^*$ be the $S_5$-closure of nine types of zero-sum normals (braid normals,
+$x_a+x_b-2x_e$, $x_a+x_b-x_c-x_e$, $x_a+x_b+x_c-3x_e$, $\sum_{c\ne e}x_c-4x_e$, and four more), $220$
+hyperplanes in all. Consider every star at a centre with at most $4$ terms, vectors in
+$\{0,1\}^4\cup\mathrm{perm}(2,1,0,0)$ and coefficients in $\{\pm1,\pm2,\pm3\}$, such that every subset
+sum of its terms has its hyperplane in $A^*$; such a star has all its kinks in $A^*$. Up to $S_4$
+there are $960$ of them. Together with $\ROh(A^*)$, their $S_5$-orbit sums span only $110$
+dimensions, against $2139$ orbits of rays of $A^*$, and $\MAX_5$ is not in the span (exact ranks
+modulo $2^{31}-19$; exact computation, not archived). So families of stars with kinks in a fixed
+arrangement are very far from dense; the density of Theorem~\ref{ga:thm:N} needs stars that are
+balanced at arbitrary points, hence zero sets through ever new hyperplanes. This does not decide
+$(\mathrm L_{\mathrm{gen}})$, since an identity may use any finite arrangement, but it points to the
+span $\mathcal S(A)$ of the stars with kinks in a finite arrangement $A$ as the natural object.
+\end{remark}
+
+\subsection{No analytic certificate exists}\label{ga:sec:analytic}
+
+Theorem~\ref{ga:thm:N} excludes finite germ certificates. This subsection excludes the other natural
+types. Let $S$ be the unit sphere of $X=\R^5/\R\ones$, and $\cW=\cW_5$.
+
+\begin{theorem}[Theorem N$'$, uniform density]\label{ga:thm:Nprime}\status{proved}
+$\cW$ is dense, in the supremum norm on $S$, in the space of continuous, positively homogeneous
+functions on $X$. In fact the span of the functions $\sigma(G)$, $G$ a generalized star, is already
+dense. Hence no finite signed Borel measure $\mu$ on $S$ that annihilates $\cW$ satisfies
+$\int(\MAX_5-\frac15\sum_ax_a)\,d\mu\ne0$. This covers integrals of values over sets of any dimension,
+pairings $\langle D^2f,\Phi\rangle$ with smooth $\Phi$, and arc integrals of values.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: features.} Fix a centre $e$ and put $y=x-x_e\ones$. For finitely many vectors
+$v_i\ge0$ with $(v_i)_e=0$, including all $e_c$ ($c\ne e$), and positive weights $\theta_i$, let
+$\Phi=(\theta_i\sigma(\langle v_i,y\rangle))_i$. Then $\Phi\ge0$, $\Phi(x)=0$ exactly on $\Omega_e$, and
+every $\langle c,\Phi\rangle$ is a generalized star at $e$. Positive rescaling of features changes
+neither of these facts.
+
+\emph{Step 2: the full family separates rays off $\Omega_e$.} Let $x,x'\notin\Omega_e$ lie on
+distinct rays. If some $v\ge0$ has $\langle v,y\rangle>0$ and $\langle v,y'\rangle>0$, the same holds
+on an open set of $v$; proportional feature vectors would give $\langle v,y\rangle=s\langle v,y'\rangle$
+on that open set, hence $y=sy'$, which is excluded. Otherwise the sets of $v$ with positive feature
+at $x$ and at $x'$ are disjoint and nonempty. In both cases two features are non-proportional at
+$(x,x')$, and, non-proportionality being an open condition, at all pairs near $(x,x')$.
+
+\emph{Step 3: finitely many features suffice.} Near $x_0\notin\Omega_e$, say with $y_{c_1}(x_0)>0$,
+the features $e_{c_1}$ and $e_{c_1}+te_c$ ($c\ne e,c_1$, $t>0$ small) are active and form an
+injective linear function of $y$, so the ray map $\widehat\Phi=\Phi/|\Phi|$ is injective near $x_0$.
+Let $K\subseteq S\setminus\Omega_e$ be compact. Cover $K$ by finitely many such neighbourhoods,
+let $\delta$ be a Lebesgue number, and cover the compact set of pairs in $K\times K$ at distance
+$\ge\delta$ by finitely many neighbourhoods as in Step~2. The union of all these features gives a
+finite family with $\widehat\Phi$ injective on $K$; adding features preserves injectivity.
+
+\emph{Step 4: ReLU ridges are dense on $E=\widehat\Phi(K)$.} $E$ is compact and lies in the closed
+positive orthant of the unit sphere of $\R^m$, so $E\cap(-E)=\emptyset$. Given $g\in C(E)$ with
+$|g|\le M$, put $\tilde g(z)=g(z)$ on $E$ and $\tilde g(-z)=g(z)$ on $-E$, extend by Tietze to the
+sphere with the same bound, and symmetrize. This gives an even continuous function, bounded by $M$,
+equal to $g$ on $E$. The span of the functions $|\langle a,z\rangle|$ is dense in the even continuous
+functions on the sphere, because the cosine transform is injective on even measures (see
+R.~Schneider, \emph{Convex Bodies: the Brunn--Minkowski Theory}, \S3.5). Since
+$|t|=\sigma(t)+\sigma(-t)$, for every $\epsilon>0$ there is $A=\sum_jc_j\sigma(\langle a_j,\cdot\rangle)$
+with $|A-g|\le\epsilon$ on $E$ and $|A|\le M+\epsilon$ on the whole sphere.
+
+\emph{Step 5: functions vanishing near $\Omega_e$.} Let $f$ be continuous and positively homogeneous,
+vanishing on a neighbourhood $N'$ of $\Omega_e\cap S$ in $S$. Write $\Phi_0=(\sigma(y_c))_{c\ne e}$
+and $M=\sup_{S\setminus N'}|f|/|\Phi_0|<\infty$. Every feature map $\Phi$ as in Step~1 that contains
+$\Phi_0$ with weight $1$ satisfies $|\Phi|\ge|\Phi_0|$, hence $\sup_{S\setminus N'}|f|/|\Phi|\le M$;
+and if the remaining features are rescaled so that $\sum_i\theta_i^2|v_i|^2\le1$, then
+$|\Phi|\le\sqrt2\,|y^+|$, since $\sigma(\langle v,y\rangle)\le|v|\,|y^+|$ for $v\ge0$. Given $\delta>0$,
+let $N=\{x\in S:\ \sqrt2|y^+(x)|<\delta\}$; for small $\delta$ this is a neighbourhood of
+$\Omega_e\cap S$ contained in $N'$. Put $K=S\setminus N$, choose features by Step~3, rescaled as
+above, and let $g=(f/|\Phi|)\circ\widehat\Phi^{-1}$ on $E=\widehat\Phi(K)$; then $|g|\le M$. Take $A$ as in
+Step~4 and put
+\[
+F=\sum_jc_j\,\sigma(\langle a_j,\Phi\rangle)=|\Phi|\,A(\widehat\Phi),
+\]
+which lies in the span of the functions $\sigma(G)$ with $G$ a generalized star at $e$. On $K$,
+$|F-f|\le\epsilon\sup_S|\Phi|\le\sqrt2\,\epsilon\sup_S|y^+|$. On $N$, $f=0$ and $|F|\le\delta(M+\epsilon)$.
+So $f$ is a uniform limit of such $F$.
+
+\emph{Step 6: gluing.} No point of $S$ lies in all five cones $\Omega_e$, since that would make all
+coordinates equal. So $\varphi_e=d(\cdot,\Omega_e)/\sum_{e'}d(\cdot,\Omega_{e'})$ defines a partition of
+unity on $S$ with $\varphi_e=0$ on $\Omega_e$. For continuous $f$ on $S$ (extended homogeneously),
+$f=\sum_ef\varphi_e$. Each $f\varphi_e$ vanishes on $\Omega_e\cap S$, so for $\delta>0$ the function
+$\sgn(f\varphi_e)\,(|f\varphi_e|-\delta)_+$ vanishes on a neighbourhood of $\Omega_e\cap S$ and is within
+$\delta$ of $f\varphi_e$. Applying Step~5 to each of these five functions gives the density.
+
+Finally, a finite signed measure annihilating a dense subspace of $C(S)$ is zero.
+\end{proof}
+
+\begin{proposition}[codimension one and two]\label{ga:prop:codim}\status{proved}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Jump functionals on countably many hyperplanes.} For a hyperplane $\Pi$ of $X$, let
+  $J_\Pi(f)$ be the jump of the normal derivative of $f$ across $\Pi$, and let
+  $\Lambda(f)=\sum_\Pi\int_{\Pi\cap S}\varphi_\Pi\,J_\Pi(f)$, over countably many $\Pi$, with
+  $\varphi_\Pi\in L^1(\Pi\cap S)$ and $\sum_\Pi\|\varphi_\Pi\|_1<\infty$. If $\Lambda$ kills $\ROh$
+  and every $\sigma(G)$, $G$ a generalized star, then $\Lambda(\MAX_5)=0$.
+\item \emph{Transverse functionals along $2$-planes.} Let
+  \[
+  \Lambda(f)=\sum_L\int_{L\cap S}\lambda_\theta(\text{transverse germ of } f \text{ at }\theta)\,d\theta,
+  \]
+  over countably many $2$-planes $L$ of $X$, where each $\lambda_\theta$ kills one-hidden-layer
+  germs. If $\Lambda$ kills $\ROh$ and every $\sigma(G)$, $G$ a generalized star, then
+  $\Lambda(\MAX_5)=0$.
+\end{enumerate}
+Mixtures of these types with each other, or with measures, are not covered by these arguments.
+\end{proposition}
+
+The source records the arguments below in compressed form; we reproduce them at that level of
+detail, and they should be read as sketches.
+
+\begin{proof}[Proof sketch]
+(i) Killing $\sigma(\langle w,x\rangle)$ with $w\perp\Pi$ gives $\int_{\Pi\cap S}\varphi_\Pi=0$ for each
+$\Pi$. For a braid hyperplane $\Pi_{ab}=\{x_a=x_b\}$, test with $G=\epsilon\sigma(x_a-x_b)+G'$, a
+star at $b$ in which $G'$ has generic normals and coefficients. The only wall of $\sigma(G)$ in the
+support of $\Lambda$ is then $\Pi_{ab}$, with jump $\epsilon\,\mathbf 1\{G>0\}$ (times the norm of
+$e_a-e_b$). Dividing by $\epsilon$ and letting $\epsilon\to0$ gives
+$\int_{\Pi_{ab}\cap S}\varphi_{ab}\mathbf 1\{G'>0\}=0$ for generic stars $G'$ at $b$. Writing
+$G'=\langle c,\Phi\rangle$ with the feature maps of Theorem~\ref{ga:thm:Nprime}, this says that the
+push-forward of $\varphi_{ab}$ under $\widehat\Phi$ has vanishing hemispherical transform. A measure
+supported off its antipode with vanishing hemispherical transform is $0$, by the injectivity of the
+hemispherical transform on odd measures (see H.~Groemer, \emph{Geometric Applications of Fourier
+Series and Spherical Harmonics}, \S3.4). Combined with the injectivity of the feature maps on
+compact subsets off $\Omega_b$, this gives $\varphi_{ab}=0$ on $\Pi_{ab}\setminus\Omega_b$, and
+likewise on $\Pi_{ab}\setminus\Omega_a$. So $\varphi_{ab}$ lives on
+$T_{ab}=\Pi_{ab}\cap\Omega_a\cap\Omega_b$, where $J_{ab}(\MAX_5)$ is constant. Hyperplanes that are
+not braid hyperplanes carry no jump of $\MAX_5$. Hence
+$\Lambda(\MAX_5)$ is a sum of constant multiples of $\int_{T_{ab}}\varphi_{ab}=\int_{\Pi_{ab}}\varphi_{ab}=0$.
+
+(ii) Averaging over $S_5$ we may assume that $\Lambda$ is symmetric. Planes that are not braid
+planes $L_{abc}=\{x_a=x_b=x_c\}$ are missed by generic stars, and $\MAX_5$ has no non-linear
+transverse germs there. On $L_{abc}$, $\MAX_5$ has transverse germ $\MAX_3$ on the arc
+$A=L_{abc}\cap\Omega_a$ and a linear germ elsewhere. Stars centred outside $\{a,b,c\}$ have
+one-hidden-layer transverse germs on $L_{abc}$, and a generic star centred at $e\in\{a,b,c\}$
+contributes only on $A$, through its restriction $g_0$ to the face $\{a,b,c\}$. Take a star whose
+face part is $\sigma(y_c)-\sigma(y_b)$ (with $y=x-x_e\ones$), which gives
+$\MAX_3=x_e+\sigma(y_b)+\sigma(\sigma(y_c)-\sigma(y_b))$. Then $\Lambda(\sigma(G))$ is a positive
+multiple of $\Psi(\MAX_3)$, where $\Psi=\int_A\lambda_\theta$, so $\Psi(\MAX_3)=0$. Since
+$\Lambda(\MAX_5)$ is a multiple of $\Psi(\MAX_3)$, it vanishes.
+\end{proof}
+
+\begin{remark}[consequence]\label{ga:rem:analyticcons}
+Finite germ functionals (Theorem~\ref{ga:thm:N}), measures (Theorem~\ref{ga:thm:Nprime}),
+hyperplane-jump integrals and braid-plane transverse integrals
+(Proposition~\ref{ga:prop:codim}) all fail to certify $(\mathrm L_{\mathrm{gen}})$. If
+$\MAX_5\notin\cW$, the separating functional is none of these pure types. The section on defect data
+below extends the last type to functionals of the defect data along any countably many $2$-planes,
+with arbitrary finitely additive weights, and rules these out too. The most plausible remaining
+route is an argument that depends on the representation, for example an extremal argument on a
+putative identity that uses finiteness and the convexity of $\sigma$: the walls of the zero set of
+$\sigma(G)$ carry jumps of one sign, the sign of the coefficient of the neuron.
+\end{remark}
+
+\begin{proposition}[level $4$ is flexible: a matching tropical line]\label{ga:prop:tropline}\status{computer-verified}
+On $\R^4$, with coordinates indexed by $\{0,1,2,3\}$, $m_A=x_0+x_1-x_2-x_3$ and $m_B=x_0+x_2-x_1-x_3$,
+\begin{align*}
+\max(0,m_A,m_B)={}&\sigma\bigl(\sigma(x_1-x_0)-\sigma(x_2-x_0)-\sigma(x_3-x_0)\bigr)\\
+&+\sigma\bigl(\sigma(x_3-x_2)-\sigma(x_1-x_2)-\sigma(x_0-x_2)\bigr)\\
+&-\sigma\bigl(\sigma(x_0-x_2)-\sigma(x_1-x_2)-\sigma(x_3-x_2)\bigr)\\
+&-\sigma\bigl(\sigma(x_1-x_3)-\sigma(x_0-x_3)-\sigma(x_2-x_3)\bigr)\\
+&-\sigma(x_2-x_3)+\sigma(x_1-x_2)+\sigma(x_0-x_1+x_2-x_3)+\sigma(x_0-x_2)+x_2-x_3 .
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+As for Proposition~\ref{ga:prop:max4}: the script \texttt{code/verify\_matching\_tropline.py} checks
+the identity in exact arithmetic on every ray ($132$ in all) of the arrangement of the $12$ kink
+hyperplanes of both sides.
+\end{proof}
+
+Four braid-star neurons, at centres $0$, $2$, $2$ and $3$, together with one-hidden-layer terms,
+produce a tropical line whose non-$\ROh$ locus, the ridge $\{m_A=m_B=0\}=\{x_0=x_3,\ x_1=x_2\}$, is a
+matching plane and not a plane $\{x_a=x_b=x_c\}$; two of its three kink hyperplanes, $m_A=0$ and
+$m_B=0$, are not braid hyperplanes. Read on $\R^5$, the identity shows that this cylinder lies in
+$\cW_5$. It was found by an $L^1$-minimal linear program over stars aligned to a fixed arrangement.
+
+\begin{remark}[exact span tests on fixed arrangements]\label{ga:rem:spantests}\status{computer-verified}
+The following ranks are exact (modulo $2^{31}-19$), computed from ray values or from at least
+$1.25$ times as many random integer points as unknowns; an apparent membership found with a
+floating-point rank turned out to be a tolerance artefact. All are exact computations, not archived.
+\begin{itemize}[leftmargin=*]
+\item On $A^*$ (Remark~\ref{ga:rem:closed}): aligned stars with $\ROh(A^*)$ have rank $110$, and
+  $111$ with $\MAX_5$. Aligned tropical triangles (two-dimensional cylinders, $244$ classes) alone
+  have rank $66$; triangles and stars together $139$, and $140$ with $\MAX_5$. So aligned stars miss
+  even simple cylinders on $A^*$, and a negative test on one arrangement says little.
+\item On the $310$ hyperplanes ($10$ orbits) of all zero-sum primitive normals with entries in
+  $[-2,2]$ and all star normals with $v\in\{0,1,2\}^4$, $|v|\le4$: aligned stars with at most $3$
+  terms and coefficients $\pm1,\pm2$ ($1480$ classes) give rank $188$, and $189$ with $\MAX_5$; with
+  at most $4$ terms ($2475$ classes) $283$ and $284$. With entries in $[-3,3]$ ($740$ hyperplanes,
+  $18$ orbits), at most $3$ terms and coefficients up to $\pm3$ ($2662$ classes): $323$ and $324$.
+\end{itemize}
+The span grows with the dictionary, and $\MAX_5$ stays outside each time. By
+Remark~\ref{ga:rem:closed}, this says that aligned families are far from dense; it is not evidence
+for $(\mathrm L_{\mathrm{gen}})$.
+\end{remark}
+
+\begin{remark}[the formula of Bakaev, Brunck, Hertrich, Stade and Yehudayoff]\label{ga:rem:bbhsy}\status{computer-verified}
+In the coordinates $x_1,\dots,x_5$ of \cite[Eq.~(2)]{BBHSY26}, $\MAX_5=\frac12(P_1+P_2+P_3+P_4+Q-R_{13}-R_{14}-R_{23}-R_{24})$,
+where each term is a maximum of some of the forms $2x_5$, $2x_i$ and $x_i+x_j$; for example
+$Q=\max(2x_5,x_1+x_2,x_3+x_4)$. (The formula was also re-verified exactly; exact computation, not
+archived.)
+\begin{itemize}[leftmargin=*]
+\item Every term minus $2x_5$ is the support function of a polytope with vertex $0$ contained in the
+  cone $\{v-|v|e_5:\ v\ge0\}$, so it vanishes on $\Omega_5$.
+\item $Q-2x_5=\sigma(x_3+x_4-2x_5)+\sigma(G)$ with $G=\sigma(x_1+x_2-2x_5)-\sigma(x_3+x_4-2x_5)$, a single
+  generalized-star neuron; this is the identity $\max(0,\alpha,\beta)=\sigma(\beta)+\sigma(\sigma(\alpha)-\sigma(\beta))$.
+\item The neurons for the $P_i$ join a segment and a parallelogram that share no vertex, for
+  example $[2e_5,e_1+e_2]$ and $[e_1,e_3]+[e_1,e_4]$, so they are not generalized stars as written.
+\end{itemize}
+So the formula does not decide $(\mathrm L_{\mathrm{gen}})$. It shows that $\MAX_5-x_5$ is a signed sum
+of support functions of polytopes with vertex $0$ in a single cone. These cannot all be
+combinations of stars centred at $5$, because $\max(0,y_1,\dots,y_4)$ is not (the argument of
+Lemma~\ref{ga:lem:defects} applies in any dimension).
+\end{remark}
+
+\subsection{Consistency across faces}\label{ga:sec:consistency}
+
+The preceding subsections ask whether $\MAX_k\in\cW_k$ at a single face. A global neuron, however,
+restricts to every face where it survives, with the same coefficient each time. This subsection
+makes that consistency precise. For networks built from generalized stars it is automatic, and
+random restriction transfers lower bounds between levels exactly linearly.
+
+Known values: $m_0(2)=0$; $m_0(3)=1$, since $\MAX_3=x_a+\sigma(y_b)+\sigma(\sigma(y_c)-\sigma(y_b))$ with
+$y=x-x_a\ones$; $1\le m_0(4)\le12$ by Proposition~\ref{ga:prop:max4}; and
+$m_0(k)\ge\mu(\MAX_k)\ge\lceil k/2\rceil-1$ for all $k$, where the first inequality holds because
+$\sigma(G)=\frac12|G|+\frac12G$ with $G\in\ROh$, and the second is the absolute-values theorem of the
+paper. In the braid analogue (braid stars only), Proposition~\ref{ga:prop:basic}(d) gives the
+value $\infty$ at $k=5$, hence for all $k\ge5$ by the proof of Lemma~\ref{ga:lem:M} below (which
+maps braid stars to braid stars); this is why the braid proof closes.
+
+\begin{lemma}[Lemma M, monotonicity]\label{ga:lem:M}\status{proved}
+$m_0(k)\le m_0(k+1)$. In particular $(\mathrm L_{\mathrm{gen},k})$ implies $(\mathrm L_{\mathrm{gen},k+1})$.
+\end{lemma}
+
+\begin{proof}
+Take an identity $\MAX_{k+1}=\sum_jc_j\sigma(G_j)+H$ on $\R^{k+1}$ with generalized stars $G_j$, and
+its germ at $p=\ones_{[k]}$, where coordinate $k+1$ lies strictly below the others.
+\begin{itemize}[leftmargin=*]
+\item $\MAX_{k+1}(p+z)=1+\MAX_k(z_{[k]})$ for small $z$.
+\item For a star centred at $e\in[k]$, a term $\sigma(\langle v,x-x_e\ones\rangle)$ has
+  $\langle v,p-p_e\ones\rangle=-v_{k+1}$. It is strictly inactive near $p$ if $v_{k+1}>0$, and has
+  germ $\sigma(\langle v,z-z_e\ones\rangle)$ if $v_{k+1}=0$. So $G(p)=0$, and the germ of $\sigma(G)$ is
+  $\sigma$ of the generalized star formed by the vectors supported in $[k]$.
+\item For a star centred at $k+1$, every term has $\langle v,p-p_{k+1}\ones\rangle=|v|>0$, so $G$ is
+  affine near $p$ and $\sigma(G)$ has a germ in $\ROh$.
+\item Elements of $\ROh$ have germs in $\ROh$.
+\end{itemize}
+Everything except the $\ROh$ part depends only on $z_{[k]}$; setting $z_{k+1}=0$ gives an identity for
+$\MAX_k$ with at most as many star neurons.
+\end{proof}
+
+\begin{proposition}[Proposition R, ratio monotonicity]\label{ga:prop:R}\status{proved}
+Let $\MAX_d=\sum_jc_j\sigma(G_j)+H$ with generalized stars $G_j$ and $H\in\ROh(\R^d)$, and let $n_e$ be
+the number of $j$ for which $G_j$ is centred at $e$. Then $\sum_{e\in U}n_e\ge m_0(k)$ for every
+$k$-set $U\subseteq[d]$. Hence the number of star neurons is at least $(d/k)\,m_0(k)$, and
+$m_0(d)/d\ge m_0(k)/k$ for $2\le k\le d$.
+\end{proposition}
+
+\begin{proof}
+Take the germ at a lexicographic flag point $p$ of $(U,\rho)$ (Lemma~\ref{ga:lem:G3}).
+\begin{itemize}[leftmargin=*]
+\item \emph{Centre $e\in U$.} By Proposition~\ref{ga:prop:basic}(b), $G(p)=0$ and the germ of
+  $\sigma(G)$ is $\sigma$ of the generalized star on $U$ formed by the vectors supported in $U$.
+\item \emph{Centre $e\notin U$.} For $v\ne0$ the zero-sum normal $w=v-|v|e_e$ has $w_e\ne0$ with
+  $e\notin U$. By Lemma~\ref{ga:lem:G3}(i), $\langle w,p\rangle\ne0$. So every term is strictly
+  active or strictly inactive near $p$, $G$ is affine near $p$, and the germ of $\sigma(G)$ is in
+  $\ROh$.
+\end{itemize}
+So the germ identity is a generalized-star identity for $\MAX_U$ with at most $\sum_{e\in U}n_e$ star
+neurons, and $\sum_{e\in U}n_e\ge m_0(k)$. Sort $n_{(1)}\le\dots\le n_{(d)}$. Then
+$n_{(1)}+\dots+n_{(k)}\ge m_0(k)$, so $n_{(k)}\ge m_0(k)/k$, and
+$\sum_en_e\ge m_0(k)+(d-k)\,m_0(k)/k=(d/k)\,m_0(k)$.
+\end{proof}
+
+\begin{corollary}[the generalized-star model]\label{ga:cor:genstarmodel}\status{proved}
+Call a network a \emph{generalized-star network} if every second-layer neuron is a generalized star,
+with a skip connection from the first layer to the output allowed. For such networks the least $w_2$
+for $\MAX_d$ is $m_0(d)$, and exactly one of the following holds.
+\begin{enumerate}[label=(\alph*)]
+\item $(\mathrm L_{\mathrm{gen},k})$ holds for some $k$. Then generalized-star networks cannot
+  compute $\MAX_d$ at all for $d\ge k$.
+\item $m_0(n)/n$ is finite and nondecreasing in $n$, with a limit $\varrho\in[\frac12,\infty]$. Then
+  $w_2$ is superlinear in this model if and only if $\varrho=\infty$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a) follows from Lemma~\ref{ga:lem:M}. Otherwise $m_0(n)<\infty$ for all $n$, and
+Proposition~\ref{ga:prop:R} gives monotonicity of $m_0(n)/n$; the lower bound $\varrho\ge\frac12$
+comes from $m_0(n)\ge\lceil n/2\rceil-1$.
+\end{proof}
+
+\begin{remark}[self-similarity and consistency]\label{ga:rem:selfsimilar}
+\begin{itemize}[leftmargin=*]
+\item Random restriction inside the generalized-star model proves $m_0(d)\ge(d/k)m_0(k)$, and
+  cannot give more: each star survives at exactly the faces that contain its centre, a fraction
+  $k/d$. So in case (b) of Corollary~\ref{ga:cor:genstarmodel}, a superlinear bound for the model
+  needs an argument that is not a face restriction.
+\item In a generalized-star network the face identities of Proposition~\ref{ga:prop:R} are
+  restrictions of one global identity, so they are consistent by construction. Conversely, a
+  consistent family of cheap face identities in which each cheap germ is the restriction of one
+  global star is exactly such a network. So, for cheap neurons that are global stars, the
+  consistency question is the question of the growth of $m_0(d)$.
+\item General networks have more freedom. One source is a global neuron that is not a star but
+  restricts to stars with different centres on different faces, for example a sum of two star
+  blocks on disjoint triples; each block vanishes at the faces that do not contain it with
+  probability about $1/3$, and such a neuron survives with probability of order $(k/d)^3$. A second
+  source, which is not of this kind, is a neuron that restricts to a non-star at every face: see
+  Theorem~M in the section on merged normals below.
+\end{itemize}
+\end{remark}
+
+\begin{proposition}[a conditional dichotomy]\label{ga:prop:dichotomy}\status{proved}
+Fix $k$ and lexicographic flag points at level $k$, and assume:
+\begin{itemize}[leftmargin=*]
+\item[$(\mathrm C_{\mathrm{gen},k})$] every neuron survives with a germ that is not a generalized
+  star with probability at most $C_k/d^2$;
+\item[$(\mathrm S_k)$] every neuron survives with a germ outside $\ROh$ with probability at most
+  $C'k/d$.
+\end{itemize}
+Then $w_2\ge\min\bigl(d^2/(2C_k),\ d\,m_0(k)/(2C'k)\bigr)$.
+\end{proposition}
+
+\begin{proof}
+Let $A$ be the event that some survivor has a germ that is not a generalized star. Then
+$\Pr(A)\le w_2C_k/d^2$. On the complement of $A$, \eqref{ga:eq:face} is a generalized-star identity
+for $\MAX_U$ after moving the survivors with germs in $\ROh$ into the one-hidden-layer part, so at
+least $m_0(k)$ survivors have germs outside $\ROh$. Hence
+$m_0(k)\Pr(A^c)\le\E[\#\{\text{survivors with germ outside }\ROh\}]\le w_2C'k/d$, and
+$1\le w_2C_k/d^2+w_2C'k/(d\,m_0(k))$.
+\end{proof}
+
+\begin{remark}\label{ga:rem:dichotomy}
+The hypothesis $(\mathrm C_{\mathrm{gen},k})$ is false for every $k\ge4$, by Theorem~M in the section on
+merged normals below; so Proposition~\ref{ga:prop:dichotomy} is vacuous as stated, and the global
+question must be asked for a cheap class enlarged by null blocks, unless $\sigma$ of the enlarged
+class lies in $\cW_k$, which is open. With that caveat, two observations remain instructive. If
+$(\mathrm L_{\mathrm{gen},k})$ holds, the second term is void ($m_0(k)=\infty$), $(\mathrm S_k)$ is not
+needed, and the bound is that of Theorem~\ref{ga:thm:template}. If instead $C_k\le Ck^2$ uniformly
+and $m_0(k)\ge ck^{1+\alpha}$, then $k=d^{1/(2+\alpha)}$ gives $w_2\gtrsim d^{(2+2\alpha)/(2+\alpha)}$, for
+example $d^{4/3}$ for $\alpha=1$; but by Proposition~\ref{ga:prop:R} such growth of $m_0$ cannot
+itself come from face restriction. $(\mathrm S_k)$ is not known even in the braid model, where
+stars attain exactly $k/d$; the braid proof never needs it.
+\end{remark}
+
+\begin{proposition}[content cannot count]\label{ga:prop:content}\status{proved}
+Let $G$ be a generalized star on $\R^5$ at $e$ with braid shadow $w$.
+\begin{enumerate}[label=(\roman*)]
+\item $\kappa_5(\sigma(G))=-\delta^4(\sigma\circ w)$, where $\delta^4h=\sum_{S\subseteq[5]\setminus e}(-1)^{4-|S|}h(S)$ and
+  $(\sigma\circ w)(S)=\sigma(w(S))$.
+\item If $w$ is constant, then $\kappa_5(\sigma(G))=0$. Consequently $\MAX_5$ is not in the span of
+  $\ROh(\R^5)$ and the $\sigma(G)$ with $G$ a generalized star with constant shadow (for example,
+  with an $S_4$-invariant multiset of vectors).
+\item For the order-canonical braid stars $G_e=\sum_{c<e}\sigma(x_c-x_e)-\sum_{c>e}\sigma(x_c-x_e)$ on
+  $\R^d$, the function $\frac14\sum_e\sigma(G_e)$ has germ with $\kappa_5=1=\kappa_5(\MAX_5)$ at every
+  lexicographic flag point of every face of size $5$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) By Proposition~\ref{ga:prop:basic}(c), $\sigma(G)(\ones_S)=\sigma(w(S))$ for $e\notin S$ and $0$ for
+$e\in S$; and $(-1)^{5-|S|}=-(-1)^{4-|S|}$.
+(ii) If $w=W\ones$, then $\sigma(w(S))=|S|\sigma(W)$ is modular, and $\delta^4$ kills modular functions.
+The consequence follows from Lemma~\ref{ga:lem:G4}.
+(iii) By Proposition~\ref{ga:prop:basic}(b) and the proof of Proposition~\ref{ga:prop:R}, at a face
+$U=\{u_0<\dots<u_4\}$ only the $G_e$ with $e\in U$ survive non-affinely, and the germ of $G_{u_j}$ is a
+braid star on $U$ with shadow having $j$ entries $+1$ and $4-j$ entries $-1$. By (i), its $\kappa_5$
+is $0,1,2,1,0$ for $j=0,\dots,4$ (direct computation), with sum $4$.
+\end{proof}
+
+So content alone, even combined with cross-face consistency, gives nothing beyond linear bounds:
+$d$ consistent global neurons supply the content of $\MAX_5$ at every face of size $5$. Since content
+is linear in the coefficients, it gives no count at a single face either. Full membership in
+$\cW_U$, that is, information of the type of $(\mathrm L_{\mathrm{gen},k})$, must be used. Part (ii)
+proves $(\mathrm L_{\mathrm{gen}})$ for the subclass of stars with constant shadows: content requires
+asymmetric shadows.
+
+\begin{proposition}[Theorems N and N$'$ at every level]\label{ga:prop:alllevels}\status{proved}
+For every $k\ge3$, Theorems~\ref{ga:thm:N} and~\ref{ga:thm:Nprime} hold with $\R^5$ replaced by
+$\R^k$ and $\MAX_5$ by $\MAX_k$.
+\end{proposition}
+
+\begin{proof}
+The proofs use $k=5$ nowhere. In Theorem~\ref{ga:thm:Nprime}, Step~3 uses the $k-1$ features
+$e_{c_1}$ and $e_{c_1}+te_c$, and Step~6 uses only that no point lies in every $\Omega_e$. In
+Theorem~\ref{ga:thm:N}, Steps~2 and~3 use only the level sets $P,Z,N$ of $p$, the existence of a
+middle value when $p$ takes at least three values, and the fact that $V_p$ spans $y_p^\perp$ when
+$N(p)\ne\emptyset$.
+\end{proof}
+
+So raising $k$ creates no finite germ certificate and no measure certificate for
+$(\mathrm L_{\mathrm{gen},k})$.
+
+\begin{remark}[where the generalized-star model stands]\label{ga:rem:genstarstatus}
+Within the generalized-star model, every face-restriction route reduces to one concrete global
+question: is there a $k$ for which no two-hidden-layer network computes $\MAX_k$ when each
+second-layer neuron vanishes on a cone $\Omega_{e_j}$? If yes, Theorem~\ref{ga:thm:template} needs
+coverage for a cheap class containing the generalized stars; by Theorem~M in the section on merged
+normals below this class must also contain null blocks, and then the global question must be asked
+for the enlarged class (the two questions agree if $\sigma$ of the enlarged class lies in $\cW_k$,
+which is open). If no for every $k$, random restriction gives at most linear bounds through this
+class, unless $m_0$ is superlinear, which by Proposition~\ref{ga:prop:R} would need a different,
+non-restriction argument. Certificates of every local and analytic type considered are excluded at
+every level (Theorems~\ref{ga:thm:N} and~\ref{ga:thm:Nprime},
+Propositions~\ref{ga:prop:codim} and~\ref{ga:prop:alllevels}). Every exact identity known at $k=5$,
+namely that of \cite{BBHSY26} and the six-term identity of \S\ref{ga:sec:twocentre}, uses non-star
+neurons as written.
+\end{remark}
+
+% ---------------------------------------------------------------------------
+\section{Coverage for general first layers}\label{ga:sec:coverage}
+
+The template of Theorem~\ref{ga:thm:template} works with any distribution of random face points.
+In the braid model all natural choices agree, since the cell of a point depends only on the order of
+its coordinates. For general normals they differ, and the choice decides which half of the braid
+machinery survives: reverse-lexicographic points keep the top-down chain rule and the reduction to
+reflected neurons (\S\S\ref{ga:sec:RL}--\ref{ga:sec:charge}), while lexicographic and continuous
+points keep the rigidity of pairwise constraints but lose the chain rule (\S\ref{ga:sec:otherpoints}).
+At reverse-lexicographic points the reflected problem is a random-order problem on a hypergraph; we
+show that the braid bound fails in its direct form (\S\ref{ga:sec:instar}) and that it holds up to
+logarithmic factors in a hub-robust form when all constraints are pairwise
+(\S\ref{ga:sec:pairs}).
+
+Throughout this section a \emph{neuron} on a finite set $E$ is a translation-invariant function
+\[
+G(x)=\sum_wa_w\sigma(\langle w,x\rangle)+\langle\lambda,x\rangle,
+\]
+with finitely many distinct nonzero zero-sum normals $w$, coefficients $a_w\ne0$ and $\langle\lambda,\ones\rangle=0$. The cheap class $\cC$
+is arbitrary unless stated otherwise.
+
+\subsection{Reverse-lexicographic flag points and the causal reading}\label{ga:sec:RL}
+
+Let $\tau$ be a uniformly random ordering of $[d]$, $P_s=\{\tau_1,\dots,\tau_s\}$, $U=P_k$ and
+$\rho=(\tau_{k+1},\dots,\tau_d)$, so that $F_j=P_{k+j}$. The \emph{reverse-lexicographic flag point}
+is $p(t)=\sum_{j=0}^{d-k-1}t_j\ones_{F_j}$ with $0<t_0\ll t_1\ll\dots\ll t_{d-k-1}$, that is, on the cone
+$t_{j+1}>Kt_j$ with $K$ large. The gaps between consecutive levels grow downwards, the reverse of
+Lemma~\ref{ga:lem:G3}. The coordinates are largest on $U$ and decrease along $\rho$, so $\tau_d$ is the
+lowest element. For a normal $w$ with $\supp w\not\subseteq U$, let $\mathrm{low}(w)$ be the lowest
+element of $\supp w$, that is, the element of $\supp w$ with the largest index in $\tau$.
+
+\begin{lemma}[Lemma RL]\label{ga:lem:RL}\status{proved}
+For $K$ large (depending on the normals) and every zero-sum $w$: if $\supp w\not\subseteq U$, then
+$\langle w,p(t)\rangle$ has the sign of $-w_{\mathrm{low}(w)}$; if $\supp w\subseteq U$, then
+$\langle w,p(t)\rangle=0$. So $p(t)$ satisfies the hypothesis of Lemma~\ref{ga:lem:G2}(ii), and the
+hinge $\sigma(\langle w,\cdot\rangle)$ is \emph{on} at $p(t)$ if and only if the lowest element of its
+support is negative.
+\end{lemma}
+
+\begin{proof}
+$\langle w,p(t)\rangle=\sum_jt_jw(F_j)$. As in the proof of Lemma~\ref{ga:lem:G3}, but with the gaps
+growing in the other direction, the sign is that of $w(F_j)$ for the largest $j$ with $w(F_j)\ne0$.
+Let $\mathrm{low}(w)=\tau_s$ with $s>k$. For $j\ge s-k$, $F_j\supseteq\supp w$ and $w(F_j)=0$. For
+$j=s-k-1$, $F_j=P_{s-1}$ contains all of $\supp w$ except $\tau_s$, so $w(F_j)=-w_{\tau_s}\ne0$. If
+$\supp w\subseteq U$, all $w(F_j)=w(U)=0$.
+\end{proof}
+
+(The lemma was also checked on $3157$ random normals in exact arithmetic; exact computation, not
+archived.) For a neuron $G$ on $[d]$ put
+\[
+D(P)=\sum_wa_w[w\text{ on}]\,w(P)+\lambda(P),\qquad P\subseteq[d].
+\]
+Normals inside $U$ have $w(P_s)=0$ for $s\ge k$, so their status does not matter. Then
+$G(p(t))=\sum_jt_jD(F_j)$, and for generic $t$ the event $V_G=\{G(p)=0\}$ is
+$\{D(P_s)=0\ \text{for } k\le s\le d\}$ (the case $s=d$ holds automatically). As in
+Lemma~\ref{ga:lem:G3}(ii), on $V_G$ the neuron vanishes near $p$ in $L_U$. Let
+$Q_G=\{\widehat G^p\notin\cC_U\}$ and $F(G)=\Pr(V_G\cap Q_G)$.
+
+\emph{The causal reading.} Reveal $\tau_d,\tau_{d-1},\dots$ in turn, from the lowest element
+upwards, as in the top-down chain rule of the paper. A normal $w$ with $w(P_s)\ne0$ has an element
+outside $P_s$, so its lowest element is among $\tau_{s+1},\dots,\tau_d$ and has already been revealed;
+hence $D(P_s)$ is known once $\tau_d,\dots,\tau_{s+1}$ are. For $P$ with $D(P)=0$ and $z\in P$, let
+$D_z(P\setminus z)$ be $D(P\setminus z)$ computed with $z$ as the lowest element of $P$, that is, with
+every normal $w$ satisfying $z\in\supp w\subseteq P$ given the status $[w_z<0]$. Put
+\[
+B(P)=\{z\in P:\ D_z(P\setminus z)\ne0\},\qquad b(P)=|B(P)|.
+\]
+For $s>k$, every normal with $w(P_{s-1})\ne0$ either has an element outside $P_s$ (status known) or
+satisfies $\tau_s\in\supp w\subseteq P_s$, and then $\tau_s$ is its lowest element, since every other
+element of $P_s$ lies above $\tau_s$. So $D(P_{s-1})=D_{\tau_s}(P_s\setminus\tau_s)$, and, on
+$\{D(P_s)=0\}$, $D(P_{s-1})=0$ if and only if $\tau_s\notin B(P_s)$, where $B(P_s)$ is determined by
+$\tau_d,\dots,\tau_{s+1}$.
+
+\begin{theorem}[Theorem R$_{\mathrm{hyp}}$: chain rule and reduction for all first layers]\label{ga:thm:Rhyp}\status{proved}
+At random reverse-lexicographic flag points of level $k$, the following hold for every neuron $G$ on
+$[d]$, of any supports.
+\begin{enumerate}[label=(\roman*)]
+\item (Chain rule.) For every event $\mathcal E$ determined by $(\tau_d,\dots,\tau_{k+1})$, for instance
+  by $U$,
+  \[
+  \Pr(V_G\cap\mathcal E)=\E_{\mathrm{tilt}}\Bigl[\prod_{s=k+1}^{d}\Bigl(1-\frac{b(P_s)}{s}\Bigr)\mathbf 1_{\mathcal E}\Bigr],
+  \]
+  where the tilted chain starts at $P_d=[d]$ and at level $s$ removes a uniform element of
+  $P_s\setminus B(P_s)$, which becomes $\tau_s$ (if there is none, the weight is $0$ and the chain
+  continues arbitrarily).
+\item (Reduction.) Call a neuron $H$ on a finite set $E$ \emph{reflected} if $b(E)\le1$. Let
+  $C_R(k)=\sup\,m(m-1)F(H)$ over all $m\ge k+1$ and all reflected neurons $H$ on $m$ elements. Then
+  \[
+  F(G)\le\frac{\max(C_R(k),\,k(k-1))}{d(d-1)}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) By the causal reading, given $\tau_d,\dots,\tau_{s+1}$ on $V_G$, the element $\tau_s$ is uniform in
+$P_s$, and the process stays in $V_G$ if and only if $\tau_s\notin B(P_s)$, which has conditional
+probability $1-b(P_s)/s$. Reweighting the uniform process level by level gives the formula.
+
+(ii) Call a level $s\in[k+1,d]$ \emph{bad} if $b(P_s)\le1$, and let $T$ be the largest bad level of the
+tilted chain.
+\begin{itemize}[leftmargin=*]
+\item If there is no bad level, the weight is at most $\prod_{s=k+1}^d(1-2/s)=k(k-1)/(d(d-1))$.
+\item On $\{T=m\}$, which is determined by the chain down to $P_m$, the weights above $m$ multiply to
+  at most $\prod_{s=m+1}^d(1-2/s)=m(m-1)/(d(d-1))$.
+\item Given the chain down to $P_m$, consider the \emph{residual} neuron $G^{(m)}$ on $P_m$: its normals
+  are the normals of $G$ supported in $P_m$, and its linear part is
+  $\lambda^{(m)}=\lambda|_{P_m}+\sum a_ww|_{P_m}$, the sum over the normals with an element outside
+  $P_m$ that are on (their status is decided). Then $\lambda^{(m)}(P_m)=D(P_m)=0$, so $G^{(m)}$ is a
+  neuron on $P_m$; it has the same supports as the corresponding normals of $G$; it satisfies
+  $D^{(m)}(P)=D(P)$ for $P\subseteq P_m$, and its statuses inside $P_m$ are decided in the same way;
+  it has the same normals inside $U$ and the same restriction of the linear part to $U$, hence the
+  same germ and the same event $Q$; and it is reflected, since $b(P_m)\le1$. So the remaining factor
+  equals $F(G^{(m)})\le C_R(k)/(m(m-1))$.
+\item Summing over the cases gives
+  $F(G)\le\Pr_{\mathrm{tilt}}(\text{no bad level})\,\frac{k(k-1)}{d(d-1)}+\sum_m\Pr_{\mathrm{tilt}}(T=m)\,\frac{C_R(k)}{d(d-1)}$.\qedhere
+\end{itemize}
+\end{proof}
+
+So the top-down chain rule and the reduction to reflected neurons of the paper hold for all first
+layers at reverse-lexicographic points, with $20$ replaced by $k(k-1)$. The residual keeps the
+supports of the normals, so the reduction respects the bounded-support model.
+
+\subsection{Reflected neurons: the charge rule}\label{ga:sec:charge}
+
+Let $H$ be a reflected neuron on $E$, $|E|=m$, with a uniform reverse-lexicographic flag point.
+For $z\in E$ let
+\[
+f_z=\lambda_z+\sum_{w\ni z}a_w[w_z<0]\,w_z
+\]
+be the $z$-coordinate of the gradient of $H$ at a point where $z$ is the lowest element of $E$.
+Since $D_z(E\setminus z)=-f_z$, reflectedness means $f_z=0$ for all $z$ except possibly one
+\emph{exceptional} element $y$; put $c=f_y$ ($c=0$ allowed). Fix $U$ and put $W'=E\setminus U$.
+
+\begin{proposition}[the charge rule]\label{ga:prop:charge}\status{proved}
+$V_H$ holds if and only if every $z\in W'$ satisfies
+\[
+\sum_{\substack{w\ni z:\ \mathrm{low}(w)\ne z,\\ \sgn w_{\mathrm{low}(w)}\ne\sgn w_z}}a_w\,|w_z|=-c\,[z=y].
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\ell=\lambda+\sum_{w\text{ on}}a_ww$ be the gradient of $H$ at $p$ (normals inside $U$ do not
+affect the coordinates in $W'$). Since $D(P_s)=\langle\ell,\ones_{P_s}\rangle$ and $D(E)=0$, the
+conditions $D(P_s)=0$ for $k\le s\le m$ are equivalent to $\ell_z=0$ for every $z\in W'$. For $z\in W'$
+and $w\ni z$, the status of $w$ is $[w_{\mathrm{low}(w)}<0]$ by Lemma~\ref{ga:lem:RL}, so
+\[
+\ell_z=f_z+\sum_{w\ni z}a_ww_z\bigl([w_{\mathrm{low}(w)}<0]-[w_z<0]\bigr).
+\]
+The bracket vanishes if $\mathrm{low}(w)=z$ or if $w$ has the same sign at $\mathrm{low}(w)$ and at $z$.
+Otherwise it is $+1$ when $w_z>0$ and $-1$ when $w_z<0$, so the term is $a_w|w_z|$.
+\end{proof}
+
+\begin{remark}\label{ga:rem:charge}\status{computer-verified}
+\begin{itemize}[leftmargin=*]
+\item Only the \emph{traces} $\supp w\cap W'$ with at least two elements matter, since elements of $U$
+  are never lowest. A trace on which $w$ has one sign is \emph{dead}: it charges nobody. The normals
+  of a generalized star centred in $U$ have dead traces, which matches their survival rate $k/m$.
+\item The conditions are local to the components of the \emph{trace hypergraph} on $W'$ (traces with
+  at least two elements, of normals whose trace is not dead), so $\Pr(V_H\mid U)=\prod_K\varphi(K)$
+  over its components, as in the braid model.
+\item Braid normals give the rule of the paper: $z$ is charged the sum of the weights $q$ of the
+  edges from $z$ to elements below~$z$.
+\item A pair trace $\{a,b\}$ of a normal $w$ charges $a_w|w_b|$ to $b$ when $a$ is lower, and
+  $a_w|w_a|$ to $a$ when $b$ is lower. It is symmetric if and only if $|w_a|=|w_b|$, which holds when
+  $w(U)=0$.
+\item If no normal lies inside $U$, the germ at $p$ is linear, so $Q$ forces a normal inside $U$
+  (for any cheap class containing the linear functions).
+\item The rule was checked against direct gradients on $27240$ flags of random reflected neurons with
+  supports of size $2$ and $3$, with no mismatch (exact computation, not archived).
+\end{itemize}
+\end{remark}
+
+\subsection{The asymmetric in-star}\label{ga:sec:instar}
+
+\begin{proposition}[merged hyperplanes give an asymmetric in-star]\label{ga:prop:instar}\status{proved}
+Let $u\in U$, and let $h,x_1,\dots,x_D\in W'$ with $D=2m$. Take the normals $e_h-e_{x_j}$ with
+coefficient $\varepsilon_j$ and $2e_h-e_{x_j}-e_u$ with coefficient $-\varepsilon_j$, where
+$\varepsilon_j\in\{\pm1\}$, half of each sign, and choose the linear part so that the neuron is
+reflected with $c=0$. Then
+\[
+\varphi=\frac1{D+1}\sum_{i=0}^{m}\frac{\binom mi^2}{\binom{2m}{2i}}=\frac{4^m}{(2m+1)\binom{2m}m}\sim\sqrt{\pi/2}\;D^{-1/2}.
+\]
+\end{proposition}
+
+\begin{proof}
+At every reverse-lexicographic point the two normals of a leaf $x_j$ have the same lowest element
+($h$ or $x_j$, since $u\in U$ is never lowest) with the same sign, so they are on together, and
+their charges combine. If $h$ is below $x_j$, the leaf $x_j$ receives $\varepsilon_j\cdot1-\varepsilon_j\cdot1=0$;
+so the leaves are free. If $x_j$ is below $h$, the hub receives $\varepsilon_j\cdot1-\varepsilon_j\cdot2=-\varepsilon_j$.
+So the order is valid if and only if the leaves below $h$ have balanced signs. The position of $h$
+among the $D+1$ elements is uniform; given that $j$ leaves lie below it, they form a uniform
+$j$-subset, which is balanced only for $j=2i$, with probability $\binom mi^2/\binom{2m}{2i}$. The
+closed form follows from $\binom mi^2/\binom{2m}{2i}=\binom{2i}i\binom{2m-2i}{m-i}/\binom{2m}m$ and
+$\sum_i\binom{2i}i\binom{2m-2i}{m-i}=4^m$, and the asymptotics from
+$\binom{2m}m\sim4^m/\sqrt{\pi m}$.
+\end{proof}
+
+The value was also checked against brute force over gradients for $D=2,4,6$ (exact computation, not
+archived). The free leaves leave the hub with a random subset-sum condition, for which the
+Erd\H{o}s--Littlewood--Offord bound $O(r^{-1/2})$ is sharp.
+
+\begin{remark}[consequence]\label{ga:rem:instar}
+The direct analogue of the random-orders theorem of the paper, $\varphi\le C_0/e(K)$ for connected $K$
+with $\beta$ vanishing off one vertex, fails in this model: here the trace graph is a star with $D$
+edges and $\varphi\asymp D^{-1/2}$. The braid proof breaks at the case of the hub argument with no hub
+in $U$, which pays $\Pr(U\text{ contains an edge})\le20e/(m(m-1))$ against
+$\varphi\le3/(3+e/2)$; here the hub $h$ lies in $W'$. The
+statement $(\mathrm C_k)$ is not violated: every normal contains $h$, so with $h\notin U$ no normal lies
+inside $U$, and $Q$ fails. The obstruction is to the proof, not to the statement.
+\end{remark}
+
+\subsection{Other random points}\label{ga:sec:otherpoints}
+
+\begin{remark}[lexicographic, hybrid and continuous points]\label{ga:rem:otherpoints}\status{proved}
+We compare the other natural choices of random point with reverse-lexicographic points.
+\begin{itemize}[leftmargin=*]
+\item \emph{Lexicographic points.} By Lemma~\ref{ga:lem:G3}, given $U$, the normals with
+  $w(U)\ne0$ are decided by $U$, and a normal with $w(U)=0$ is on if and only if the first (highest)
+  element of its support in $W$ is positive. Only the normals with $w(U)=0$ produce
+  order-dependent charges, so a pair trace $\{a,b\}$ has $w_a=-w_b$ and is symmetric; the in-star
+  becomes an ordinary braid star with $\beta$ vanishing off $h$, and the random-orders theorem of the
+  paper applies. But statuses depend on the highest elements, so the top-down reading is not causal,
+  and the mechanism of Theorem~\ref{ga:thm:Rhyp}(ii), which ends the process at $U$ so that the
+  residual still carries $Q$, is lost. The bottom-up reading is causal, with a clean forward
+  recursion: the first element $v$ is valid if and only if
+  $\beta_v+\sum_{w\ni v,\,w_v>0}a_ww_v=0$. But it puts $Q$ at the start.
+  A hybrid point, with a lexicographic top gap and reverse-lexicographic gaps below, also gives
+  symmetric pairs and is also not causal top-down.
+\item \emph{Continuous points} ($x_U=1$, $x_W$ i.i.d.\ uniform on $(0,1)$). Every hyperplane is crossed
+  separately. Fix $x_{W\setminus v}$ and move $x_v$. Crossing a threshold changes the gradient coordinate $\ell_v$ by
+  the summed coefficient $a_ww_v$ of the normals with that threshold, so two adjacent gaps separated
+  by a threshold with nonzero change are never both valid. (This does not give ``at most one valid
+  gap'': in the in-star, both sides outside the band below can be valid.) For the in-star with
+  coordinate $1$ at $u$, the leaf $x_j$ has $\ell_{x_j}=\lambda_{x_j}-\varepsilon_j$ if its coordinate lies in
+  the band $[2\theta_h-1,\theta_h)$, where $\theta_h$ is the coordinate of $h$, and $\ell_{x_j}=\lambda_{x_j}$
+  otherwise; so each leaf must avoid the band, or hit it,
+  according to $\lambda$. The band has length $\min(\theta_h,1-\theta_h)$, which is uniform on
+  $[0,\frac12]$, and given $\theta_h$ the leaves are independent, so for every $\lambda$
+  \[
+  \varphi\le\E\bigl(1-\min(\theta_h,1-\theta_h)\bigr)^D=2\int_0^{1/2}(1-t)^D\,dt\le\frac2{D+1}.
+  \]
+  Monte Carlo gives $D\varphi\approx1.5$ (not archived). No chain rule is known for this model.
+\end{itemize}
+So the choice is between recursion (reverse-lexicographic points) and rigidity (lexicographic or
+continuous points).
+\end{remark}
+
+\subsection{The hub-robust bound}\label{ga:sec:hubrobust}
+
+For a component $K$ of the trace hypergraph with one exceptional vertex, consider the bound
+\[
+(\Phi'')\qquad \varphi(K)\le\frac{C_0}{1+\min_he(K-h)},
+\]
+where $e$ counts the live traces (those with nonzero merged charge). If it held, the braid hub
+argument would go through with two or three levels of hubs: with $U\cap\mathcal H=\emptyset$ for a
+hub set $\mathcal H$ of the trace graph $\Gamma$, $Q$ needs a normal avoiding $\mathcal H$, so
+$\Pr(Q)\le20\,e(\Gamma-\mathcal H)/m^2$ (for $k=5$), which is paid by $\varphi\le C_0/e(\Gamma-U-h)$; the hubs of $\Gamma-\mathcal H$ are handled as in the
+second level of the hub argument (the set $H'$ in its last case). (This use has not been written
+out.)
+
+\begin{itemize}[leftmargin=*]
+\item \emph{Status.} For pair traces, $(\Phi'')$ holds up to a factor $\log^4$
+  (Theorem~\ref{ga:thm:Philog} and Corollary~\ref{ga:cor:Philog}), and with $C_0=3$ when every arc is
+  two-way (Theorem~\ref{ga:thm:Psibi}). For traces of size $3$ it is \emph{false}: two ``switches''
+  sharing their leaves give $\min_he(K-h)=r$ while $\varphi\ge1/4$ (see the section on merged normals
+  below). So for general traces the right target is a structure statement rather than
+  $(\Phi'')$.
+\item \emph{Consistency checks.} For the in-star, $\min_he(K-h)=0$ and the bound is vacuous. For the
+  in-$K_{2,D}$ (two hubs, each charged by all leaves), $\varphi=2/(D+2)$ against $\min_he=D$, for
+  $D=4,8,\dots,128$ (exact computation, not archived). For the asymmetric in-tree (root, a child, and
+  $s$ leaves charging the child), $\varphi\asymp s^{-1/2}$ by the in-star computation, and
+  $\min_he=0$ at the child. In the braid model the random-orders theorem of the paper implies
+  $(\Phi'')$, since $e(K)\ge e(K-h)$.
+\item \emph{Weaker exponents.} As in the remark of the paper on where the quadratic exponent comes
+  from, a bound $C_0(1+\min_he)^{-\theta}$ with $\theta>1/2$ would suffice for coverage at the rate
+  $d^{-2\theta}$ in the hub argument, and hence for $w_2\ge c\,d^{2\theta}$ given the corresponding
+  statement $(\mathrm L_k)$.
+\item \emph{Slack.} Normals of support at least $3$ lie inside $U$ with probability at most
+  $(k/m)^3$, one factor of $m$ better than braid normals, and asymmetric pair traces come only from
+  such normals. This slack is partly offset by Proposition~\ref{ga:prop:instaruW} below, which shows
+  that the in-star obstruction also occurs with traces of size~$3$.
+\end{itemize}
+
+\subsection{Pair traces: two-way weights are harmless, and the hub-robust bound up to logarithms}\label{ga:sec:pairs}
+
+This subsection treats the case in which every live trace is a pair. The reflected charge rule then
+becomes a random-order problem on a \emph{mixed} weighted graph. The whole subsection was checked
+line by line by an independent referee, who found no gap; the statuses below record this.
+
+\smallskip\noindent\textbf{Setting.}
+Let $K$ be a finite vertex set with numbers $q_{z\leftarrow x}$ for ordered pairs $x\ne z$, where
+$q_{z\leftarrow x}$ is the charge that $z$ receives when $x$ lies below $z$.
+\begin{itemize}[leftmargin=*]
+\item The in-neighbours of $z$ are $N^-(z)=\{x:q_{z\leftarrow x}\ne0\}$, with $r_z=|N^-(z)|$; the
+  out-neighbours of $x$ are $N^+(x)=\{z:q_{z\leftarrow x}\ne0\}$, with $d^+_x=|N^+(x)|$; the number of
+  arcs is $A=\sum_zr_z$; and $N^-[z]=\{z\}\cup N^-(z)$.
+\item For $\beta\colon K\to\R$, an order of $K$ (listed from bottom to top) is \emph{valid} if
+  \[
+  \beta_z+\sum_{x\in N^-(z),\ x\text{ below }z}q_{z\leftarrow x}=0\qquad\text{for every }z,
+  \]
+  and $\varphi_\beta(K)$ is the probability that a uniformly random order is valid. Put
+  $\delta_z=\beta_z+\sum_{x\in N^-(z)}q_{z\leftarrow x}$; $z$ is \emph{balanced} if $\delta_z=0$.
+\item The top element must be balanced, and removing it changes no other condition, so
+  $\varphi_\beta(S)=\frac1{|S|}\sum_{v\in S,\ \delta_v=0}\varphi_\beta(S-v)$, as in the paper.
+\item Reversing the order shows $\varphi_\beta=\varphi_{-\delta}$ with the same arcs: the condition at $z$
+  in the original order reads $-\delta_z+\sum_{x\text{ above }z}q_{z\leftarrow x}=0$. So asymmetry cannot be
+  reversed away.
+\item A pair trace $\{a,b\}$ gives $q_{b\leftarrow a}=\sum_wa_w|w_b|$ and $q_{a\leftarrow b}=\sum_wa_w|w_a|$,
+  summed over the normals $w$ with that trace and opposite signs at $a$ and $b$
+  (Proposition~\ref{ga:prop:charge}). An arc is \emph{two-way} if both directions are nonzero, and
+  \emph{one-way} otherwise. A single normal always gives a two-way arc. A one-way arc needs a
+  cancellation between at least two normals with the same trace and different ratios $|w_a|:|w_b|$,
+  so at least one of them has $w(U)\ne0$ and support of size at least~$3$.
+\end{itemize}
+
+\begin{theorem}[random orders with two-way arcs]\label{ga:thm:Psibi}\status{proved, refereed}
+Suppose every arc is two-way (the support is symmetric, and the weights in the two directions are
+arbitrary and nonzero), and $\beta$ vanishes off at most one vertex. Then
+\[
+\varphi_\beta(K)\le\prod_C\frac{3}{3+e(C)+u(C)+\ell(C)}\le\frac3{3+e(K)},
+\]
+where the product runs over the components $C$ of the support graph, $e(C)$ is the number of edges,
+$u(C)$ the number of unbalanced vertices, and $\ell(C)$ the number of unbalanced vertices of degree
+$1$.
+\end{theorem}
+
+\begin{proof}
+The proof of the random-orders theorem of the paper never uses
+$q_{xv}=q_{vx}$. It uses the weights only through the statement ``$q_{x\leftarrow v}\ne0$ for every
+neighbour $x$ of $v$'', which is exactly the two-way condition, at the following places.
+\begin{itemize}[leftmargin=*]
+\item \emph{The induction step.} Removing the top vertex keeps $\beta$; this holds for any charges.
+\item \emph{The bookkeeping step.} A balanced neighbour $x$ of the removed vertex $v$ becomes
+  unbalanced, because $\delta_x(K-v)=-q_{x\leftarrow v}\ne0$; a non-neighbour is unaffected, because
+  $q_{x\leftarrow v}=0$.
+\item \emph{The case $d_w=2$.} A fixer $v$ leaves $w$ with the single in-neighbour $v'$, so
+  $\beta_w+q_{w\leftarrow v'}=0$, and $\beta_w\ne0$.
+\item \emph{The case $d_w\ge3$, part (a).} A vertex $x\in N(w)\setminus v$ that is balanced and of
+  degree $1$ in $K-v$ has $w$ as its only in-neighbour there, so $\beta_x+q_{x\leftarrow w}=0$; since
+  $q_{x\leftarrow w}\ne0$, this forces $\beta_x\ne0$, that is, $x=y$.
+\item \emph{The case $d_w\ge3$, part (b).} A vertex $x$ adjacent to $v$ that is balanced in $K-v$ is
+  unbalanced in $K$, since $q_{x\leftarrow v}\ne0$. In the case where no vertex of the component $C$ is
+  adjacent to $v$, every $x\in C$ has $q_{x\leftarrow v}=0$, so $C$ stays balanced in $K$ and is a
+  $w$-fan.
+\end{itemize}
+With these readings every step of that proof goes through verbatim.
+\end{proof}
+
+All $328\,104$ two-way instances on $4$ vertices with weights $\pm1$ in each direction and
+$\beta_y\in\{0,\pm1,\pm2,3\}$, and $27\,500$ random instances on $5$--$7$ vertices with weights in
+$\{\pm1,\pm2\}$, give $\max\varphi/\psi=1$ and maximal ratio $1$ in the local inequality of that proof
+(exact computations, not archived). So unequal weights cost nothing; only one-way arcs, which need a
+cancellation, matter.
+
+\begin{remark}[one-step peeling fails for one-way arcs]\label{ga:rem:peeling}\status{computer-verified}
+\begin{itemize}[leftmargin=*]
+\item \emph{Potentials that count $u$ at an in-hub fail.} In the ``fixer in-star'', a hub charged
+  $+1$ by $m$ sources and $1-m$ by one further source has $m$ fixers. With
+  $X=e_{\text{two-way}}+u+\ell$, the local inequality fails for $m\ge4$, with ratios
+  $1.056,1.095,1.125,1.148$ for $m=4,\dots,7$; the potential $A-r_{\max}+u$ fails in the same way.
+\item \emph{Potentials that ignore one-way arcs fail.} Take a source $s$ with $q_{z\leftarrow s}=-1$, a
+  two-way edge $z$--$w$ with $q_{w\leftarrow z}=-1$ and $q_{z\leftarrow w}=1$, and $\beta_w=1$. All three
+  vertices are balanced, $\varphi(K-w)=1/2$, but a potential that ignores one-way arcs assigns $K-w$
+  the value $1$, and the local inequality fails (the ratio found is $10/9$).
+\item In every test, however, $\varphi\le\prod3/(3+e_{\text{two-way}}+u'+\ell')$ held, where $u'$ and
+  $\ell'$ ignore the vertices with one-way in-arcs. So this bound may be true, but it needs another
+  proof.
+\end{itemize}
+All are exact computations, not archived. The argument below avoids potentials altogether.
+\end{remark}
+
+\smallskip\noindent\textbf{Anti-concentration lemmas.}
+These hold for every $\beta$ and every mixed graph. Realize the order by i.i.d.\ uniform labels
+$\xi_v\in[0,1]$, with $x$ below $z$ when $\xi_x<\xi_z$.
+
+\begin{lemma}[Lemma E, exchangeability]\label{ga:lem:E}\status{proved, refereed}
+If $r_z\ge1$, then $\Pr(z\text{ valid})\le2/3$. The conditions at vertices whose closed in-neighbourhoods
+$N^-[z]$ are pairwise disjoint are independent.
+\end{lemma}
+
+\begin{proof}
+The condition at $z$ depends only on the labels in $N^-[z]$, which gives the independence. Given the
+relative order of $N^-(z)$, the slot of $z$ among the $r_z+1$ slots is uniform, and the condition at $z$
+depends only on the slot. Consecutive slots differ by moving $z$ past one in-neighbour $x$, which changes
+the charge of $z$ by $q_{z\leftarrow x}\ne0$; so no two adjacent slots are both valid. Hence at most
+$\lceil(r_z+1)/2\rceil$ of the $r_z+1$ slots are valid, and $\lceil(r+1)/2\rceil/(r+1)\le2/3$ for $r\ge1$.
+\end{proof}
+
+\begin{lemma}[Lemma W, window over out-neighbours]\label{ga:lem:W}\status{proved, refereed}
+For every vertex $v$, with $D=d^+_v$,
+\[
+\varphi_\beta(K)\le\frac{H_{D+1}}{D+1}\le\frac{1+\ln(D+1)}{D+1},
+\]
+where $H_n=\sum_{i\le n}1/i$.
+\end{lemma}
+
+\begin{proof}
+Fix all labels other than $\xi_v$. Suppose two positions of $v$ are valid and an out-neighbour $c$ of $v$
+lies between them. Only the relative position of $v$ and $c$ changes the charge of $c$, which therefore
+differs by $q_{c\leftarrow v}\ne0$ between the two orders, so $c$ is invalid in one of them. Hence the
+valid values of $\xi_v$ lie in one gap of $\{\xi_c:c\in N^+(v)\}$. The expected largest of the $D+1$ gaps
+of $D$ i.i.d.\ uniform points is $H_{D+1}/(D+1)$.
+\end{proof}
+
+In-neighbours do not constrain $v$ in this way; this is why the in-hub of the in-star is cheap. (Lemma
+W was also checked by brute force on $4603$ configurations; exact computation, not archived.)
+
+\begin{lemma}[Lemma LO$_1$, one in-hub]\label{ga:lem:LO1}\status{proved, refereed}
+For every $z$ with $r_z\ge1$, $\varphi_\beta(K)\le4\sqrt2/\sqrt{r_z}$.
+\end{lemma}
+
+\begin{proof}
+Given $\xi_z=s$, the indicators $[\xi_x<s]$, $x\in N^-(z)$, are i.i.d.\ Bernoulli$(s)$, and $z$ is valid
+if and only if $\sum_xq_{z\leftarrow x}[\xi_x<s]=-\beta_z$. Let $\pi=\min(s,1-s)$. If $s\le\frac12$, write
+each Bernoulli$(s)$ variable as $\eta b$ with $\eta\sim$ Bernoulli$(2s)$ and $b$ a fair coin, all
+independent; if $s>\frac12$, apply this to $1-[\xi_x<s]$. Given the $\eta$'s, the Erd\H{o}s--Littlewood--Offord
+inequality bounds the probability of the condition by $\binom{M}{\lfloor M/2\rfloor}2^{-M}\le M^{-1/2}$,
+where $M=\#\{\eta=1\}\sim$ Bin$(r_z,2\pi)$, because the weights $q_{z\leftarrow x}$ are nonzero. By the
+Chernoff bound, $\Pr(M<r_z\pi)\le e^{-r_z\pi/4}$. Hence
+$\Pr(z\text{ valid}\mid s)\le e^{-r_z\pi/4}+(r_z\pi)^{-1/2}\le2(r_z\pi)^{-1/2}$, using
+$e^{-t/4}\le t^{-1/2}$. Integrating, $\int_0^12(r_z\min(s,1-s))^{-1/2}ds=4\sqrt2/\sqrt{r_z}$.
+\end{proof}
+
+The in-star (Proposition~\ref{ga:prop:instar}) shows that the exponent $\frac12$ is sharp.
+
+\begin{lemma}[Lemma LO$_2$, two in-hubs]\label{ga:lem:LO2}\status{proved, refereed}
+For distinct $z_1,z_2$ put $r_i'=|N^-(z_i)\setminus\{z_1,z_2\}|$. Then
+$\varphi_\beta(K)\le C/\min(r_1',r_2')$ with $C\le110$.
+\end{lemma}
+
+\begin{proof}
+Work on the event $\xi_{z_1}=s_1<s_2=\xi_{z_2}$, and reveal $L=\{x:\xi_x<s_1\}$. This decides the condition
+at $z_1$, whose probability is at most $2(r_1'\min(s_1,1-s_1))^{-1/2}$ by the proof of
+Lemma~\ref{ga:lem:LO1} ($z_2$ lies above $s_1$). Given $L$, each $x\in N^-(z_2)\setminus L$ lies below $z_2$
+independently with probability $\pi=(s_2-s_1)/(1-s_1)$, and the condition at $z_2$ has conditional
+probability at most $2(M_2\min(\pi,1-\pi))^{-1/2}$, where
+$M_2=|N^-(z_2)\setminus(L\cup\{z_1,z_2\})|\sim$ Bin$(r_2',1-s_1)$. On the event $M_2\ge r_2'(1-s_1)/2$,
+substitute $s_2=s_1+(1-s_1)\pi$: since $\int_0^1\min(\pi,1-\pi)^{-1/2}d\pi=2\sqrt2$, the integral over $s_2$
+is at most $8(1-s_1)^{1/2}/\sqrt{r_2'}$, and then the integral over $s_1$ is at most
+$16\cdot2\sqrt2/\sqrt{r_1'r_2'}=32\sqrt2/\sqrt{r_1'r_2'}$. The complement has probability at most
+$e^{-r_2'(1-s_1)/8}$, which integrates to at most $8/r_2'$. Adding the symmetric case $s_2<s_1$ gives
+$\varphi\le2(32\sqrt2+8)/\min(r_1',r_2')\le110/\min(r_1',r_2')$.
+\end{proof}
+
+The in-$K_{2,D}$, where $\varphi=2/(D+2)$, shows that the bound is sharp up to the constant.
+
+\begin{lemma}[Lemma LO$_t$, many in-hubs]\label{ga:lem:LOt}\status{proved, refereed}
+Let $z_1,\dots,z_t$ each have at least $r$ in-neighbours outside $Z=\{z_1,\dots,z_t\}$. Then
+\[
+\varphi_\beta(K)\le e^{-t/16}+t\,e^{-r/16}+\Bigl(\frac{16\pi(t+1)}{r}\Bigr)^{t/8}.
+\]
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}[leftmargin=*]
+\item Condition on the labels of $Z$, and keep the $t_0=\lceil t/4\rceil$ lowest. All of them lie below
+  $\frac12$, except with probability at most $e^{-t/16}$.
+\item Call their labels $s_1<s_2<\dots<s_{t_0}$ (relabelling the $z_j$ accordingly), and put
+  $g_j=s_j-s_{j-1}$ with $s_0=0$. Reveal the indicators $[\xi_x<s_j]$ for $j=1,2,\dots$ in turn
+  (``round $j$'').
+\item Given rounds $1,\dots,j-1$, each in-neighbour $x\notin Z$ of $z_j$ with $\xi_x>s_{j-1}$ falls below
+  $s_j$ independently, with probability $p_j=g_j/(1-s_{j-1})$. On the event of step~1, $p_j\in[g_j,\frac12]$.
+\item Let $m_j=\#\{x\in N^-(z_j)\setminus Z:\ \xi_x>s_{j-1}\}$ and $G_j=\{m_j\ge r/4\}$. Each $G_j$ is
+  measurable with respect to rounds $1,\dots,j-1$. On the event of step~1, $s_{j-1}<\frac12$, so the event
+  that each $z_j$ has at least $r/4$ in-neighbours outside $Z$ above $\frac12$ is contained in
+  $\bigcap_jG_j$, and its complement has probability at most $te^{-r/16}$. By the proof of
+  Lemma~\ref{ga:lem:LO1}, $\E[\mathbf 1_{G_j}\mathbf 1_{\{z_j\text{ valid}\}}\mid\text{rounds}<j]\le4(rg_j)^{-1/2}$.
+  By the tower property, $\Pr\bigl(\bigcap_j(G_j\cap\{z_j\text{ valid}\})\bigr)\le\prod_{j\le t_0}4(rg_j)^{-1/2}$.
+\item The spacings of $t$ i.i.d.\ uniform labels are Dirichlet$(1,\dots,1)$, so
+  \[
+  \E\prod_{j\le t_0}g_j^{-1/2}=\frac{\Gamma(t+1)\,\Gamma(\frac12)^{t_0}}{\Gamma(t+1-t_0/2)}\le(\pi(t+1))^{t_0/2}.
+  \]
+  Hence the last term is at most $(16\pi(t+1)/r)^{t_0/2}$. If $16\pi(t+1)/r\le1$, this is at most
+  $(16\pi(t+1)/r)^{t/8}$, since $t_0/2\ge t/8$; otherwise the claimed bound exceeds $1$ and is vacuous.\qedhere
+\end{enumerate}
+\end{proof}
+
+So many in-hubs cost exponentially. Precisely: if $\varphi_\beta(K)=\varphi_0>0$, put
+$t^*=\lceil16\ln(6/\varphi_0)\rceil$ and $r_0=32\pi(t^*+1)$. Then fewer than $t^*$ vertices have in-degree at
+least $2r_0$. Otherwise choose $t^*$ of them as $Z$; each has at least $2r_0-t^*\ge r_0$ in-neighbours
+outside $Z$, and Lemma~\ref{ga:lem:LOt} with $t=t^*$ and $r=r_0$ gives a right-hand side smaller than
+$\varphi_0$: the first term is at most $\varphi_0/6$, the third is $2^{-t^*/8}\le(\varphi_0/6)^{2\ln2}\le\varphi_0/6$,
+and the second is much smaller.
+
+\begin{theorem}[Theorem $\Phi'''_{\log}$]\label{ga:thm:Philog}\status{proved, refereed}
+Let $h^*$ be a vertex of maximal in-degree, and let $A'=A-r_{h^*}$ be the number of arcs that do not
+enter $h^*$. For every mixed pair graph $K$ and every $\beta$,
+\[
+\varphi_\beta(K)\le C\,\frac{\log^4(2+A')}{1+A'}
+\]
+with an absolute constant $C$.
+\end{theorem}
+
+\begin{proof}
+Put $\varphi_0=\varphi_\beta(K)>0$ and $L=\ln(e/\varphi_0)\ge1$. Every $O(\cdot)$ below is absolute.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Out-degrees.} By Lemma~\ref{ga:lem:W}, $(D+1)/(1+\ln(D+1))\le1/\varphi_0$ for every
+  $D=d^+_v$, so every $d^+_v$ is $O(L/\varphi_0)$.
+\item \emph{Second in-hub.} Let $z\ne h^*$ with $r_z\ge2$. In Lemma~\ref{ga:lem:LO2} applied to $h^*$
+  and $z$, $r'_{h^*}\ge r_{h^*}-1\ge r_z-1$ and $r'_z\ge r_z-1$, so $\varphi_0\le110/(r_z-1)$. Hence
+  $r_z=O(1/\varphi_0)$.
+\item \emph{Medium in-hubs.} By the consequence of Lemma~\ref{ga:lem:LOt}, fewer than $t^*=O(L)$
+  vertices have $r_z\ge2r_0=O(L)$. Those other than $h^*$ receive $O(L/\varphi_0)$ arcs in total, by
+  step~2.
+\item \emph{Low in-hubs.} The set $Z'=\{z\ne h^*:1\le r_z<2r_0\}$ receives at least $A'-O(L/\varphi_0)$
+  arcs, so $|Z'|\ge(A'-O(L/\varphi_0))/(2r_0)$.
+\item \emph{Greedy.} Say that $z'\in Z'$ conflicts with $z\in Z'$ if $N^-[z]\cap N^-[z']\ne\emptyset$.
+  A vertex $x\in N^-[z]$ lies in $N^-[z']$ only if $z'=x$ or $z'\in N^+(x)$, so a fixed $z$ conflicts with
+  at most $\sum_{x\in N^-[z]}(1+d^+_x)\le(2r_0+1)(1+O(L/\varphi_0))=O(L^2/\varphi_0)$ vertices. Hence some
+  $I\subseteq Z'$ has pairwise disjoint closed in-neighbourhoods and
+  $|I|\ge\varphi_0(A'-O(L/\varphi_0))/O(L^3)$.
+\item \emph{Conclusion.} By Lemma~\ref{ga:lem:E}, $\varphi_0\le(2/3)^{|I|}$, so $|I|=O(L)$. Hence
+  $A'=O(L^4/\varphi_0)$, that is, $\varphi_0(1+A')\le C_5\ln^4(e/\varphi_0)$ for an absolute $C_5$. Suppose
+  $\varphi_0>C\ln^4(2+A')/(1+A')$ with $C\ge(\ln2)^{-4}$. Then $1/\varphi_0<1+A'$, so
+  $\ln(e/\varphi_0)\le1+\ln(1+A')\le3\ln(2+A')$, and $\varphi_0(1+A')\le81C_5\ln^4(2+A')$; this is a
+  contradiction once also $C>81C_5$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}\label{ga:cor:Philog}\status{proved, refereed}
+\begin{enumerate}[label=(\roman*)]
+\item \emph{Hub-robust form.} For every mixed pair graph, every $\beta$ and every vertex set
+  $\mathcal H\ni h^*$, $\varphi_\beta(K)\le C\log^4(2+e(K-\mathcal H))/(1+e(K-\mathcal H))$, where $e$ counts
+  the support pairs that carry an arc. In particular $(\Phi'')$ holds for pair traces up to a factor
+  $\log^4$.
+\item \emph{Braid graphs, any $\beta$.} If all weights are symmetric, then
+  $\varphi_\beta(K)\le C\log^4(2+e(K))/(1+e(K))$ for every $\beta$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(i) Every support pair not containing $h^*$ carries an arc that does not enter $h^*$, so
+$e(K-\mathcal H)\le e(K-h^*)\le A'$. The function $x\mapsto\log^4(2+x)/(1+x)$ is decreasing up to a
+constant factor, which $C$ absorbs. (ii) For symmetric weights $A=2e(K)$ and
+$A'=2e(K)-\Delta\ge e(K)$, where $\Delta=r_{h^*}\le e(K)$ is the maximal degree.
+\end{proof}
+
+\begin{remark}\label{ga:rem:Philog}
+\begin{itemize}[leftmargin=*]
+\item Pairs whose normals cancel in both directions carry no arc and impose no condition; they must
+  not be counted in $e$, and if they were, $e(K-h^*)\le A'$ could fail.
+\item Part (ii) is the random-orders theorem of the paper up to logarithms, with no restriction on
+  $\beta$, by an argument that uses no potential. The new ingredient is Lemma~\ref{ga:lem:LOt}, which
+  handles dense cores of high in-degree. The random-orders theorem of the paper remains the sharp form when $\beta$
+  vanishes off one vertex.
+\item \emph{Sharpness.} The in-star shows that $A'$ cannot be replaced by $A$: there $A=D$ and
+  $\varphi\asymp D^{-1/2}$. Stars show that the order $1/A'$ is right. Whether the factor $\log^4$ can be
+  removed is open; numerically $\varphi(1+A')\le2.33$ on every graph tested (exact computation, not
+  archived).
+\item \emph{What it gives.} The hub argument of the paper, run with
+  $\varphi\le C_0\,\mathcal L(e)/e$ for an increasing $\mathcal L$, gives $F\le C\mathcal L(d^2)/d^2$. So a
+  $\log^4$ loss would cost only a factor $\log^4d$ in $w_2$.
+\item \emph{Independent checks.} The referee also recomputed the constants of Lemmas~\ref{ga:lem:E},
+  \ref{ga:lem:W}, \ref{ga:lem:LO1} and~\ref{ga:lem:LO2}, wrote out the predictable events $G_j$ in
+  Lemma~\ref{ga:lem:LOt}, and found one use of the two-way condition in Theorem~\ref{ga:thm:Psibi}
+  (part (b) of the case $d_w\ge3$) that is now listed. Numerically: about $46\,000$ random two-way
+  instances ($\le9$ vertices, weights in $\pm\{1,2,3\}$ in each direction) with maximal local
+  ratio exactly $1$; $3000$ further two-way instances with $\max\varphi/\psi=1$; random mixed graphs with
+  $\max\varphi(1+A')=1.67$ and $\max\varphi\min(r_1',r_2')=1.0$, and no violation of Lemma~\ref{ga:lem:W};
+  the in-$K_{2,D}$ with $\varphi=2/(D+2)$ exactly for $D\le12$ (exact computations, not archived).
+\end{itemize}
+\end{remark}
+
+\begin{proposition}[the in-star does not need its anchor in $U$]\label{ga:prop:instaruW}\status{proved, refereed}
+Take the in-star of Proposition~\ref{ga:prop:instar}, but with $u\in W'$, so that its traces are
+$\{h,x_j\}$ and $\{h,x_j,u\}$, and $\beta\equiv0$. Then
+\[
+\varphi=\frac1{D+2}+\sum_{j=0}^{D}\frac{(D+1-j)\,z_j}{(D+1)(D+2)}\asymp D^{-1/2},
+\]
+where $z_j$ is the probability that a uniform $j$-subset of the leaves is balanced.
+\end{proposition}
+
+\begin{proof}
+By the charge rule, $x_j$ receives $\varepsilon_j[u<h<x_j]$; the hub receives $\pm\sum_{x_j<h}\varepsilon_j$,
+with sign $+$ if $u$ is below $h$ and $-$ otherwise; and $u$ receives $-\sum_{x_j>h}\varepsilon_j$ when
+$h<u$. Here $a<b$ means that $a$ is below $b$. In the hub's charge when $u<h$, the normals
+$2e_h-e_{x_j}-e_u$ contribute $-2\sum_j\varepsilon_j=0$; this uses that half of the $\varepsilon_j$ are $+1$,
+and without this balance the formula fails. If $u$ is above $h$, the leaves are free, and the order is
+valid if and only if $\sum_{x_j<h}\varepsilon_j=0$ (the condition at $u$ is the same, by the balance). If $u$
+is below $h$, every leaf must lie below $h$, and then all conditions hold. The second event is that $h$
+is the top element among the $D+2$, of probability $1/(D+2)$. For the first, $h$ has exactly $j$ elements
+below it with probability $1/(D+2)$, these form a uniform $j$-subset of the other $D+1$ elements, and $u$
+is not among them with probability $(D+1-j)/(D+1)$; given this, the condition holds with probability
+$z_j$. The order of magnitude follows from $z_{2i}\asymp i^{-1/2}$.
+\end{proof}
+
+Direct gradients give $7/12$, $13/30$ and $99/280$ for $D=2,4,6$, in agreement with the formula (exact
+computation, not archived; the referee found $\varphi\sqrt D\to\sqrt{2\pi}/4$). So the obstruction also lives in
+traces of size $3$; it is not an artefact of conditioning on $U$, and averaging over $U$ does not remove
+it. Only its pair form needs the anchor in $U$. Again $Q$ fails, since every normal contains $h$.
+
+\begin{remark}[what remains for coverage]\label{ga:rem:remains}
+For pair traces the hub-robust bound needed by the hub argument is now available up to $\log^4$, and
+with $C_0=3$ when every arc is two-way. This is not yet a coverage statement, because pair traces are
+not a class of neurons.
+\begin{itemize}[leftmargin=*]
+\item The only zero-sum normals of support $2$ are braid normals, so a non-braid normal has a pair trace
+  only when the rest of its support lies in $U$; and Proposition~\ref{ga:prop:instaruW} shows that the
+  in-star obstruction also occurs with traces of size $3$. So the general reflected problem has
+  hyperedge traces.
+\item The proofs above use pairs in two places. In Lemma~\ref{ga:lem:W}, when $v$ crosses $c$, the charge
+  of $c$ changes by a sum over the normals $w\ni v,c$ in which $v$ and $c$ are the two lowest elements,
+  so whether a crossing is active depends on the labels of the other elements of $w$. In
+  Lemmas~\ref{ga:lem:LO1}, \ref{ga:lem:LO2} and~\ref{ga:lem:LOt}, the terms of the charge of $z$ from
+  different normals can share tail elements, so they are not independent given $\xi_z$; conditioning on
+  shared tail elements restores independence in sunflower-like configurations, but no general argument
+  has been written.
+\item The next steps would be to extend Lemmas~\ref{ga:lem:W}--\ref{ga:lem:LOt} to trace hypergraphs,
+  replacing $r_z$ by the size of a family of normals at $z$ with pairwise disjoint tails and $d^+$ by an
+  expected number of active crossings, and then to write the hub argument for general supports. The
+  section on merged normals below shows that for traces of size $3$ the hub-robust bound
+  $(\Phi'')$ itself is false, and proposes as the target a structure statement with $O(\log(1/\varphi))$
+  hubs;
+  the same section gives a conditional-independence lemma that covers
+  Lemma~\ref{ga:lem:LO1}, and Lemma~\ref{ga:lem:E} up to constants, for objects of every size.
+\end{itemize}
+\end{remark}

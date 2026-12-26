@@ -17,7 +17,8 @@ theorems and that the proofs use only the standard axioms.
 * `netEval`: the function computed by a ReLU network with two hidden layers of widths `w1`, `w2`;
   `netEvalSkip`: the same with affine skip connections from the input and the first hidden layer.
 
-Theorem numbers refer to the paper `paper/main.tex` in this repository.
+Theorem numbers refer to the paper `paper/main.tex` in this repository; the last two theorems
+are from the companion note `notes/note.tex`.
 -/
 
 @[expose] public section
@@ -149,13 +150,14 @@ theorem width_skip_sharp :
       ∀ x, netEvalSkip A a B b c c0 s l x = maxd x) := by
   sorry
 
-/-- Proposition 7.2. There are no bias-free one-hidden-layer functions `A, B` on `ℝ⁵` with
-`max₅ x ∈ {A x, B x}` for every `x`. -/
+/-- Companion note `notes/note.tex`, Proposition 2.2. There are no bias-free one-hidden-layer
+functions `A, B` on `ℝ⁵` with `max₅ x ∈ {A x, B x}` for every `x`. -/
 theorem not_two_branch_max5 {A B : (Fin 5 → ℝ) → ℝ} (hA : A ∈ R1h 5) (hB : B ∈ R1h 5)
     (hmax : ∀ x, maxd x = A x ∨ maxd x = B x) : False := by
   sorry
 
-/-- Lemma 7.3. If `μ(max_D) > m`, then `μ(max_d) > m + 1` for every `d ≥ D + 3`. -/
+/-- Companion note `notes/note.tex`, Lemma 2.3. If `μ(max_D) > m`, then `μ(max_d) > m + 1` for
+every `d ≥ D + 3`. -/
 theorem main_lemma {D m : ℕ} [NeZero D] (hD : ¬ AbsRep (maxd (d := D)) m)
     {d : ℕ} [NeZero d] (hd : D + 3 ≤ d) : ¬ AbsRep (maxd (d := d)) (m + 1) := by
   sorry

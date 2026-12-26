@@ -1,0 +1,818 @@
+% Part 2 of the companion note: further results in the braid model.
+% Label prefix: br:
+
+\section{Further results in the braid model}\label{br:sec:braid}
+
+The braid theorem of the paper states that a braid network that computes $\MAX_d$ ($d\ge5$) on an
+open set containing a point of the diagonal has $w_2\ge d(d-1)/16720$. This section collects
+results about the braid model that are not in the paper: the relation to the work of Grillo,
+Hertrich and Loho, tools for the cancellation condition, direct arguments for special cases of the
+coverage statement, and the landscape of potential functions for random orders of weighted
+graphs, including an earlier exponent $\frac34$ that gives $w_2=\Omega(d^{3/2})$. We use the
+statements of the paper freely and do not repeat their proofs.
+
+\subsection{Notation and the proof in the paper}\label{br:ss:notation}
+A \emph{braid network} is a two-hidden-layer network in which every first-layer weight vector is a
+multiple of $e_a-e_b$ for some $a\ne b$; affine skip connections are allowed. We write
+$\sigma(t)=\max\{t,0\}$ and $[d]=\{1,\dots,d\}$.
+
+\emph{Set functions.} For $f\colon2^{[d]}\to\R$ with $f(\emptyset)=0$, the Lov\'asz extension
+$\Lov f$ is given on the chamber $x_{\pi_1}\ge\dots\ge x_{\pi_d}$, with $S_i=\{\pi_1,\dots,\pi_i\}$, by
+$\Lov f(x)=\sum_{i<d}(x_{\pi_i}-x_{\pi_{i+1}})f(S_i)+x_{\pi_d}f([d])$. Write $s_a(S)=[a\in S]$ and
+$\mathrm{OR}(S)=[S\ne\emptyset]$; then $\Lov s_a=x_a$, $\Lov(s_as_b)=\min\{x_a,x_b\}$ and
+$\Lov\,\mathrm{OR}=\MAX_d$. Let $\Q=\Q([d])$ be the space of quadratic set functions
+$g=\sum_a\alpha_as_a+\sum_{a<b}q_{ab}s_as_b$; then $\Lov(\Q)$ is the space of homogeneous
+one-hidden-layer functions all of whose hyperplanes are braid hyperplanes. We put $q_{ab}=q_{ba}$,
+$q_{aa}=0$, $q(X,Y)=\sum_{x\in X,\,y\in Y}q_{xy}$ and $q(X)=\sum_{\{a,b\}\subseteq X}q_{ab}$. The
+weighted graph $\Gamma_g$ on $[d]$ has an edge $ab$ of weight $q_{ab}$ whenever $q_{ab}\ne0$. The
+M\"obius coefficient of $f$ at $T$ is $\hat f(T)=\sum_{S\subseteq T}(-1)^{|T\setminus S|}f(S)$; thus
+$\widehat{\mathrm{OR}}(T)=(-1)^{|T|+1}$, and $\hat g(T)=0$ for $g\in\Q$ and $|T|\ge3$. We write
+$g_\pm=\max\{\pm g,0\}$ setwise, and call $g\in\Q$ \emph{reduced} if $g([d])=0$.
+
+\emph{Chambers.} The chain vector of $g$ on the chamber $\pi$ is $v_g(\pi)=(g(S_1),\dots,g(S_{d-1}))$.
+A reduced $g$ is \emph{mixed} on $\pi$ if $v_g(\pi)$ has entries of both signs, and
+\emph{conforming} if it is mixed on no chamber.
+
+\emph{Results of the paper used here.}
+\begin{itemize}[leftmargin=*]
+\item \emph{Set-function lemma.} If a braid network computes $\MAX_d$ near a diagonal point, then
+  $\MAX_d=\Lov h+\sum_{k=1}^wc_k\sigma(\Lov g_k)$ on $\R^d$ with $h\in\Q$, reduced $g_k\in\Q$, and
+  $w\le w_2$.
+\item \emph{Rays-and-folds lemma.} Such an identity holds if and only if
+  (I) $\mathrm{OR}=h+\sum_kc_k(g_k)_+$ as set functions, and
+  (II) $\sum_kc_k\min\{\Lov((g_k)_+),\Lov((g_k)_-)\}=0$ on $\R^d$.
+  Moreover (II) implies: for every chamber $\pi$ and every line $\ell=\R u$ spanned by a mixed
+  vector, the set $K(\pi,\ell)$ of $k$ with $g_k$ mixed on $\pi$ and $v_{g_k}(\pi)=\lambda_ku$
+  satisfies $\sum_{k\in K(\pi,\ell)}c_k|\lambda_k|=0$. We call $K(\pi,\ell)$ a \emph{class}.
+\item \emph{Flag-restriction lemma.} For $U\subseteq[d]$ and an ordering $\rho$ of $[d]\setminus U$
+  put $F_j=U\cup\{\rho_1,\dots,\rho_j\}$ and $N(U,\rho)=\{k:\ g_k(F_j)=0 \text{ for } 0\le j<d-|U|\}$.
+  Then $\MAX_U$ equals $\Lov_Uh_U+\sum_{k\in N(U,\rho)}c_k\sigma(\Lov_U(g_k|_{2^U}))$ for some
+  $h_U\in\Q(U)$.
+\item \emph{Theorem L.} Let $|U|=5$. A reduced $g\in\Q(U)$ is \emph{cheap} if it is conforming, a
+  \emph{star} $g=(1-s_b)\psi$ with $\psi=\sum_{c\ne b}w_cs_c$ (so that
+  $\Lov g=\sum_{c\ne b}w_c\sigma(x_c-x_b)$), or \emph{linear} ($q=0$ and $g(U)=0$). Its
+  \emph{content} is $\cont(g)=\widehat{g_+}(U)$. In every identity for $\MAX_U$ of the above form,
+  some $g_k$ is not cheap. The proof uses the \emph{certificate proposition}: for stars and linear
+  $g$, $\cont(g)=\sum_\pi Y(v_g(\pi))$ for an explicit even, positively homogeneous $Y$ that
+  vanishes on non-mixed vectors.
+\item \emph{Flags.} Let $\tau$ be a uniform permutation of $[d]$, $P_s=\{\tau_1,\dots,\tau_s\}$,
+  $U=P_5$, $\rho=(\tau_6,\dots,\tau_d)$ and $W=[d]\setminus U$. For reduced $g$, $V_g$ is the event
+  that $g(P_s)=0$ for $5\le s\le d$, $Q_g$ the event that $g|_{2^U}$ is not cheap, and
+  $F(g)=\Pr(V_g\cap Q_g)$. The \emph{flag-counting theorem} of the paper states that
+  $F(g)\le16720/(d(d-1))$ for $d\ge6$.
+\item \emph{Top-down chain rule and reflected neurons.} For $g(P)=0$ and $z\in P$ put
+  $\mu_z(P)=\alpha_z+q(z,P\setminus z)$, so $g(P\setminus z)=-\mu_z(P)$; the blocked set is
+  $B(P)=\{z\in P:\mu_z(P)\ne0\}$ and $b(P)=|B(P)|$. The chain rule writes $\Pr(V_g\cap E)$ as an
+  expectation over a tilted chain of the weight $\prod_{s=6}^d(1-b(P_s)/s)$. A level $s$ is
+  \emph{bad} if $b(P_s)\le1$; a reduced quadratic on a set $E$ is \emph{reflected} if $b(E)\le1$,
+  i.e.\ $g(S)=q(E\setminus S)+c[y\notin S]$. The \emph{reduction theorem} says that it suffices to
+  prove the flag-counting bound for reflected neurons, and the \emph{structure lemma} for a
+  reflected $h$ gives $\Pr(V_h\mid U)=\varphi_\beta(\Gamma_h[W])$ with $\beta_z=c[z=y]$.
+\item \emph{Random orders.} Let $K$ be a finite graph with nonzero edge weights $q$ and let
+  $\beta\colon V(K)\to\R$. An order of $V(K)$ is \emph{valid} if $\beta_v+q(v,\mathrm{Pred}(v))=0$
+  for every $v$, where $\mathrm{Pred}(v)$ is the set of neighbours of $v$ that come before $v$;
+  $\varphi_\beta(K)$ is the probability that a uniform order is valid. Put
+  $\delta_v=\beta_v+q(v,N(v))$; $v$ is \emph{balanced} if $\delta_v=0$, and only a balanced vertex
+  can come last. Write $e(K)$ for the number of edges, $u(K)$ for the number of unbalanced
+  vertices, $\ell(K)$ for the number of unbalanced vertices of degree $1$, $X(K)=e+u+\ell$, and
+  $w(K)=\#\{v:\beta_v\ne0\}$. The \emph{random-order theorem} of the paper states that, if $\beta$
+  vanishes off at most one vertex, then $\varphi_\beta(K)\le\prod_C3/(3+X(C))\le3/(3+e(K))$, the
+  product running over the components $C$ of $K$.
+\end{itemize}
+The proof of the braid theorem in the paper reads as follows. By the flag-restriction lemma and
+Theorem L, every flag $(U,\rho)$ has some $k\in N(U,\rho)$ with $g_k|_{2^U}$ not cheap; averaging
+over flags gives $\sum_kF(g_k)\ge1$, and the flag-counting theorem gives $w_2\ge d(d-1)/16720$. The
+flag-counting theorem is proved by the reduction to reflected neurons, the structure lemma, the
+random-order theorem, and a hub argument.
+
+\subsection{Relation to the work of Grillo, Hertrich and Loho}\label{br:ss:ghl}
+Grillo, Hertrich and Loho \cite{GHL25} call a network conforming (with respect to the braid
+arrangement) if every neuron, in every layer, computes a function that is linear on every braid
+chamber. For a second-layer neuron $\sigma(\Lov g)$ this says that no chain of sets contains two
+sets on which $g$ has opposite signs; we call such $g$ \emph{chain-consistent}. Their dictionary
+$F(S)=f(\ones_S)$, with basis the functions $\max_{i\in M}x_i$, is the one above: the span of the
+$\MAX_M$ with $|M|\le k$ corresponds to the set functions whose M\"obius coefficients vanish on sets
+of size larger than $k$. The results of \cite{GHL25} that bear on the braid model are these.
+\begin{itemize}[leftmargin=*]
+\item \cite[Prop.~B.2]{GHL25}: a conforming reduced quadratic on five elements has no M\"obius
+  coefficient of degree $5$ in its positive part. This is the lemma of the paper used in the proof
+  of Theorem L.
+\item \cite[Prop.~4.6]{GHL25}: if $F\in\cF(k)$, the span of the $\max_{i\in M}x_i$ with
+  $|M|\le k$, is conforming on an interval of rank at least
+  $k^2+k+1$, then the top M\"obius coefficient of $F_+$ vanishes; for $k=2$ this covers ground sets
+  of size at least $7$.
+\item \cite[Thm.~5.2]{GHL25}: no conforming two-hidden-layer network computes
+  $\max\{0,x_1,\dots,x_4\}$, which is $\MAX_5$ up to the substitution $x\mapsto x-x_5\ones$.
+\item \cite[Thm.~4.8]{GHL25}: $r$ conforming layers reach M\"obius degree at most
+  $2^{2^r-1}$, so conforming networks for $\MAX_d$ need depth $\Omega(\log\log d)$.
+\end{itemize}
+Non-conforming networks, and width, are not treated there. In the braid model only the first layer
+is conforming and the second layer is arbitrary; condition (II) is exactly the information that the
+conforming setting does not see.
+
+\begin{lemma}[chain-consistent neurons]\label{br:lem:chain}\status{proved}
+Let $m\ge5$ and let $g$ be a quadratic set function on $2^{[m]}$, constant term allowed, that is
+chain-consistent. Then $\widehat{g_+}([m])=0$.
+\end{lemma}
+\begin{proof}
+Every $S\subseteq[m]$ lies on a chain with $\emptyset$ and on a chain with $[m]$. So if
+$g(\emptyset)\ne0$ or $g([m])\ne0$, then $g$ is weakly one-signed, $g_+\in\{g,0\}$ is quadratic, and
+its M\"obius coefficient at $[m]$ vanishes because $m\ge3$. Assume now $g(\emptyset)=g([m])=0$.
+For $m=5$ this is \cite[Prop.~B.2]{GHL25}, in the form used in the paper. For $m\ge6$ fix
+$e\in[m]$ and split the sum defining the M\"obius coefficient according to whether $e\in S$:
+\[
+\widehat{g_+}([m])=\widehat{(g^{(e)})_+}([m]\setminus e)-\widehat{(g|_{2^{[m]\setminus e}})_+}([m]\setminus e),
+\qquad g^{(e)}(S)=g(S\cup e).
+\]
+Both $g^{(e)}$ and the restriction are quadratic set functions on $2^{[m]\setminus e}$, and both are
+chain-consistent, since $S\mapsto S\cup e$ maps chains to chains. By induction on $m$ both terms
+vanish.
+\end{proof}
+
+\begin{remark}[a hand proof in one case]\label{br:rem:handghl}\status{proved}
+If the singletons take both signs, $g(\{a\})>0>g(\{b\})$, the lemma has a short direct proof for
+every $m\ge5$ (then $g$ is not one-signed, so $g(\emptyset)=g([m])=0$ by the first step of the
+proof). Every set containing $a$ and $b$ is comparable with both singletons, so $g=0$ there.
+Let $W=[m]\setminus\{a,b\}$ and $F_A(S)=g_+(A\cup S)$ for $A\subseteq\{a,b\}$, $S\subseteq W$. Splitting the
+cube along $a$ and $b$ gives
+$\widehat{g_+}([m])=\hat F_\emptyset(W)-\hat F_{\{a\}}(W)-\hat F_{\{b\}}(W)+\hat F_{\{a,b\}}(W)$.
+Here $F_{\{a,b\}}=0$; $F_{\{b\}}=0$ because $g\le0$ on sets containing $b$; vanishing of
+$g(\{a,b\}\cup S)$ for all $S\subseteq W$ kills every product $s_xs_y$ with $x,y\in W$, so $g$ is
+additive on $2^W$ and $F_{\{a\}}(S)=g(\{a\}\cup S)$ is affine in $S$. Finally, an additive function on
+$2^W$ that changes sign along no chain is weakly one-signed or of the form $c(s_p-s_n)$, so its
+positive part has degree at most $2$. All four terms vanish once $|W|\ge3$. The case of
+co-singletons of both signs follows by complementation $S\mapsto[m]\setminus S$, which preserves
+chain-consistency and quadraticity and multiplies $\widehat{g_+}([m])$ by $(-1)^m$. For $m=4$ the
+lemma fails: the conforming neuron $\sigma(m_{12}-m_{34})$ of the identity
+$\MAX_4=m_{34}+\sigma(m_{12}-m_{34})$ has nonzero coefficient at $[4]$ (see the proof of
+Proposition~\ref{br:prop:f}).
+\end{remark}
+
+Consequently, in every braid representation of $\MAX_d$, the M\"obius coefficients of
+$\mathrm{OR}$ on sets $U$ with $|U|\ge5$ come from neurons that are mixed on some chain inside
+$2^U$, and by (II) these neurons must cancel one another chamber by chamber.
+
+\subsection{The cancellation condition}\label{br:ss:II}
+
+\begin{proposition}[(I) alone is cheap]\label{br:prop:Icheap}\status{proved}
+For $2\le j\le d-1$ let $g_j(S)=|S|(j-|S|)$, a quadratic set function that is not reduced. Then
+$\mathrm{OR}=a|S|+b|S|^2+\sum_{j=2}^{d-1}c_j(g_j)_+$ for suitable reals $a,b,c_j$, so the ray
+condition (I) can be met with $d-2$ neurons. Each $g_j$ takes both signs on every maximal chain
+$\emptyset\subset S_1\subset\dots\subset S_d=[d]$, and for $d\ge3$ condition (II) fails.
+\end{proposition}
+\begin{proof}
+Everything is a function of $k=|S|\in\{0,\dots,d\}$ vanishing at $k=0$. Such a function $\phi$ is
+determined by $\phi(1)$ and the second differences $\Delta^2\phi(k)=\phi(k+1)-2\phi(k)+\phi(k-1)$,
+$1\le k\le d-1$. Put $r_j(k)=(k(j-k))_+-jk+k^2=(k(k-j))_+$, so that
+$\operatorname{span}\{k,k^2,(g_j)_+\}=\operatorname{span}\{k,k^2,r_j\}$. Now $k$ has $\phi(1)=1$
+and $\Delta^2\equiv0$; $k^2$ has $\Delta^2\equiv2$; and $r_j$ has $r_j(1)=0$, $\Delta^2r_j(k)=0$ for
+$k<j$ and $\Delta^2r_j(j)=j+1\ne0$. This system is triangular, so these $d$ functions span all
+functions of $k$ that vanish at $0$, and in particular $[k\ge1]$. Since $\Delta^2[k\ge1]$ is $-1$ at
+$k=1$ and $0$ at $k=2$, it is not in $\operatorname{span}\{k,k^2\}$ when $d\ge3$, so some $c_j\ne0$.
+
+On a chamber, $g_j(S_i)=i(j-i)$ is positive at $i=1$ and negative at $i=d$. In the coordinates
+$(y_1,\dots,y_{d-1},x_{\pi_d})$ of the chamber, $\min\{\Lov(g_j)_+,\Lov(g_j)_-\}$ is a single fold
+along the hyperplane orthogonal to $(g_j(S_1),\dots,g_j(S_d))$, which meets the chamber because
+the last coordinate $x_{\pi_d}$ is free and $g_j([d])\ne0$. These vectors are pairwise
+non-proportional (the zero of the $j$-th one is at $i=j$), so the folds cannot cancel and (II)
+forces all $c_j=0$, a contradiction.
+\end{proof}
+So any superlinear lower bound in the braid model must use the cancellation condition (II).
+
+\begin{proposition}[wall-crossing calculus]\label{br:prop:wall}\status{proved}
+Let $g,h\in\Q$, write $G=\Lov g$ and $H=\Lov h$, and let $G_C$ denote the linear function that
+equals $G$ on the chamber $C$.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Crossing rule.} Crossing the wall $x_a=x_b$ from $C$ to the adjacent chamber $C'$
+  changes $G_C$ by $\pm q^g_{ab}(x_a-x_b)$. Hence if $G_C=\lambda H_C$, then $G_{C'}=\lambda H_{C'}$
+  if and only if $q^g_{ab}=\lambda q^h_{ab}$.
+\item \emph{Ratio rigidity.} If $G_C=\lambda H_C$ and $G_{C'}=\lambda'H_{C'}$ on adjacent chambers
+  and $H$ is mixed on $C$, then $\lambda=\lambda'$.
+\item \emph{Proportionality regions are orientation classes.} A set function $f\in\Q$ vanishes on
+  the chain of $\pi$ if and only if $\alpha^f_c+\sum_{b\text{ before }c}q^f_{bc}=0$ for every $c$.
+  This depends only on the orientation that $\pi$ induces on $\Gamma_f$. So
+  $\{\pi:G=\lambda H\text{ on }\pi\}$ is a union of classes of linear extensions of acyclic
+  orientations of $\Gamma_{g-\lambda h}$.
+\item \emph{Sheet propagation.} If $g$ is reduced and mixed on $\pi$, its zero set inside the
+  chamber (its \emph{sheet}) meets the relative interior of the facet where $\pi_i$ and
+  $\pi_{i+1}$ swap if and only if the chain values other than $g(S_i)$ still take both signs; then
+  $g$ is also mixed on the neighbouring chamber.
+\item \emph{Local balancing.} Let $p$ be a generic point of the intersection of a sheet with a
+  facet. Join, for each neuron whose sheet passes through $p$ transversally to the facet, its
+  class on one side of the facet to its class on the other side, with weight $c_k|\lambda_k|$.
+  In the resulting bipartite multigraph the weights at every vertex sum to $0$. Consequently a class
+  can split across a wall only if at least four neurons pass through $p$; in particular, in a
+  closed system of at most three neurons (Definition~\ref{br:def:closed}) each class is constant
+  along each connected component of its sheet.
+\item \emph{Closed pairs.} If two neurons form a class, their balance $c_g+c_h|\lambda|=0$ fixes
+  $|\lambda|$ globally; only its sign can change between sheet components.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) $G=\sum_a\alpha_ax_a+\sum_{a<b}q_{ab}\min\{x_a,x_b\}$, and crossing the wall replaces
+$\min\{x_a,x_b\}=x_b$ by $x_a$ or conversely; the other terms are unchanged.
+(2) By continuity $\lambda H=\lambda'H$ on the common facet. If $\lambda\ne\lambda'$, then $H$
+vanishes on the facet, so $H_C$ is a multiple of $x_a-x_b$, whose values at the rays $\ones_{S_i}$
+of $C$ lie in $\{0,\pm1\}$ with one sign; so $H$ is not mixed on $C$.
+(3) $f(S_i)-f(S_{i-1})=\alpha^f_{\pi_i}+q^f(\pi_i,S_{i-1})$. Linear extensions of one acyclic
+orientation are connected by swaps of adjacent non-adjacent elements, which is rule (1) with
+$q=0$.
+(4) On the facet the gap $y_i=x_{\pi_i}-x_{\pi_{i+1}}$ vanishes and $G=\sum_{j\ne i}y_jg(S_j)$ with
+the other $y_j>0$; its zero set meets the relative interior exactly when the remaining values take
+both signs. The neighbouring chain contains all $S_j$ with $j\ne i$.
+(5) The neurons of a class on one side have a common sheet; if it passes through $p$, all of them
+do. By the rays-and-folds lemma the weights $c_k|\lambda_k|$ of each class sum to $0$, on both
+sides. In a bipartite multigraph with nonzero edge weights summing to $0$ at each vertex, every
+vertex has degree at least $2$; if a vertex has neighbours $w_1\ne w_2$, then $w_1,w_2$ need further
+edges, which gives at least four edges.
+(6) Immediate from the balance and (2).
+\end{proof}
+
+\begin{example}[the closed system of the $\MAX_5$ identity]\label{br:ex:triangle}\status{computer-verified}
+In the six-term identity for $\MAX_5$ stored in \texttt{code/milp\_5\_triv\_24.npy}
+(coordinates $0,\dots,4$), write
+$F_3=m_{03}-m_{12}+m_{14}-m_{34}$, $F_4=m_{03}-m_{04}-m_{12}+m_{24}$ and $F_5=m_{04}+m_{14}-m_{24}-m_{34}$,
+which enter the identity as $-\frac14|F_3|-\frac14|F_4|+\frac14|F_5|$. The other three terms (a matching
+difference and two star differences $m_{ac}-m_{bc}$) are conforming. Then $F_3=F_4+F_5$. The three
+mixed neurons are mixed on $8$, $8$ and $16$ chambers; each of these $16$ chambers carries exactly
+two mixed neurons, which cancel: $F_5$ with $F_3$ on eight chambers and with $F_4$ on the other
+eight. With $X=F_4$ and $Y=-F_3$ (so $X+Y=-F_5$), and
+\[
+T(X,Y)=\sigma(X)+\sigma(Y)-\sigma(X+Y)=\min\{\sigma(X),\sigma(-Y)\}+\min\{\sigma(-X),\sigma(Y)\},
+\]
+the three mixed terms equal $-\frac12T(X,Y)$ plus a linear function (use $|F|=2\sigma(F)-F$ and
+$\sigma(F)=\sigma(-F)+F$). On each of the $16$ chambers, $X$ or $Y$ vanishes along the whole chain
+($X$ on eight, $Y$ on the other eight), so $T=\Lov t$ is conforming, with
+$t=\min\{x_+,y_-\}+\min\{x_-,y_+\}$ for the set functions $x,y$ of $X,Y$. This $t$ equals $1$ on
+the six sets $\{0,4\},\{1,4\},\{2,4\},\{3,4\},\{0,3,4\},\{1,2,4\}$ and vanishes elsewhere, and
+$\hat t(\{0,\dots,4\})=-2$; so the closed system carries content $-\frac12\cdot(-2)=1$, the
+M\"obius coefficient of $\mathrm{OR}$ at the full set (exact computation, not archived). The
+identity $\sigma(G)-\sigma(H)=T(G,-F)-\sigma(-F)$ with $F=G-H$ shows more generally that a closed
+pair is a triangle $T$ together with the extra term $\sigma(-F)$.
+\end{example}
+
+\begin{example}[the $\MAX_6$ identity]\label{br:ex:six}\status{computer-verified}
+Consider the $39$-term identity for $\MAX_6$ stored in the repository as
+\texttt{code/milp\_6\_dih\_24.npy}. In it, $33$ neurons are mixed and the six conforming ones are the
+matching differences. Every one of the $720$ chambers carries
+mixed neurons: $2,4,6,8,10$ of them on $48,216,288,120,48$ chambers respectively. Each mixed neuron
+is mixed on $96$ to $192$ chambers, and the graph joining neurons that cancel on a common chamber is
+connected, with all $33$ mixed neurons in one component. The $39$ neurons span an $11$-dimensional
+space, with $19$ three-term linear relations involving $15$ neurons; so this identity is not built
+from triangles only (exact computation, not archived). This identity was found with dihedral
+symmetry imposed and need not be minimal.
+\end{example}
+
+\begin{definition}\label{br:def:closed}
+A \emph{closed system} is a finite family $(c_k,g_k)$ of reals and reduced quadratic set functions
+on a common ground set such that $\sum_kc_k\min\{\Lov((g_k)_+),\Lov((g_k)_-)\}=0$; equivalently,
+on every chamber the mixed $g_k$ fall into classes with $\sum c_k|\lambda_k|=0$. Its sum is then
+conforming: $\sum_kc_k\sigma(\Lov g_k)=\Lov D$ with $D=\sum_kc_k(g_k)_+$. Let
+\[
+f(r)=\max\bigl\{|U|:\ \hat D(U)\ne0\text{ for some closed system with at most } r \text{ members}\bigr\}.
+\]
+\end{definition}
+
+\begin{proposition}[content degree of closed systems]\label{br:prop:f}\status{proved}
+Every braid network for $\MAX_d$ has $w_2\ge\min\{r:f(r)\ge d\}$. Moreover $f(1)=4$, $f(3)\ge5$ and
+$f(33)\ge6$.
+\end{proposition}
+\begin{proof}
+Take the identity of the set-function lemma. Join two mixed neurons if they lie in a common class on
+some chamber; the connected components of this relation are closed systems, by the rays-and-folds
+lemma. By (I), $\pm1=\widehat{\mathrm{OR}}([d])=\sum_kc_k\widehat{(g_k)_+}([d])$. Conforming neurons
+contribute $0$ for $d\ge5$ by Lemma~\ref{br:lem:chain}, so some closed component $K$ has
+$\hat D_K([d])\ne0$, and $|K|\le w_2$. For $f(1)$: a closed system with one member cannot be mixed
+anywhere, so it is conforming and has no content of degree $\ge5$ by Lemma~\ref{br:lem:chain}; the
+neuron $\sigma(m_{12}-m_{34})$, with $g=\mathrm{OR}_{12}-\mathrm{OR}_{34}$, is conforming and
+$g_+(S)=[S\cap\{1,2\}\ne\emptyset]\,[S\cap\{3,4\}=\emptyset]$ has M\"obius coefficient $-1$ at
+$\{1,2,3,4\}$; here $\mathrm{OR}_{ab}=s_a+s_b-s_as_b$. The bounds $f(3)\ge5$ and $f(33)\ge6$ come from
+Examples~\ref{br:ex:triangle} and~\ref{br:ex:six}.
+\end{proof}
+
+Without (II) the analogous quantity grows linearly (Proposition~\ref{br:prop:Icheap}), so a bound
+$f(r)=o(r)$ would have to use (II); it would be a non-conforming analogue of the recursion
+$k\mapsto k^2+k$ of \cite{GHL25}.
+
+\begin{question}\label{br:q:f}
+Is $f(2)=4$? Is $f(3)=5$, i.e.\ does a triangle ever carry content of degree $6$? Can closed pairs
+carry degree $5$? (Exact searches by mixed-integer programming in big-$M$ form were too weak to
+decide these questions; they did not even recover the known triangle.)
+\end{question}
+
+\subsection{Coverage without the reduction to reflected neurons}\label{br:ss:partial}
+The proof of the braid theorem has two parts: the local statement (L), which is Theorem L, and the
+coverage statement (C) that $F(g)\le C/(d(d-1))$ for every reduced $g\in\Q([d])$, with $C$
+absolute. As in the paper, (L) and (C) give $w_2\ge d(d-1)/C$. The paper proves (C) through the reduction to
+reflected neurons. This subsection records direct arguments for special cases of (C). They are
+superseded by the flag-counting theorem but use different tools.
+
+\begin{remark}[stars, and why flag counting alone is linear]\label{br:rem:stars}\status{proved}
+A reduced $g$ lies in $N(U,\rho)$ for every ordering $\rho$ of $[d]\setminus U$ if and only if
+$g(F)=0$ for every $F\supseteq U$, that is, if and only if every quadratic term touches $U$ and
+$\alpha_c=-q(U,c)$ for $c\notin U$; equivalently
+$g=g_U-\sum_{b\in U}(1-s_b)\sum_{c\notin U}q_{bc}s_c$, where $g_U$ collects the terms inside $U$, and
+$\Lov g=\Lov g_U-\sum_{b\in U,\,c\notin U}q_{bc}\sigma(x_c-x_b)$. A star at $b$ lies in $N(U,\rho)$
+for every $U\ni b$ and every $\rho$; its content at $U$ is $-\widehat{\psi_+}(U\setminus b)$, the top
+coefficient of a linear threshold function on $|U|-1$ elements, which is generically nonzero; and it
+is mixed once three of its weights have suitable signs (with two weights, $m_{ac}-m_{bc}$, it is
+conforming). So one star survives on a fraction $|U|/d$ of all flags, and counting flags without
+excluding stars cannot give more than $w_2\gtrsim d$. This is why stars belong to the cheap class.
+\end{remark}
+
+\begin{lemma}[flag validity is a random order]\label{br:lem:labels}\status{proved}
+Let $g\in\Q([d])$ be reduced, $U\subseteq[d]$, $W=[d]\setminus U$, and
+$\beta^U_c=\alpha_c+q(U,c)$ for $c\in W$. An ordering $\rho$ of $W$ satisfies $g(F_j)=0$ for
+$0\le j<|W|$ if and only if $g(U)=0$ and $\rho$ is a valid order of $(\Gamma_g[W],\beta^U)$. Hence
+$\Pr(V_g\mid U)=[g(U)=0]\,\varphi_{\beta^U}(\Gamma_g[W])$.
+\end{lemma}
+\begin{proof}
+With $c=\rho_j$ we have $g(F_j)-g(F_{j-1})=\alpha_c+q(c,F_{j-1})=\beta^U_c+q(c,\{\rho_1,\dots,\rho_{j-1}\})$,
+and only neighbours of $c$ in $\Gamma_g[W]$ contribute to the last sum, which is therefore
+$q(c,\mathrm{Pred}(c))$. The condition $g(F_j)=0$ for $j<|W|$, together with $g(F_{|W|})=g([d])=0$,
+says that $g(U)=0$ and that all $|W|$ increments vanish. Given $U$, $\rho$ is uniform.
+\end{proof}
+(The structure lemma of the paper reads the reversed order instead; the two descriptions are
+related by the reversal symmetry of Proposition~\ref{br:prop:basic}(c).)
+
+To estimate $\varphi_\beta$ we realise a uniform order by independent uniform labels
+$\lambda_v\in[0,1]$, ordering by increasing label. As $\lambda_v$ moves inside a gap of the labels of
+$N(v)$, the set $\mathrm{Pred}(v)$ does not change; crossing the label of a neighbour $c$ changes
+$q(v,\mathrm{Pred}(v))$ by $q_{vc}\ne0$.
+
+\begin{lemma}[independent vertices]\label{br:lem:indep}\status{proved}
+Let $K$ be a weighted graph, $\beta$ arbitrary, and $I\subseteq V(K)$ a set of non-isolated vertices
+pairwise at distance at least $3$. Then $\varphi_\beta(K)\le(2/3)^{|I|}$. In particular
+$\varphi_\beta(K)\le\frac23$ whenever $K$ has an edge.
+\end{lemma}
+\begin{proof}
+For $c\in I$ let $A_c$ be the event that $\beta_c+q(c,\mathrm{Pred}(c))=0$. It depends only on the
+labels of $\{c\}\cup N(c)$, and these sets are pairwise disjoint, so the $A_c$ are independent. Fix
+$c$ with $D=\deg c\ge1$. The labels of $N(c)$ cut $[0,1]$ into $D+1$ gaps; $A_c$ holds on a union of
+gaps that contains no two adjacent ones, hence on at most $\lceil(D+1)/2\rceil$ gaps. Which gaps
+these are depends only on the relative order of the labels of $N(c)$, while the $D+1$ gap lengths
+are exchangeable and independent of that order. So
+$\Pr(A_c)\le\lceil(D+1)/2\rceil/(D+1)\le\frac23$.
+\end{proof}
+
+\begin{lemma}[hub lemma]\label{br:lem:H}\status{proved}
+Let $K$ be a weighted graph, $\beta$ arbitrary, $h$ a vertex, $X\subseteq V(K)\setminus\{h\}$, and
+$L\subseteq N(h)\setminus X$ such that the sets $\{c\}\cup(N(c)\setminus(X\cup\{h\}))$, $c\in L$, are
+pairwise disjoint. Then, for every fixed value of the labels $\lambda_X$,
+$\Pr(\text{the order is valid}\mid\lambda_X)\le2/|L|$. In particular $\varphi_\beta(K)\le2/|L|$ for
+every independent $L\subseteq N(h)$, so $\varphi_\beta(K)\le2/\alpha(K[N(h)])$.
+\end{lemma}
+\begin{proof}
+For $c\in L$, given $\lambda_c$ and the labels of $N(c)\setminus\{h\}$, the condition at $c$ can hold
+with $h\notin\mathrm{Pred}(c)$ or with $h\in\mathrm{Pred}(c)$, but not both, since $q_{ch}\ne0$.
+Accordingly $c$ \emph{requires} $h$ absent, requires $h$ present, or fails in any case; write
+$r_c\in\{\mathrm A,\mathrm P,\emptyset\}$. Given $\lambda_X$, $r_c$ is a function of $\lambda_c$ and
+the labels of $N(c)\setminus(X\cup\{h\})$, so the pairs $(\lambda_c,r_c)$, $c\in L$, are independent,
+and independent of $\lambda_h$. Given $\lambda_h=t$, the vertex $c$ fails if $\lambda_c<t$ and
+$r_c\ne\mathrm A$, or $\lambda_c>t$ and $r_c\ne\mathrm P$; let $x_c(t)$ be the probability of this.
+Then the conditional probability of validity is at most
+$\int_0^1\prod_c(1-x_c(t))\,dt\le\int_0^1e^{-\Xi(t)}dt$ with $\Xi=\sum_cx_c$. For $t<t'$, every value
+$\lambda_c\in(t,t')$ is counted in $x_c(t)$ or in $x_c(t')$, because $r_c$ cannot be both
+$\mathrm A$ and $\mathrm P$; so $\Xi(t)+\Xi(t')\ge|L|\,|t-t'|$. Hence the set $\{\Xi\le\kappa\}$ has
+diameter, and so measure, at most $2\kappa/|L|$, and
+$\int_0^1e^{-\Xi}=\int_0^\infty e^{-\kappa}\,|\{\Xi\le\kappa\}|\,d\kappa\le2/|L|$. For the last claim
+take $X=V(K)\setminus(L\cup\{h\})$.
+\end{proof}
+
+\begin{proposition}[bounded degree]\label{br:prop:C1}\status{proved}
+There is an absolute $C$ such that $F(g)\le C(1+\Delta)^4/(d(d-1))$ for every reduced $g\in\Q([d])$
+whose graph $\Gamma_g$ has maximum degree at most $\Delta$.
+\end{proposition}
+\begin{proof}
+On $V_g\cap Q_g$ we have $q|_U\ne0$, since otherwise $g|_{2^U}$ is additive with $g(U)=0$, i.e.\
+linear. Let $M$ be the set of non-isolated vertices of $\Gamma_g$ and $m=|M|$. Then $|U\cap M|\ge2$,
+which has probability at most $\binom m2\cdot20/(d(d-1))\le10m^2/(d(d-1))$. Given $U$, the graph
+$\Gamma_g[W]$ has at least $m-5-5\Delta$ non-isolated vertices. A greedy choice of vertices pairwise
+at distance at least $3$ among them excludes at most $\Delta^2$ further vertices per choice, so it
+yields such a set $I$ with $|I|\ge(m-5-5\Delta)/(1+\Delta^2)$. By Lemmas~\ref{br:lem:labels}
+and~\ref{br:lem:indep}, $\Pr(V_g\mid U)\le(2/3)^{|I|}$. Hence
+$F(g)\le10m^2(2/3)^{(m-5-5\Delta)_+/(1+\Delta^2)}/(d(d-1))$, and maximizing over $m$ gives
+$C(1+\Delta)^4/(d(d-1))$.
+\end{proof}
+Variants of the same argument give $C(1+\Delta)^4/(d(d-1))$ on the event that all vertices of degree
+larger than $\Delta$ lie in $U$, and $C(1+\Delta)^6/(d(d-1))$ when $\Gamma_g$ is a star plus a graph
+of maximum degree $\Delta$; we omit these proofs, since the statements are superseded by the
+flag-counting theorem.
+
+The next two statements work with the flag as a permutation $\tau$ and use, for $x\in P_s$, the
+quantity $\mu_x(s)=\alpha_x+q(x,P_s\setminus x)$. If $V_g$ holds, then
+$g(P_s\setminus x)=-\mu_x(s)$.
+
+\begin{lemma}[relocation]\label{br:lem:reloc}\status{proved}
+Let $\tau$ satisfy $V_g$, let $x=\tau_p$, and let $p<p'\le d$. Let $\tau'$ be obtained by moving $x$
+to position $p'$ (the entries $\tau_{p+1},\dots,\tau_{p'}$ move down by one). Then $\tau'$ satisfies
+$V_g$ if and only if $\mu_x(s)=0$ for all $s$ with $\max\{p,5\}<s\le p'$. If $p'\ge6$ and
+$\mu_x(p')\ne0$, then the largest $s\ge5$ with $g(P_s(\tau'))\ne0$ is $s=p'-1$; so $p'$ and
+$x=\tau'_{p'}$ can be read off $\tau'$. The same holds if $\tau$ only satisfies $g(P_s(\tau))=0$
+for $s\ge p'$, i.e.\ if $\tau$ fails $V_g$ only at levels below $p'$.
+\end{lemma}
+\begin{proof}
+$P_s(\tau')=P_s(\tau)$ for $s<p$ and for $s\ge p'$, and $P_s(\tau')=P_{s+1}(\tau)\setminus x$ for
+$p\le s<p'$. In the latter range $g(P_s(\tau'))=g(P_{s+1}(\tau))-\mu_x(s+1)$, which equals
+$-\mu_x(s+1)$ whenever $g(P_{s+1}(\tau))=0$.
+\end{proof}
+
+\begin{proposition}[double switching]\label{br:prop:double}\status{proved}
+Let $0<c\le1$ with $cd>1$. Call $x\in U$ \emph{loud} if
+$N_x=\#\{s\in[6,d]:\mu_x(s)\ne0\}\ge cd$. Then
+\[
+\Pr\bigl(V_g\cap\{U\text{ contains two loud elements}\}\bigr)\le\frac{20}{c^2d^2-cd}.
+\]
+\end{proposition}
+\begin{proof}
+All events here depend only on the flag $(U,\rho)$, so we count flags; a relocation as in
+Lemma~\ref{br:lem:reloc} of an element of $U$ to a position $p\ge6$ removes it from $U$, moves the
+first element of $\rho$ into $U$, and inserts the element into $\rho$ at position $p$. Let $\mathcal A$
+be the set of flags in the event, and for each choose two loud $x,y\in U$ by a fixed rule. For
+distinct positions $p_x,p_y\in[6,d]$ with $\mu_x(p_x)\ne0$ and $\mu_y(p_y)\ne0$ (computed in the
+original flag $\tau$), label the pairs $(x,p_x),(y,p_y)$ as $(e_1,p_1),(e_2,p_2)$ with $p_1<p_2$. Let
+$\tau_1$ be obtained from $\tau$ by relocating $e_1$ to position $p_1$, and let $\Theta(\tau,p_x,p_y)$
+be obtained from $\tau_1$ by relocating $e_2$, which is still in the first five positions, to position
+$p_2$. Since $N_x,N_y\ge cd$, each $\tau\in\mathcal A$ has at least $N_x(N_y-1)\ge cd(cd-1)$ such pairs.
+
+By Lemma~\ref{br:lem:reloc}, $g(P_s(\tau_1))=0$ for $s\ge p_1$ and $g(P_{p_1-1}(\tau_1))=-\mu_{e_1}(p_1)\ne0$.
+Since $P_{p_2}(\tau_1)=P_{p_2}(\tau)$, the value $\mu_{e_2}(p_2)$ is the same in $\tau_1$ as in $\tau$, so
+the last statement of Lemma~\ref{br:lem:reloc}, applied to $\tau_1$, shows that the largest failing
+level of $\Theta(\tau,p_x,p_y)$ is $p_2-1$. This identifies $p_2$ and $e_2$. To recover $\tau_1$, move
+$e_2$ back into the $5$-set and move one of the five current elements of the $5$-set to the front of
+$\rho$: at most $5$ choices. The largest failing level of $\tau_1$ is $p_1-1$, which identifies $p_1$ and
+$e_1$; to recover $\tau$, move $e_1$ back and move to the front of $\rho$ one of the elements of the
+$5$-set of $\tau_1$ other than $e_2$: at most $4$ choices. So every flag has at most $20$ preimages
+$(\tau,p_x,p_y)$ under $\Theta$, and $|\mathcal A|\,(c^2d^2-cd)\le20\cdot\#\{\text{flags}\}$.
+\end{proof}
+
+\begin{proposition}[deficit bound]\label{br:prop:T2}\status{proved}
+For every $h\ge0$,
+$\Pr\bigl(V_g\cap\{\sum_{s\text{ bad}}1/s\le h\}\bigr)\le20e^{3h}/(d(d-1))$.
+\end{proposition}
+\begin{proof}
+The top-down chain rule holds for every event $E$ determined by the chain $P_d\supset\dots\supset P_5$,
+with the same proof: a sequence of removals through unblocked elements has probability
+$\prod_s1/s$ under $\tau$ and $\prod_s1/(s-b(P_s))$ under the tilted chain. On the event in question
+the weight is at most $\prod_{s\text{ good}}(1-2/s)=\frac{20}{d(d-1)}\prod_{s\text{ bad}}\frac s{s-2}$,
+and $s/(s-2)\le e^{2/(s-2)}\le e^{3/s}$ for $s\ge6$.
+\end{proof}
+
+\begin{remark}[quiet defects]\label{br:rem:quiet}\status{proved}
+Double switching is the special case of the deficit bound in which two elements of $U$ are loud at
+most levels. Neither statement alone gives (C). Take
+$g=(1-s_b)\psi+\gamma(s_b-s_e-s_f+s_es_f)$ with $\psi=\sum_{c\ne b}w_cs_c$, $\gamma\ne0$, and
+generic weights. If $b,e\in U$ and $f\notin U$, then $\beta^U\equiv0$ on $W$, $\Gamma_g[W]$ has no
+edges and $g(U)=0$, so $V_g$ holds, and $g(U\setminus e)=\gamma\ne0$, so $g|_{2^U}$ is not a star; it is
+generically not cheap. Thus $F(g)\asymp20/d^2$, as (C) allows. But $\mu_e(s)=-\gamma[f\notin P_s]$,
+so $e$ is quiet whenever the compensator $f$ comes early, and such flags have only one loud element.
+In the paper this case is handled by the reduction to reflected neurons: $g$ is reflected at the top
+level ($B([d])=\{b\}$ for generic weights), and for these $U$ the structure lemma gives
+$\Pr(V_g\mid U)=1$ directly.
+\end{remark}
+
+\subsection{Tools for random orders}\label{br:ss:tools}
+Throughout, $K$ is a finite weighted graph with $k$ vertices and $\beta\colon V(K)\to\R$ is arbitrary
+unless stated otherwise. For $v\in V(K)$ put $\beta^{(v)}=\beta+q(\cdot,v)$ on $N(v)$ and
+$\beta^{(v)}=\beta$ elsewhere.
+
+\begin{proposition}\label{br:prop:basic}\status{proved}
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Window lemma.} Fix the labels of all vertices other than $v$. The set of $\lambda_v$ for
+  which the order is valid is empty or exactly one gap of $\{\lambda_c:c\in N(v)\}$.
+\item \emph{Orientation form.} Validity depends only on the acyclic orientation the order induces,
+  so $\varphi_\beta(K)=\sum_Oe(O)/k!$ over the valid acyclic orientations $O$, where $e(O)$ is the
+  number of linear extensions. Reversing a single edge of a valid orientation makes it invalid.
+\item \emph{Reversal symmetry.} $\varphi_\beta(K)=\varphi_{\tilde\beta}(K)$ with $\tilde\beta=-\delta$.
+  This exchanges the roles of $u(K)$ and $w(K)$.
+\item \emph{Two recursions.}
+  $\varphi_\beta(K)=\frac1k\sum_{v:\,\delta_v=0}\varphi_\beta(K-v)$ (backward: $\beta$ is kept), and
+  $\varphi_\beta(K)=\frac1k\sum_{v:\,\beta_v=0}\varphi_{\beta^{(v)}}(K-v)$ (forward: every $\delta$, and
+  hence every balance status, is kept).
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(a) Inside a gap, $\mathrm{Pred}(v)$ is unchanged and $v$ enters or leaves no neighbour's
+$\mathrm{Pred}$. Crossing the label of a neighbour $c$ toggles $v\in\mathrm{Pred}(c)$, which changes
+$q(c,\mathrm{Pred}(c))$ by $q_{cv}\ne0$; so at most one gap can be valid.
+(b) The sets $\mathrm{Pred}(v)$ are determined by the orientation. Reversing the edge $cv$ changes
+$q(c,\mathrm{Pred}(c))$ by $\pm q_{cv}\ne0$.
+(c) Reversing the order replaces $\mathrm{Pred}(v)$ by $N(v)\setminus\mathrm{Pred}(v)$, and
+$\beta_v+q(v,\mathrm{Pred}(v))=0$ becomes $-\delta_v+q(v,N(v)\setminus\mathrm{Pred}(v))=0$. The new
+$\tilde\delta_v=-\delta_v+q(v,N(v))=-\beta_v$, so $v$ is balanced for $\tilde\beta$ if and only if
+$\beta_v=0$.
+(d) Condition on the last vertex $v$: its condition reads $\delta_v=0$, and it lies in no
+$\mathrm{Pred}$ set. Condition on the first vertex $v$: its condition reads $\beta_v=0$, and each
+neighbour $c$ then has $v\in\mathrm{Pred}(c)$, which is accounted for by $\beta^{(v)}$; the new
+$\delta_c=\beta_c+q_{cv}+q(c,N(c)\setminus v)$ is the old one.
+\end{proof}
+
+\begin{lemma}[several hubs]\label{br:lem:Gprime}\status{proved}
+Let $Z\subseteq V(K)$. For $z\in Z$ let $P_z$ be the set of neighbours $c\notin Z$ of $z$ whose only
+neighbour in $Z$ is $z$, and $p_z=|P_z|$. Then
+$\varphi_\beta(K)\le\prod_{z\in Z}H_{p_z+1}/(p_z+1)$, where $H_n=\sum_{i\le n}1/i$. The labels of a
+set disjoint from $Z\cup\bigcup_zP_z$ may also be fixed.
+\end{lemma}
+\begin{proof}
+Fix all labels outside $Z$. Each $c\in P_z$ then allows only one side of $\lambda_c$ for $\lambda_z$
+(as in the proof of Lemma~\ref{br:lem:H}), so the admissible $\lambda_z$ lie in one gap of
+$\{\lambda_c:c\in P_z\}$. The $\lambda_z$ are independent, so the conditional probability is at
+most the product of the largest gaps; these are functions of disjoint sets of labels, hence
+independent. The expected largest spacing of $p$ independent uniform points in $[0,1]$ is
+$H_{p+1}/(p+1)$.
+\end{proof}
+
+\begin{lemma}[shared neighbourhood]\label{br:lem:S}\status{proved}
+Let $c_1,\dots,c_M$ be pairwise non-adjacent vertices with $N(c_i)=N$ for all $i$, where $|N|=k\ge1$.
+Then $\varphi_\beta(K)\le A_k\lceil k/2\rceil!\,M^{-\lceil k/2\rceil}$, with $A_k$ depending only on
+$k$. More generally, for pairwise non-adjacent $c_i$ with $N(c_i)\subseteq X$,
+$\Pr(\text{valid}\mid\lambda_X)\le\exp(-\sum_im_i(\lambda_X))$, with $m_i$ as below.
+\end{lemma}
+\begin{proof}
+Fix all labels other than those of the $c_i$. The labels of $N$ cut $[0,1]$ into $k+1$ windows; the
+condition at $c_i$ depends only on the window of $\lambda_{c_i}$, and adjacent windows are never both
+valid. So the invalid windows of $c_i$ form a vertex cover of the path on the $k+1$ windows, and
+$c_i$ fails with probability at least $m(\lambda_N)$, the least total length of such a cover. The
+$c_i$ are independent given $\lambda_N$, so the probability is at most
+$\E(1-m)^M\le\E e^{-Mm}$. A vertex cover of the path uses at least $j=\lceil k/2\rceil$ windows, and a
+sum of $j$ of the $k+1$ spacings has the $\mathrm{Beta}(j,k+1-j)$ distribution; so
+$\Pr(m<t)\le A_kt^j$, and
+$\E e^{-Mm}=\int_0^\infty Me^{-Mt}\Pr(m<t)\,dt\le A_kj!\,M^{-j}$.
+\end{proof}
+For $k=1$ this is the star bound $O(1/M)$, which is sharp. For $k=2$ it gives $O(1/M)$ for
+complete bipartite cores $K_{2,M}$, which Lemma~\ref{br:lem:Gprime} cannot see; for the balanced
+weights of Example~\ref{br:ex:k2m} the true order is $M^{-3/2}$.
+
+\begin{lemma}[forest lemma]\label{br:lem:F}\status{proved}
+Let $L$ be an independent set of vertices and $X$ a set of vertices disjoint from $L$ such that
+every $c\in L$ has $N(c)\subseteq X$ and $|N(c)|\in\{1,2\}$. Form a multigraph on $X\cup\{\partial\}$:
+each $c\in L$ with $N(c)=\{u,v\}$ gives an edge $uv$, and each $c\in L$ with $N(c)=\{u\}$ gives an edge
+$u\partial$. Then for every forest $\cF$ in the underlying simple graph,
+$\varphi_\beta(K)\le\prod_{e\in\cF}2/(m_e+1)$, where $m_e$ is the multiplicity of $e$.
+\end{lemma}
+\begin{proof}
+Give $\partial$ the fixed label $0$, and ignore the conditions at all vertices outside $L$. Given
+the labels of $X$, the conditions at distinct $c\in L$ are independent. For $c$ on the edge $uv$,
+the labels $\lambda_u,\lambda_v$ cut $[0,1]$ into three windows; the outer two have total length
+$1-D$ and the middle one length $D$, where $D=|\lambda_u-\lambda_v|$, and adjacent windows are not
+both valid. So $c$ is valid with probability at most $\max\{D,1-D\}=1-t_{uv}$, where
+$t_{uv}=\min\{D,1-D\}$ is the circular distance between $\lambda_u$ and $\lambda_v$. Root each tree
+of $\cF$ (at $\partial$ if it contains $\partial$) and reveal labels from the root: the circular
+distance from a vertex to its parent is uniform on $[0,\frac12]$ and independent of everything
+revealed before. Integrating from the leaves, each edge contributes at most
+$2\int_0^{1/2}(1-t)^{m_e}dt\le2/(m_e+1)$.
+\end{proof}
+
+\begin{example}[$K_{2,M}$]\label{br:ex:k2m}\status{proved}
+Let $M$ be even, let $h_1,h_2$ be non-adjacent hubs, and let the leaves $c_1,\dots,c_M$ have
+$q_{c_ih_1}=\varepsilon_i$, $q_{c_ih_2}=-\varepsilon_i$ with $\varepsilon_i\in\{\pm1\}$ and
+$\sum_i\varepsilon_i=0$, and $\beta\equiv0$. Every vertex is balanced. A leaf is valid if and only if
+it precedes both hubs or follows both, so the hubs are adjacent in a valid order; and the hubs are
+valid if and only if the set $J$ of leaves before them has $\sum_J\varepsilon_i=0$. Hence
+\[
+\varphi(K_{2,M})=\frac2{M+2}\cdot\frac1{M+1}\sum_{j=0}^Mz_j,\qquad
+z_j=\Pr\Bigl(\textstyle\sum_{i\in J}\varepsilon_i=0\Bigr)\ \text{for a uniform $j$-subset }J,
+\]
+so $z_j=\binom{M/2}{j/2}^2/\binom Mj$ for even $j$ and $z_j=0$ for odd $j$. By the local limit theorem
+for the hypergeometric distribution, $z_j\approx2/\sqrt{2\pi j(M-j)/M}$ for even $j$, so
+$\sum_jz_j\approx\sqrt{\pi M/2}$ and $\varphi(K_{2,M})\sim\sqrt{2\pi}\,M^{-3/2}$. Numerically
+$M^{3/2}\varphi$ increases from $1.42$ at $M=4$ to $2.48$ at $M=256$ (exact computation, not
+archived). In particular $e\cdot\varphi\to0$ here, although $e\cdot\varphi=\frac43$ for $M=2$
+(the balanced $4$-cycle).
+\end{example}
+
+\subsection{Potential functions}\label{br:ss:potential}
+The random-order theorem is the source of the quadratic exponent in the braid theorem. Any bound
+of the form $\varphi\le A(1+e)^{-\theta}$ gives a lower bound $d^{2\theta}$ by the same hub argument.
+
+\begin{theorem}[hub theorem, general form]\label{br:thm:hub}\status{proved}
+Let $0<\theta\le1$ and $A\ge1$, and suppose that $\varphi_\beta(K)\le A(1+e(K))^{-\theta}$ for every
+finite weighted graph $K$ and every $\beta$ that vanishes off at most one vertex. Then there is
+$C=C(A)$ such that $F(g)\le C\,d^{2-2\theta}/(d(d-1))$ for every $d\ge6$ and every reduced
+$g\in\Q([d])$. Consequently every braid network that computes $\MAX_d$, $d\ge6$, on an open set
+containing a point of the diagonal has $w_2\ge d(d-1)/(C\,d^{2-2\theta})\ge d^{2\theta}/(2C)$.
+\end{theorem}
+\begin{proof}
+\emph{Reflected neurons.} Let $h$ be reflected on $E$, $|E|=m\ge6$, with $\Gamma=\Gamma_h$ having $e$
+edges, and let $U$ be the first five elements of a uniform order of $E$ and $W=E\setminus U$. By the
+structure lemma, $\Pr(V_h\mid U)=\varphi_\beta(\Gamma[W])$ with $\beta$ vanishing off $y$; and on
+$V_h$, $Q_h$ requires an edge inside $U$. A fixed pair lies in $U$ with probability $20/(m(m-1))$.
+Let $\mathcal H=\{v:\deg v\ge e/10\}$, so $|\mathcal H|\le20$.
+\begin{itemize}[leftmargin=*]
+\item $|U\cap\mathcal H|\ge2$: probability at most $\binom{20}2\cdot20/(m(m-1))=3800/(m(m-1))$.
+\item $U\cap\mathcal H=\emptyset$: then $e(\Gamma[W])\ge e/2$, so
+  $\varphi\le A(1+e/2)^{-\theta}\le2Ae^{-\theta}$, while an edge lies in $U$ with probability at most
+  $20e/(m(m-1))$. Since $e\le m^2/2$, the contribution is at most
+  $40Ae^{1-\theta}/(m(m-1))\le40A\,m^{2-2\theta}/(m(m-1))$.
+\item $U\cap\mathcal H=\{h_0\}$: let $\Gamma'=\Gamma-h_0$ with $e'$ edges, $M'$ its set of
+  non-isolated vertices, $m'=|M'|$, and $\mathcal H'=\{v:\deg_{\Gamma'}v\ge e'/10\}$
+  ($\mathcal H'=\emptyset$ if $e'=0$). By part (c) of the structure lemma, $Q_h$ requires
+  $U\setminus h_0$ to meet $M'\cup\{y\}$. If $e'=0$, then $M'=\emptyset$ and this has probability
+  at most $20/(m(m-1))$. If $U\setminus h_0$ meets $\mathcal H'$: probability at most
+  $400/(m(m-1))$. Otherwise $e(\Gamma[W])\ge\frac6{10}e'\ge m'/4$ (as $2e'\ge m'$), so
+  $\varphi\le A(1+m'/4)^{-\theta}\le4A(1+m')^{-\theta}$, while
+  $\Pr(h_0\in U,\ U\setminus h_0\text{ meets }M'\cup\{y\})\le20(m'+1)/(m(m-1))$. The contribution is at
+  most $80A(m'+1)^{1-\theta}/(m(m-1))\le80A\,m^{2-2\theta}/(m(m-1))$. Summing over the at most $20$
+  choices of $h_0$ multiplies this case by $20$.
+\end{itemize}
+So $F(h)\le C_1m^{2-2\theta}/(m(m-1))$ with $C_1=3800+20(20+400)+(40+20\cdot80)A=12200+1640A$,
+using $m^{2-2\theta}\ge1$.
+
+\emph{All neurons.} Let $T$ be the largest bad level on the tilted chain of $g$. As in the proof of
+the reduction theorem of the paper, on $\{T=m\}$ the levels above $m$ are good and contribute a
+weight at most $\prod_{s=m+1}^d(1-2/s)=m(m-1)/(d(d-1))$, and the rest contributes $F$ of a reflected
+neuron on $m$ elements; without bad levels the weight is at most $20/(d(d-1))$. Hence
+$F(g)\le\sum_m\Pr_{\mathrm{tilt}}(T=m)\,C_1m^{2-2\theta}/(d(d-1))+20/(d(d-1))\le(C_1+20)\,d^{2-2\theta}/(d(d-1))$.
+The bound on $w_2$ follows from $\sum_kF(g_k)\ge1$.
+\end{proof}
+
+\begin{remark}[variants]\label{br:rem:hubvariants}\status{proved}
+(i) It suffices to know $\varphi_\beta(K)\le A_0e(K)^{-\theta}$ for \emph{connected} $K$ with an edge:
+by Lemma~\ref{br:lem:indep} each component with an edge has $\varphi\le\frac23$, and if
+$K_1,\dots,K_r$ are the components with edges and $e_1$ is the largest edge count, then
+$\prod_i\varphi(K_i)\le A_0(e/r)^{-\theta}(2/3)^{r-1}\le\frac43A_0e^{-\theta}$, since
+$r(2/3)^{r-1}\le\frac43$. (ii) The same proof shows that $\varphi\le A\,\Lambda(e)/e$ with $\Lambda$
+increasing gives $F(g)\le C\Lambda(d^2)/d^2$ and hence $w_2\ge cd^2/\Lambda(d^2)$. (iii) The
+random-order theorem gives the hypothesis with $\theta=1$ and $A=3$, which is the braid theorem of
+the paper up to constants.
+\end{remark}
+
+The potential $\prod_C(1+(e(C)+u(C))/2)^{-\theta}$ without the pendant term $\ell$ already gives a
+superlinear bound, by a one-step peeling argument, but only with exponent $\frac34$.
+
+\begin{theorem}[Theorem $\Psi$]\label{br:thm:psi34}\status{proved}
+Let $K$ be a finite weighted graph and let $\beta$ vanish off at most one vertex $y$. Then
+\[
+\varphi_\beta(K)\le\prod_C\Bigl(1+\frac{e(C)+u(C)}2\Bigr)^{-3/4}\le\Bigl(1+\frac{e(K)}2\Bigr)^{-3/4},
+\]
+the product running over the components $C$ of $K$.
+\end{theorem}
+\begin{proof}
+Put $\theta=\frac34$, $x_C=e(C)+u(C)$, $\psi(C)=(1+x_C/2)^{-\theta}$ and $\psi(S)=\prod_C\psi(C)$
+for a graph $S$; the second inequality follows from $\prod_i(1+x_i/2)\ge1+\sum_ix_i/2$.
+\begin{enumerate}[leftmargin=*]
+\item \emph{Induction.} The backward recursion of Proposition~\ref{br:prop:basic}(d) keeps $\beta$,
+  so $\beta$ vanishes off at most one vertex throughout, and $\varphi(\emptyset)=\psi(\emptyset)=1$.
+  By induction on the number of vertices it suffices to prove
+  \begin{equation}\label{br:eq:LI}
+  \textstyle\sum_{v\text{ balanced in }S}\psi(S-v)\le|S|\,\psi(S).
+  \end{equation}
+  Both sides split over components, so it suffices to treat connected $K$; an isolated vertex is
+  trivial. So let $K$ be connected with $k\ge2$ vertices, let $B$ and $\mathcal U$ be its sets of
+  balanced and unbalanced vertices, $u=|\mathcal U|$, $X=e(K)+u(K)$, $X_v=e(K-v)+u(K-v)$ and
+  $s_v=X-X_v$.
+\item \emph{Merging and Bernoulli.} By $\prod_i(1+x_i/2)\ge1+\sum_ix_i/2$, $\psi(K-v)\le(1+X_v/2)^{-\theta}$.
+  Since $k=|B|+u$, it suffices that $\sum_{v\in B}((2+X)/(2+X_v))^\theta\le|B|+u$. By Bernoulli's
+  inequality $(1+t)^\theta\le1+\theta t$ with $t=s_v/(2+X_v)$, it suffices that
+  \[
+  \theta R\le u,\qquad R=\sum_{v\in B}\frac{s_v}{2+X_v}.
+  \]
+\item \emph{Bookkeeping.} Removing a balanced $v$ makes every balanced neighbour $x$ unbalanced,
+  since $\delta_x(K-v)=-q_{xv}\ne0$, and leaves non-neighbours unchanged. An unbalanced neighbour
+  $w$ becomes balanced exactly when $v$ \emph{fixes} it. So
+  $s_v=\sum_{w\in N(v)\cap\mathcal U}c_{vw}$ with $c_{vw}=2$ if $v$ fixes $w$ and $c_{vw}=1$
+  otherwise, and $R=\sum_{w\in\mathcal U}R_w$ with $R_w=\sum_{v\in N(w)\cap B}c_{vw}/(2+X_v)$.
+\item \emph{Per-vertex count.} Fix $w\in\mathcal U$ with $r=\deg w$ and $v\in N(w)\cap B$. The
+  following objects of $K-v$ are distinct: the $r-1$ edges at $w$; the vertex $w$, which is
+  unbalanced in $K-v$ unless $v$ fixes $w$; and, for each $x\in N(w)\setminus\{v,y\}$, either $x$
+  itself if it is unbalanced in $K-v$, or else an edge $xz$ with $z\notin\{v,w\}$. Such an edge
+  exists because $\beta_x=0$ and $q(x,N(x)\setminus v)=0$ with $q_{xw}\ne0$, and it is shared by at
+  most two such $x$. Hence $X_v\ge(r-1)+[v\text{ does not fix }w]+(r-2)/2$. If $F\le r$ of the
+  balanced neighbours of $w$ fix it, then
+  \[
+  R_w\le F\cdot\frac2{2+(3r-4)/2}+(r-F)\cdot\frac1{2+(3r-2)/2}\le\frac{4F}{3r}+\frac{2(r-F)}{3r}
+  =\frac{2r+2F}{3r}\le\frac43.
+  \]
+  So $R\le\frac43u$ and $\theta R\le u$.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}\label{br:cor:d32}\status{proved}
+Every braid network that computes $\MAX_d$ on an open set containing a point of the diagonal has
+$w_2\ge c\,d^{3/2}$ for an absolute $c>0$.
+\end{corollary}
+\begin{proof}
+Theorem~\ref{br:thm:psi34} gives $\varphi\le(1+e/2)^{-3/4}\le2^{3/4}(1+e)^{-3/4}$; apply
+Theorem~\ref{br:thm:hub} with $\theta=\frac34$.
+\end{proof}
+
+The exponent $\frac34$ is the limit of one-step peeling with potentials of this type, because of
+the following graphs.
+
+\begin{definition}[windmills]\label{br:def:windmill}
+Let $F\ge4$ be even. The \emph{windmill} $\cW_F$ has a hub $w$, vertices $v_1,\dots,v_F$ with
+$q_{wv_i}=1$, edges $v_{2i-1}v_{2i}$ of weight $-1$, and a compensator $z,a,b$ with
+$q_{wz}=-\frac{F-1}2$, $q_{wa}=q_{wb}=-\frac{F-1}4$ and $q_{za}=q_{zb}=\frac{F-1}4$; here
+$\beta\equiv0$. The windmill $\cW'_F$ \emph{with exceptional hub} has a hub $y$ and the vertices
+$v_i$ and edges as before, no compensator, and $\beta_y=1-F$, $\beta=0$ elsewhere.
+\end{definition}
+
+In both, every vertex except the hub is balanced, the hub has $\delta=1$, and every $v_i$
+\emph{fixes} the hub: removing $v_i$ makes the hub balanced and the partner of $v_i$ unbalanced. The
+graph $\cW_F$ has $e=\frac32F+5$ edges and $u=1$, and $\cW'_F$ has $e=\frac32F$ and $u=1$.
+Moreover $\varphi(\cW'_F)=0$: the hub needs exactly $F-1$ of the $v_i$ before it, and then a pair
+$v_{2i-1},v_{2i}$ that precedes the hub fails at its later member. Also $\varphi(\cW_F)=0$ (exact
+computation, not archived).
+
+\begin{proposition}[the limit of one-step peeling]\label{br:prop:windmill}\status{proved}
+Let $a>0$, $\gamma\ge0$ and $\theta>\frac34$, and put
+$\psi(S)=\prod_C(1+(e(C)+\gamma u(C))/a)^{-\theta}$. Then the one-step inequality \eqref{br:eq:LI}
+fails for $\cW_F$ for all sufficiently large even $F$. In particular no potential of the form
+$\prod_CA/(e(C)+\gamma u(C)+a)$ satisfies \eqref{br:eq:LI} for all graphs.
+\end{proposition}
+\begin{proof}
+$\cW_F$ and every $\cW_F-v$ with $v$ balanced are connected, so $\psi$ is a single factor and
+constants $A$ cancel. Put $X=e+\gamma u=\frac32F+5+\gamma$ and $Y=a+X$. Removing $v_i$ deletes two
+edges, makes the hub balanced and the partner unbalanced, so $X$ drops by exactly $2$, for every
+$\gamma$; and $(1-2/Y)^{-\theta}\ge1+2\theta/Y$. Removing $z$ deletes three edges and makes $a,b$
+unbalanced, so $X$ changes by $-3+2\gamma$; removing $a$ (or $b$) deletes two edges and makes $z$
+unbalanced, so $X$ changes by $-2+\gamma$. Using $(1+t)^{-\theta}\ge1-\theta t$, the left side of
+\eqref{br:eq:LI} divided by $\psi(\cW_F)$ is at least
+\[
+F\Bigl(1+\frac{2\theta}Y\Bigr)+3-\theta\,\frac{(2\gamma-3)+2(\gamma-2)}Y
+=F+3+\theta\,\frac{2F-4\gamma+7}{Y},
+\]
+while the right side is $|\cW_F|=F+4$. As $F\to\infty$, $\theta(2F-4\gamma+7)/Y\to\frac43\theta>1$.
+\end{proof}
+
+For the potential $\prod_C(1+(e(C)+u(C))/2)^{-\theta}$ of Theorem~\ref{br:thm:psi34}, the quantity $R/u$
+of its proof equals $\frac{2F}{3F/2+6}+\frac3{3F/2+7}$ on $\cW_F$ ($0.90$, $1.05$, $1.12$ for
+$F=4,8,12$) and $\frac{2F}{3F/2+1}$ on $\cW'_F$ ($1.14$, $1.23$, $1.26$); both tend to $\frac43$. Each
+step of the proof of Theorem~\ref{br:thm:psi34}, the per-vertex count, Bernoulli's inequality and
+the merging of components, is used near equality there. In checks on about $800$ random,
+balance-rich and windmill graphs with at most $11$ vertices, over every induced subgraph and with
+$\beta\equiv0$ or one exceptional vertex, the per-vertex quantity never exceeded $1.25$ and no
+violation of Theorem~\ref{br:thm:psi34} occurred (exact computation, not archived).
+
+\begin{remark}[the random-order theorem: why $\ell$, equality, and checks]\label{br:rem:psiprime}\status{proved, refereed}
+\emph{Why $\ell$.} Removing a fixer $v_i$ of a windmill leaves its partner as an unbalanced vertex
+of degree $1$. The potential $e+u$ charges it once; $X=e+u+\ell$ charges it twice. In the proof of
+the random-order theorem, with $f_{vw}=1$ if $v$ fixes $w$ and $f_{vw}=0$ otherwise, this makes an
+unbalanced vertex $w$ of degree $2$ contribute $c_{vw}=2f_{vw}$ instead of $1+f_{vw}$, and lowers the
+per-vertex constant from $\frac43$ (Theorem~\ref{br:thm:psi34}) to $1$ (the bound $D_w\le1$ of the
+paper), so exponent $1$ goes through without Bernoulli's inequality. Under the potential $3/(3+X)$ the windmills are far
+from tight: removing a fixer of $\cW'_F$ lowers $X$ by exactly $1$, and the quantity
+$R=\sum_v(X-X_v)/(3+X_v)$ of that proof equals $F/(\frac32F+3)$, e.g.\ $\frac8{15}$ for $F=8$,
+while $u=1$.
+
+\emph{Constants and equality.} For a star $K_{1,D}$ with $\beta\equiv0$ and balanced centre,
+$\varphi=1/(D+1)$ and $X=3D$; so a potential $b/(b+X)$ needs $b\ge3$, and $b=3$ is tight for all
+stars. Equality in the random-order theorem holds for these stars and for a single edge with
+$\beta$ nonzero at one end ($\varphi=\frac12$).
+
+\emph{Independent check.} The proof of the random-order theorem was checked line by line by an
+independent referee, who also verified by exact computation the inequality $\varphi\le\psi$, the
+bookkeeping identity, $R\le u$, the per-vertex bound $D_w\le1$ and the three auxiliary inequalities
+of its proof on: all connected graphs with at most $6$ vertices, edge weights in $\{\pm1,\pm2\}$ and
+$\beta_y\in\{0,\pm1,\pm2,\pm3\}$ with $y$ at every vertex (about $2\cdot10^9$ instances); all connected
+graphs with $7$ vertices and weights $\pm1$, and those with at most $9$ edges and weights in
+$\{\pm1,\pm2\}$; and about $145\,000$ adversarial instances (windmills, pendants at $y$, complete
+bipartite graphs, fans) together with $22\,000$ hill climbs on the per-vertex quantity. There were
+no violations; every maximum ratio equals $1$, and it is attained only at stars (exact computation,
+not archived). Earlier, non-refereed checks had covered every induced subgraph of about $600$
+random, balance-rich and windmill graphs with at most $10$ vertices, and an exact rational check of
+$R\le u$ at the top level on $3015$ graphs with at most $18$ vertices, including windmills up to
+$F=14$, again without violations. The paper version of the whole proof chain of the braid theorem was also refereed
+line by line.
+\end{remark}
+
+The random-order theorem is not sharp for graphs other than stars, and a sharper form appears to
+hold.
+
+\begin{conjecture}[Conjecture $\Phi^+$]\label{br:conj:phiplus}\status{conjecture}
+For every finite weighted graph $K$ and every $\beta\colon V(K)\to\R$,
+\[
+\varphi_\beta(K)\le\prod_C\frac2{e(C)+u(C)+2}.
+\]
+\end{conjecture}
+
+By reversal symmetry the same bound would hold with $w$ in place of $u$. Equality holds for a star
+$K_{1,D}$ with $\beta\equiv0$ and balanced centre ($\varphi=1/(D+1)$), for the path on three vertices with balanced centre
+($\frac13$), for the balanced $4$-cycle ($\frac13$), for a single edge with one balanced end
+($\frac12$), and for an isolated balanced vertex ($1$). Conjecture~$\Phi^+$ would give the
+hypothesis of Theorem~\ref{br:thm:hub} with $\theta=1$, and hence only better constants in the braid
+theorem; the weaker statement $\varphi_\beta(K)\le2/e(K)$ for connected $K$ with an edge and $\beta\equiv0$
+is also open. For comparison, $e\cdot\varphi<1$ for stars, $e\cdot\varphi=\frac43$ for the balanced
+$4$-cycle, and $e\cdot\varphi\approx1.33,1.42,1.37,1.30$ for $K_{2,M}$ with the balanced weights of
+Example~\ref{br:ex:k2m} and $M=2,4,6,8$ (exact computation, not archived).
+
+\begin{remark}[evidence, and why one-step peeling fails]\label{br:rem:phiplus}\status{heuristic}
+An exact subset dynamic programme on about $2100$ graphs with at most $11$ vertices, checking every
+connected induced subgraph, found the maximum of $\varphi\cdot\prod_C(e(C)+u(C)+2)/2$ to be exactly
+$1$. The graphs were random graphs, balance-rich graphs whose weights are sums of alternating closed
+walks, and windmills, each with $\beta\equiv0$, with one exceptional vertex, and with general
+$\beta$ (exact computation, not archived). Random sampling is weak evidence here.
+
+One-step peeling cannot prove Conjecture~$\Phi^+$: its potential is the case $\theta=1$, $\gamma=1$,
+$a=2$ of Proposition~\ref{br:prop:windmill}. The ratio of the two sides of \eqref{br:eq:LI} is
+$1.004$, $1.006$, $1.008$, $1.008$, $1.007$ on $\cW_F$ for $F=8,10,16,20,30$, and
+$F(\frac32F+3)/((\frac32F+1)(F+1))$ on $\cW'_F$, e.g.\ $\frac{36}{35}\approx1.029$ for $F=4$, while
+$\varphi=0$ on both families. The merged form of \eqref{br:eq:LI}, with one fraction for $K-v$, is
+weaker still: it fails for a windmill with a pendant triangle as compensator (ratio $1.005$ at
+$F=12$), where \eqref{br:eq:LI} itself holds because $K-z$ splits (exact computations, not archived).
+So a proof of Conjecture~$\Phi^+$ needs a non-local argument, for instance multi-step or two-sided
+peeling; a deterministic path version, $\prod_jb_j/j\le C\psi(K)$ along every valid peeling, which
+held with $C<3$ in tests; or a stability statement saying that $\varphi\gtrsim1/e$ only for near-stars,
+where Lemma~\ref{br:lem:H} handles hubs, Lemma~\ref{br:lem:indep} handles spread-out graphs, and dense
+cores with shared neighbourhoods, as in $K_{t,M}$, remain the obstacle.
+\end{remark}

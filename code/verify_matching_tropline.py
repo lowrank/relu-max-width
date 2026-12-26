@@ -1,4 +1,4 @@
-"""Exact check of a level-4 identity from notes/superlinear.md, section 16.5: braid stars
+"""Exact check of a level-4 identity from notes/note.tex, Proposition 5.16: braid stars
 produce the "matching" tropical line, whose kinks are not star hyperplanes.
 
     max(0, m_A, m_B) = relu(relu(x1-x0) - relu(x2-x0) - relu(x3-x0))

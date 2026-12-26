@@ -1,4 +1,4 @@
-"""Exact check of the star identity for max_4 (notes/superlinear.md, section 16.3):
+"""Exact check of the star identity for max_4 (notes/note.tex, Section 5.3):
 
     4 max(x_0..x_3) - (x_0+x_1+x_2+x_3)
         = 2/3 * sum_{e != c} relu( sum_{a not in {e,c}} relu(x_a - x_e) - relu(x_c - x_e) )

@@ -1,4 +1,4 @@
-"""Exact proof check for the local statement (L) of notes/superlinear.md, section 10.
+"""Exact proof check for the certificate identity, Proposition 6.9 of paper/main.tex.
 
 For a reduced set function g on [5] and an ordering pi of [5], the chain vector is
 v = (g(S_1), ..., g(S_4)), with S_j the first j elements of pi.  Put

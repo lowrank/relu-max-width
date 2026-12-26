@@ -1,0 +1,676 @@
+% Part 1 of the companion note: the parity argument, its limits, and earlier approaches.
+% Label prefix: par:
+
+\section{The parity argument and its limits}\label{par:sec:limits}
+
+\subsection{Conventions}\label{par:ss:conv}
+Throughout, $\sigma(t)=\max\{t,0\}$, $\MAX_d(x)=\max\{x_1,\dots,x_d\}$,
+$\MIN_d(x)=\min\{x_1,\dots,x_d\}=-\MAX_d(-x)$, and $m_{ij}=\max\{x_i,x_j\}$.
+The space $\RO(\R^n)$ consists of the one-hidden-layer functions
+\[
+\varphi(x)=\alpha+\langle w,x\rangle+\sum_{j=1}^r\beta_j\,\sigma(\langle u_j,x\rangle+b_j),
+\]
+and $\ROh(\R^n)$ is the subspace of those with $\alpha=0$ and all $b_j=0$. Since
+$\sigma(t)=\frac12(t+|t|)$, every $F\in\ROh$ can be written as $F=\ell+E$, where
+$\ell(x)=\frac12(F(x)-F(-x))$ is linear (the \emph{odd part}) and
+$E(x)=\sum_j\beta_j'|\langle u_j,x\rangle|$ is even (the \emph{even part}).
+For $f\colon\R^n\to\R$, $\mu(f)$ is the least $m$ such that $f=h+\sum_{k=1}^mc_k|g_k|$ on $\R^n$
+for some $h,g_k\in\RO(\R^n)$ and $c_k\in\R$. A two-hidden-layer network computes
+$N(x)=c_0+\sum_{k=1}^{w_2}c_k\,\sigma(g_k(x))$ with $g_k\in\RO(\R^d)$, and $w_2$ is its second
+hidden width.
+
+We use the following results of the paper, always by name.
+\begin{itemize}[leftmargin=*]
+\item \emph{Homogenization lemma.} If $f$ is positively $1$-homogeneous and $f=h+\sum_kc_k|g_k|$ on
+  $\R^n$ with $h,g_k\in\RO$, then the same identity holds after all biases are deleted, so with
+  $h,g_k\in\ROh$. Likewise, if a network equals $f$ on $\R^n$, then
+  $f=\sum_kc_k\,\sigma(G_k)$ with $G_k\in\ROh$.
+\item \emph{Germ lemma.} (a) For $\varphi\in\RO(\R^n)$ and $q\in\R^n$ there are $\Phi\in\ROh$ and
+  $\varepsilon>0$ with $\varphi(q+z)=\varphi(q)+\Phi(z)$ for $|z|<\varepsilon$.
+  (b) If $f=h+\sum_{k=1}^mc_k|g_k|$ with $h,g_k\in\RO(\R^n)$ and $K=\{k:g_k(q)=0\}$, then there are
+  $H,G_k\in\ROh$ ($k\in K$) and $\varepsilon>0$ with
+  $f(q+z)=f(q)+H(z)+\sum_{k\in K}c_k|G_k(z)|$ for $|z|<\varepsilon$.
+\item \emph{Symmetric-subspace theorem.} Let $V\le\R^d$ be a linear subspace. If $\MAX_d+\MIN_d=0$
+  on $V$, then $\dim V\le\lfloor d/2\rfloor$. If $\MAX_d+\MIN_d$ agrees on $V$ with a linear
+  function, then $\dim V\le\lfloor d/2\rfloor+1$. By the \emph{sharpness example} of the paper,
+  both bounds are attained, by
+  \[
+  V_0=\{x:\ x_{2i-1}+x_{2i}=0\ \text{for }1\le i\le\lfloor d/2\rfloor,\ \text{and } x_d=0 \text{ if $d$ is odd}\}
+  \]
+  and by $V_0\oplus\R\ones$, respectively.
+\item \emph{Absolute-value theorem.} $\mu(\MAX_d)\ge\lceil d/2\rceil-1$, with equality for $d\le4$.
+  For instance $\MAX_4=\frac12(m_{12}+m_{34})+\frac12|m_{12}-m_{34}|$.
+\item \emph{Network theorem.} A network that computes $\MAX_d$ on an open set containing a point
+  of the diagonal has $w_2\ge\lceil d/2\rceil$.
+\item \emph{Relation between $w_2$ and $\mu$.} A network that computes $\MAX_d$ on $\R^d$ has
+  $w_2\ge\mu(\MAX_d)+1$.
+\end{itemize}
+The proof of the absolute-value theorem, which we call the \emph{parity argument}, runs as
+follows. After homogenization, the odd parts $\ell_k$ of the $g_k$ vanish simultaneously on a
+subspace $V$ of codimension at most $m$. On $V$ every $|g_k|$ is even, so
+$\MAX_d+\MIN_d=\MAX_d(x)-\MAX_d(-x)$ equals twice the odd part of $h$, which is linear. The
+symmetric-subspace theorem then gives $d-m\le\lfloor d/2\rfloor+1$.
+This section explains what the parity argument can and cannot see.
+
+\subsection{Finitely supported tests see only odd parts}\label{par:ss:tests}
+A natural way to prove $f\notin\RO$ is to find a finitely supported signed measure
+$\nu=\sum_iw_i\delta_{x_i}$ that annihilates $\RO$ but not~$f$. For positively homogeneous $f$, the
+only information such a test can use is the odd part of~$f$.
+
+\begin{proposition}\label{par:prop:annih}\status{proved}
+Let $x_1,\dots,x_N\in\R^n\setminus\{0\}$ be distinct, let $w_i\in\R$, and put
+$\nu(f)=\sum_iw_if(x_i)$. For each line $L$ through $0$ that contains some $x_i$, fix a unit
+vector $v_L\in L$. Then $\nu$ vanishes on $\ROh(\R^n)$ if and only if there are $\alpha_L\in\R$ with
+$\sum_L\alpha_Lv_L=0$ and
+\[
+\nu(f)=\sum_L\alpha_L\bigl(f(v_L)-f(-v_L)\bigr)\quad\text{for every positively $1$-homogeneous } f.
+\]
+\end{proposition}
+\begin{proof}
+If $\nu$ has this form and $F\in\ROh$, then $F(v)-F(-v)=2\ell_F(v)$ with $\ell_F$ linear, so
+$\nu(F)=2\ell_F(\sum_L\alpha_Lv_L)=0$.
+
+Conversely, write $x_i=t_iv_{L(i)}$ with $t_i\ne0$, and suppose that $\nu$ vanishes on $\ROh$.
+\begin{itemize}[leftmargin=*]
+\item Testing $\sigma(\langle u,x\rangle)$ and $\sigma(\langle-u,x\rangle)$, and using
+  $\sigma(s)\mp\sigma(-s)\in\{s,|s|\}$, gives $\sum_iw_ix_i=0$ and
+  $\sum_L\gamma_L|\langle u,v_L\rangle|=0$ for all $u$, where
+  $\gamma_L=\sum_{L(i)=L}w_i|t_i|$.
+\item The functions $u\mapsto|\langle u,v_L\rangle|$ are linearly independent. Indeed, fix $L_0$
+  and pick $u_0\perp v_{L_0}$ with $\langle u_0,v_L\rangle\ne0$ for $L\ne L_0$; this is possible
+  because the hyperplane $v_{L_0}^\perp$ is not a finite union of proper subspaces. Along
+  $s\mapsto u_0+sv_{L_0}$ every term with $L\ne L_0$ is affine near $s=0$, and the $L_0$ term is
+  $\gamma_{L_0}|s|$. So $\gamma_{L_0}=0$.
+\item Put $\alpha_L=\sum_{L(i)=L,\,t_i>0}w_it_i$. Since $\gamma_L=0$, we have
+  $\sum_{L(i)=L,\,t_i<0}w_i|t_i|=-\alpha_L$. For positively homogeneous $f$,
+  $f(x_i)=|t_i|f(\sgn(t_i)v_{L(i)})$, so the points on $L$ contribute
+  $\alpha_L(f(v_L)-f(-v_L))$ to $\nu(f)$.
+\item Finally $0=\sum_iw_ix_i=\sum_L\bigl(\sum_{L(i)=L}w_it_i\bigr)v_L=2\sum_L\alpha_Lv_L$.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}\label{par:cor:odd}\status{proved}
+A positively $1$-homogeneous $f\colon\R^n\to\R$ is annihilated by every finitely supported
+annihilator of $\ROh(\R^n)$ if and only if $f(x)-f(-x)$ is linear.
+\end{corollary}
+\begin{proof}
+One direction is Proposition~\ref{par:prop:annih}. For the other, put $\Delta f(z)=f(z)-f(-z)$.
+The functional $f\mapsto\Delta f(x)+\Delta f(y)-\Delta f(x+y)$ annihilates $\ROh$. If it also
+annihilates $f$ for all $x,y$, then $\Delta f$ is additive. It is odd and positively homogeneous,
+hence linear.
+\end{proof}
+
+The same holds for every signed measure with a first moment, not only for finitely supported
+ones.
+
+\begin{proposition}[linear tests are exhausted]\label{par:prop:measure}\status{proved}
+Let $\nu$ be a finite signed Borel measure on $\R^n\setminus\{0\}$ with $\int|x|\,d|\nu|(x)<\infty$
+and $\int\sigma(\langle u,x\rangle)\,d\nu(x)=0$ for every $u\in\R^n$. Then
+$\int\langle u,x\rangle\,d\nu(x)=0$ for every $u$, and for every continuous positively
+$1$-homogeneous $f$,
+\[
+\int f\,d\nu=\frac12\int\bigl(f(x)-f(-x)\bigr)\,d\nu(x).
+\]
+In particular $\nu$ annihilates every continuous positively homogeneous $f$ whose odd part is
+linear.
+\end{proposition}
+\begin{proof}
+Let $\tilde\nu$ be the signed measure on the unit sphere $S^{n-1}$ given by
+$\tilde\nu(A)=\int_{\{x:\,x/|x|\in A\}}|x|\,d\nu(x)$. It is finite because $\int|x|\,d|\nu|<\infty$,
+and $\int f\,d\nu=\int f\,d\tilde\nu$ for every continuous positively $1$-homogeneous $f$, since
+$f(x)=|x|f(x/|x|)$.
+Adding and subtracting the hypotheses for $u$ and $-u$, and using
+$\sigma(s)+\sigma(-s)=|s|$ and $\sigma(s)-\sigma(-s)=s$, gives
+\[
+\int\langle u,v\rangle\,d\tilde\nu(v)=0\quad\text{and}\quad\int|\langle u,v\rangle|\,d\tilde\nu(v)=0
+\qquad\text{for all }u\in\R^n.
+\]
+The first identity is the claim about linear functions. Let $\tilde\nu_e$ be the even part of
+$\tilde\nu$, the average of $\tilde\nu$ and its image under $v\mapsto-v$. Since
+$|\langle u,v\rangle|$ is even in $v$, the second identity says that the cosine transform
+$u\mapsto\int|\langle u,v\rangle|\,d\tilde\nu_e(v)$ vanishes identically. The cosine transform is
+injective on even finite signed measures on the sphere (see, for instance, R.~Schneider,
+\emph{Convex Bodies: The Brunn--Minkowski Theory}, Section~3.5). Hence $\tilde\nu_e=0$, that is,
+$\tilde\nu$ is odd. For odd $\tilde\nu$ we have $\int f(-v)\,d\tilde\nu(v)=-\int f\,d\tilde\nu$,
+so
+$\int f\,d\tilde\nu=\frac12\int(f(v)-f(-v))\,d\tilde\nu(v)=\frac12\int(f(x)-f(-x))\,d\nu(x)$.
+\end{proof}
+
+\begin{remark}[only one linear invariant]\label{par:rem:invariant}\status{proved}
+By Hahn--Banach, the injectivity of the cosine transform also says that the span of the functions
+$|\langle u,x\rangle|$ is dense, in the supremum norm on the sphere, in the continuous even
+functions. So a linear functional on continuous positively homogeneous functions that is
+continuous in this norm and kills every $|\langle u,x\rangle|$ and every linear function factors
+through the odd part $f\mapsto\frac12(f(x)-f(-x))$. Any argument that applies one such linear
+functional to the output of a network sees only parity. To go beyond $\lceil d/2\rceil$, an
+argument must use that there are only $w_2$ terms $\sigma(G_k)$: it has to be of rank type, not
+linear.
+\end{remark}
+
+The parity argument uses parity together with one more piece of information: the terms $|g_k|$
+are even on a subspace of codimension at most $m$. By the sharpness example, for
+$m=\lceil d/2\rceil-1$ there is a subspace of codimension $m$ on which $\MAX_d+\MIN_d$ is linear.
+So this information alone cannot exclude $m=\lceil d/2\rceil-1$.
+
+\subsection{The shape of an extremal representation}\label{par:ss:extremal}
+If the bound of the absolute-value theorem is attained for even $d$, the representation is rigid.
+For a perfect matching $M$ of $\{1,\dots,d\}$ and $A=\{a,a'\}\in M$ write $s_A(x)=x_a+x_{a'}$.
+
+Recall the geometric proof of the first part of the symmetric-subspace theorem. Let
+$r\colon(\R^d)^*\to V^*$ be restriction and $P=\operatorname{conv}\{r(e_1^*),\dots,r(e_d^*)\}$,
+where $e_i^*(x)=x_i$. On $V$, $\MAX_d$ is the support function of $P$, so $\MAX_d+\MIN_d=0$ on $V$
+means $P=-P$. The vertices of $P$ are then nonzero, come in pairs $\pm v$, span $V^*$, and are
+among the $d$ points $r(e_i^*)$; hence $2\dim V\le d$.
+
+\begin{proposition}\label{par:prop:extremal}\status{proved}
+Let $d$ be even and suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$ with $m=d/2-1$ and $h,g_k\in\ROh$.
+Then there is a perfect matching $M$ such that the odd parts $\ell_1,\dots,\ell_m$ of the $g_k$
+form a basis of $\spn\{s_A-s_B:A,B\in M\}$. On
+$V=\bigcap_k\ker\ell_k=\{x:s_A(x)\text{ is the same for all }A\in M\}$,
+\[
+\MAX_d(x)=\tfrac12 s(x)+\tfrac12\max_{\{a,a'\}\in M}|x_a-x_{a'}|,
+\]
+where $s(x)$ is the common value of the $s_A(x)$.
+\end{proposition}
+\begin{proof}
+By the parity argument, $\MAX_d+\MIN_d=2\ell_h$ on $V$, where $\ell_h$ is the odd part of $h$, and
+$d/2+1=d-m\le\dim V\le d/2+1$. So $\dim V=d/2+1$ and the $\ell_k$ are linearly independent.
+\begin{itemize}[leftmargin=*]
+\item Let $V_0=V\cap\ker\ell_h$. Then $\dim V_0\ge d/2$, and $\MAX_d+\MIN_d=0$ on $V_0$, so
+  $\dim V_0=d/2$ by the symmetric-subspace theorem. In particular $\ell_h\ne0$ on~$V$.
+\item In the geometric proof recalled above, applied to $V_0$, equality $2\dim V_0=d$ forces the
+  $d$ points $r(e_i^*)$ to be distinct vertices of $P=-P$. So there is a fixed-point-free
+  involution $a\mapsto a'$ with $r(e_{a'}^*)=-r(e_a^*)$, i.e.\ a perfect matching $M$ with $s_A=0$
+  on $V_0$ for all $A\in M$. These $d/2$ functionals are independent, so
+  $V_0=\{s_A=0\ \forall A\in M\}$.
+\item Fix $v\in V\setminus V_0$ and $A=\{a,a'\}\in M$. Let $y\in V_0$ have $y_a=R$, $y_{a'}=-R$ and
+  all other coordinates $0$. For large $R$, $\MAX_d(v+y)+\MIN_d(v+y)=v_a+v_{a'}=s_A(v)$.
+  This must equal $2\ell_h(v+y)=2\ell_h(v)$. So all $s_A$ agree on $v$, hence on $V=V_0+\R v$.
+\item Thus $V\subseteq\{s_A=s_B\ \forall A,B\}$, and both have dimension $d/2+1$, so they are equal.
+  The annihilator of $V$ is $\spn\{\ell_k\}=\spn\{s_A-s_B\}$.
+\item For $x\in V$, $\ones\in V$ and $x-\frac s2\ones\in V_0$. Its coordinates on $A=\{a,a'\}$ are
+  $\pm\frac12(x_a-x_{a'})$, which gives the formula.\qedhere
+\end{itemize}
+\end{proof}
+
+The identity for $\MAX_4$ has exactly this shape: $M=\{\{1,2\},\{3,4\}\}$, and the odd part of
+$m_{12}-m_{34}$ is $\frac12(s_{12}-s_{34})$. Whether the absolute-value theorem is attained is
+open from $d=5$ on: we only know $2\le\mu(\MAX_5)\le6$, the upper bound coming from the
+six-term identity of Example~\ref{par:ex:identities}. The first even case is $d=6$:
+\emph{is $\mu(\MAX_6)=2$?} By Proposition~\ref{par:prop:extremal} this would need
+$\ell_1,\ell_2$ spanning $\spn\{s_A-s_B\}$ for a perfect matching of six indices.
+
+\subsection{Local parity}\label{par:ss:local}
+Germs give more odd parts. Let
+$g(x)=\langle a,x\rangle+\sum_j\beta_j\sigma(\langle u_j,x\rangle)\in\ROh$ and $q\in\R^d$. By the
+germ lemma, $g(q+z)=g(q)+\Gamma^q(z)$ for small $z$, and the odd part of $\Gamma^q$ is
+\[
+\lambda^q(z)=\Bigl\langle a+\sum_j\beta_j\,\theta(\langle u_j,q\rangle)\,u_j,\;z\Bigr\rangle,\qquad
+\theta(s)=\begin{cases}1,&s>0,\\ \frac12,&s=0,\\ 0,&s<0.\end{cases}
+\]
+Since $\theta(s)+\theta(-s)=1$, we get $\lambda^q+\lambda^{-q}=2\ell$, where $\ell$ is the odd part
+of $g$. Parity links the germs at $q$ and $-q$ only through this identity. Applying the parity
+argument to the germ at a point whose top tie is $T$ shows only that at least
+$\lceil|T|/2\rceil-1$ of the $g_k$ vanish there. A superlinear bound has to show that the local
+odd parts needed at many base points cannot come from few $g_k$, and so has to use information
+that parity does not see: the even parts and the zero sets of the~$g_k$.
+
+\subsection{Even and odd parts of a representation}\label{par:ss:evenodd}
+
+\begin{proposition}[even--odd identities]\label{par:prop:evenodd}\status{proved}
+Let $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$ with $h,g_k\in\ROh$, and write $h=\ell_h+E_h$ and
+$g_k=\ell_k+E_k$ as sums of odd and even parts. Then, on $\R^d$,
+\begin{align*}
+\MAX_d-\MIN_d&=2E_h+2\sum_{k=1}^mc_k\max\{|\ell_k|,|E_k|\},\\
+\MAX_d+\MIN_d&=2\ell_h+2\sum_{k=1}^mc_k\,\psi(E_k,\ell_k),\qquad
+\psi(E,\ell)=\sgn(E\ell)\min\{|E|,|\ell|\}.
+\end{align*}
+\end{proposition}
+\begin{proof}
+For real numbers $a$ and $b$ we have
+\[
+|a+b|+|a-b|=2\max\{|a|,|b|\},\qquad |a+b|-|a-b|=2\sgn(ab)\min\{|a|,|b|\}.
+\]
+Apply these with $a=E_k(x)$ and $b=\ell_k(x)$, so that
+$g_k(x)=a+b$ and $g_k(-x)=a-b$. Then add and subtract the identities for $\MAX_d(x)$ and
+$\MAX_d(-x)=-\MIN_d(x)$, using $h(x)\pm h(-x)\in\{2E_h(x),2\ell_h(x)\}$.
+\end{proof}
+
+\begin{remark}[clip rank]\label{par:rem:clip}\status{proved}
+Note that $\psi(E,\ell)=\sgn(E)\cdot\operatorname{clip}(\ell,-|E|,|E|)$ is the odd part of
+$x\mapsto|E(x)+\ell(x)|$. For an odd function $f$ let $\operatorname{cr}(f)$ be the least $m$ such
+that $f$ equals a linear function plus $\sum_{k=1}^mc_k\psi(E_k,\ell_k)$, with $E_k$ even parts of
+functions in $\ROh$ and $\ell_k$ linear. Proposition~\ref{par:prop:evenodd} gives
+$\mu(\MAX_d)\ge\operatorname{cr}\bigl(\frac12(\MAX_d+\MIN_d)\bigr)$. The parity argument is the
+observation that $\psi(E_k,0)=0$, so all $\psi$-terms vanish on $\bigcap_k\ker\ell_k$.
+For example, $\frac12(\MAX_3+\MIN_3)=\frac12(x_0+x_1+x_2-\mathrm{med}_3)$, where
+$\mathrm{med}_3=\frac12(x_1+x_2)+\psi\bigl(\frac12|x_1-x_2|,\,x_0-\frac12(x_1+x_2)\bigr)$ is the
+median of $x_0,x_1,x_2$; one checks this separately for $x_0$ above, between and below $x_1,x_2$.
+So the clip rank of $\frac12(\MAX_3+\MIN_3)$ is $1$.
+\end{remark}
+
+\subsection{A polytope formulation}\label{par:ss:polytope}
+Write $h_P(x)=\max_{p\in P}\langle p,x\rangle$ for the support function of a compact convex set
+$P$, and $\Delta_d=\operatorname{conv}\{e_1,\dots,e_d\}$, so that $\MAX_d=h_{\Delta_d}$.
+A \emph{zonotope} is a translate of a finite Minkowski sum of segments.
+
+\begin{proposition}\label{par:prop:polytope}\status{proved}
+\begin{enumerate}[label=(\roman*)]
+\item Every $G\in\ROh(\R^d)$ is $G=h_A-h_B$ for zonotopes $A,B$, and then
+  $\sigma(G)=h_{\operatorname{conv}(A\cup B)}-h_B$.
+\item Let $\rho(P)$ be the least $r$ such that
+  $h_P=\sum_{k=1}^rc_k\,h_{\operatorname{conv}(A_k\cup B_k)}+h_Z-h_{Z'}$ for zonotopes
+  $A_k,B_k,Z,Z'$ and reals $c_k$. Let $w_2^*$ be the least second width of a network that
+  computes $\MAX_d$ on $\R^d$. Then $\rho(\Delta_d)\le w_2^*\le\rho(\Delta_d)+2$.
+\item If $A,B$ are zonotopes with centres $c_A,c_B$ and $L=(c_A-c_B)^\perp$ (or $L=\R^d$ if
+  $c_A=c_B$), then the orthogonal projection of $\operatorname{conv}(A\cup B)$ onto $L$ is
+  centrally symmetric. The orthogonal projection of $\Delta_d$ onto a subspace $V$ is centrally
+  symmetric only if $\dim V\le\lfloor d/2\rfloor+1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) Write $G(x)=\langle w,x\rangle+\sum_j\beta_j|\langle u_j,x\rangle|$. Since
+$|\langle u,x\rangle|$ is the support function of the segment $[-u,u]$, and $\langle w,x\rangle$
+that of the point $w$, we can take $A=w+\sum_{\beta_j>0}[-\beta_ju_j,\beta_ju_j]$ and
+$B=\sum_{\beta_j<0}[\beta_ju_j,-\beta_ju_j]$. Then
+$\sigma(h_A-h_B)=\max\{h_A,h_B\}-h_B=h_{\operatorname{conv}(A\cup B)}-h_B$.
+
+(ii) Given a network for $\MAX_d$ of second width $w_2$, the homogenization lemma gives
+$\MAX_d=\sum_{k\le w_2}c_k\sigma(G_k)$ with $G_k\in\ROh$. By (i),
+$h_{\Delta_d}=\sum_kc_kh_{\operatorname{conv}(A_k\cup B_k)}-\sum_kc_kh_{B_k}$, and the last sum is
+$h_{Z'}-h_Z$ with $Z'=\sum_{c_k>0}c_kB_k$ and $Z=\sum_{c_k<0}|c_k|B_k$. So $\rho(\Delta_d)\le w_2$.
+Conversely, given such a representation with $r=\rho(\Delta_d)$ terms, write
+$h_{\operatorname{conv}(A_k\cup B_k)}=\sigma(h_{A_k}-h_{B_k})+h_{B_k}$. Support functions of
+zonotopes lie in $\ROh$, so $\MAX_d=\sum_kc_k\sigma(G_k)+F$ with $G_k,F\in\ROh$. Writing
+$F=\sigma(F)-\sigma(-F)$ gives a network of second width $r+2$.
+
+(iii) The odd part of $h_A$ is $\langle c_A,x\rangle$, and likewise for $B$; so the odd part of
+$G=h_A-h_B$ is $\langle c_A-c_B,x\rangle$, and $G$ is even on $L$. Hence $\sigma(G)$ is even on
+$L$, and $h_{\operatorname{conv}(A\cup B)}(x)-h_{\operatorname{conv}(A\cup B)}(-x)=2\langle c_B,x\rangle$
+for $x\in L$. The support function of the projection to $L$ is the restriction of the support
+function to $L$, so the projection, translated by the projection of $-c_B$, is symmetric about the
+origin. For the last claim, the projection of $\Delta_d$ to $V$ is centrally symmetric about some
+point if and only if $h_{\Delta_d}(x)-h_{\Delta_d}(-x)=\MAX_d(x)+\MIN_d(x)$ is linear on $V$; now
+apply the symmetric-subspace theorem.
+\end{proof}
+
+So the parity argument says, in this language, that each hull $\operatorname{conv}(A_k\cup B_k)$
+projects symmetrically onto a hyperplane, hence $m$ hulls project symmetrically onto a common
+subspace of codimension at most $m$, whereas $\Delta_d$ does not project symmetrically onto any
+subspace of dimension larger than $\lfloor d/2\rfloor+1$. By Remark~\ref{par:rem:invariant}, the
+odd part is the only continuous Minkowski-linear invariant modulo zonotopes; a stronger bound on
+$\rho(\Delta_d)$ needs a nonlinear (rank-type) invariant.
+
+\subsection{Kink accounting}\label{par:ss:kinks}
+The nonlinear information lies in the kinks. Let
+$R_{ab}=\{x:\ x_a=x_b\ge x_l\ \forall l\}$; the tropical hyperplane
+$\bigcup_{a<b}R_{ab}$ is the non-differentiability locus of $\MAX_d$, and the gradient of $\MAX_d$
+jumps by $e_a-e_b$ across $R_{ab}$. A second-layer neuron $\sigma(G)$ with $G\in\RO$ has two kinds
+of kinks: those of $G$, whose jump is constant along each hyperplane of $G$ but which are
+present only on $\{G>0\}$; and the zero set $\{G=0\}$, across which the gradient jumps by
+$\nabla G$.
+
+Consider a first-layer hyperplane $H_{ab}=\{x_a=x_b\}$ and a generic point $x\in H_{ab}$. Let
+$\beta_k$ be the kink coefficient of $G_k$ along $H_{ab}$, which is constant on $H_{ab}$. If
+$G_k(x)\ne0$, the neuron contributes $\beta_k[G_k(x)>0]$ to the jump of the network across
+$H_{ab}$ at $x$. If $G_k$ vanishes on $H_{ab}$ near $x$, with normal slope $\pi_k$ on one side and
+$\pi_k+\beta_k$ on the other, it contributes $\sigma(\pi_k+\beta_k)+\sigma(-\pi_k)$. Exactness
+requires that the total jump $\sum_kc_kJ_k(x)$ equal the indicator of $R_{ab}$ on $H_{ab}$. So
+the indicator of the cone $R_{ab}$, an intersection of $d-2$ conditions $x_c<x_a$, must be
+assembled from the positivity sets and zero sets of the $G_k$ restricted to $H_{ab}$.
+
+At a generic point $q$ of a triple ridge
+$F_{abc}=\{x_a=x_b=x_c>x_l\ \text{for } l\notin\{a,b,c\}\}$, the germ of $\MAX_d$ is the tripod
+$\max\{z_a,z_b,z_c\}$, which is not in $\RO$. The germ of the network is an element of $\ROh$ plus
+$\sum_{k:\,G_k(q)=0}c_k\sigma(\Gamma_k)$, where each $\Gamma_k$ depends only on the image of $z$
+in the two-dimensional quotient $\R^d/\{z_a=z_b=z_c\}$. So at least one neuron must
+\emph{serve} $F_{abc}$, i.e.\ have a germ $\sigma(\Gamma_k)\notin\RO$ there. This requires that
+$\{G_k=0\}$ contain $F_{abc}$ near $q$ and bend there along a hyperplane of $G_k$ that contains
+$\{z_a=z_b=z_c\}$.
+
+\subsection{Covering bounds by themselves stay linear}\label{par:ss:covering}
+Let $\tau(d)$ be the largest number of triple ridges a single neuron can serve. Since every triple
+ridge needs a serving neuron, $w_2\ge\binom d3/\tau(d)$. The same holds at every level $t$: a
+$t$-ridge needs at least $\mu(\MAX_t)\ge\lceil t/2\rceil-1$ serving neurons, by the germ lemma.
+
+\begin{proposition}[star neurons]\label{par:prop:stars}\status{proved}
+Index the coordinates by $\{0,1,\dots,d-1\}$, and let $B\sqcup C=\{1,\dots,d-1\}$. The neuron
+\[
+N_{0,B,C}=\sigma\Bigl(\sum_{b\in B}\sigma(x_b-x_0)-\sum_{c\in C}\sigma(x_c-x_0)\Bigr)
+\]
+serves every triple ridge $F_{0bc}$ with $b\in B$ and $c\in C$. Hence
+$\tau(d)\ge\lfloor(d-1)^2/4\rfloor$, and the covering bound $\binom d3/\tau(d)$ is at most
+$(\frac23+o(1))d$.
+\end{proposition}
+\begin{proof}
+Near a generic point of $F_{0bc}$ every $\sigma(x_l-x_0)$ with $l\notin\{b,c\}$ vanishes, so the
+germ is $\sigma(\sigma(t_b)-\sigma(t_c))$ with $t_l=z_l-z_0$. If $t_b\le0$ this is $0$; if $t_b>0$
+it is $\max\{t_b,\sigma(t_c)\}-\sigma(t_c)$. In both cases it equals
+$\max\{0,t_b,t_c\}-\sigma(t_c)=\max\{z_0,z_b,z_c\}-z_0-\sigma(z_c-z_0)$, the tripod modulo $\ROh$.
+So the neuron serves at least $|B|\,|C|$ ridges, and
+$|B|\,|C|=\lfloor(d-1)^2/4\rfloor$ for a balanced split. Finally
+$\binom d3/\lfloor(d-1)^2/4\rfloor=(\frac23+o(1))d$.
+\end{proof}
+
+So covering triple ridges can improve the constant $\frac12$ at best to $\frac23$; it cannot give a
+superlinear bound. Stars at level $t$ plausibly serve $\Theta(d^{t-1})$ of the $t$-ridges, which
+would make the level-$t$ covering bounds linear as well; this was not checked. In the model whose
+first-layer hyperplanes are $x_a=x_b$ and $x_a=0$, counting only neurons that vanish on all of
+$F_{abc}$, exact values are $\tau=4$ of $4$ ridges at $d=4$ (the neuron is
+$\sigma(m_{01}-m_{23})$, as in the identity for $\MAX_4$) and $\tau=6$ of $10$ at $d=5$, and for
+$d\ge5$ no neuron of that model vanishes on every triple ridge (exact computation, not archived).
+
+Consequently a superlinear proof must use that a neuron serving many ridges also creates errors
+outside $\RO$ elsewhere, which other neurons must cancel. For example, $N_{0,B,C}$ has a kink on
+$H_{0b}$ that is present only where all $x_c$ with $c\in C$ lie below $x_0$. It is not constant
+along $H_{0b}$, so it must be cancelled.
+
+\subsection{Small exact identities}\label{par:ss:identities}
+
+\begin{example}\label{par:ex:identities}\status{computer-verified}
+The repository contains the following identities, verified on all $d!$ chambers in exact rational
+arithmetic by \texttt{code/verify.py}. Coordinates are indexed from $0$.
+\begin{enumerate}[label=(\alph*)]
+\item $\MAX_5=L+\frac12|m_{01}-m_{23}|+\frac14|m_{03}-m_{34}|+\frac14|m_{14}-m_{24}|
+  -\frac14|m_{03}-m_{12}+m_{14}-m_{34}|-\frac14|m_{03}-m_{04}-m_{12}+m_{24}|
+  +\frac14|m_{04}+m_{14}-m_{24}-m_{34}|$, where
+  $L=\frac12m_{01}-\frac14m_{03}-\frac12m_{12}+\frac14m_{14}+\frac12m_{23}+\frac14m_{24}+\frac14m_{34}\in\ROh$
+  (\texttt{code/milp\_5\_triv\_24.npy}, \texttt{code/milpc\_5\_triv\_24.npy}). It has a matching difference as in $\MAX_4$, two star
+  differences and three four-term differences, and shows $\mu(\MAX_5)\le6$.
+\item A $39$-term identity for $\MAX_6$ with dihedral symmetry imposed
+  (\texttt{code/milp\_6\_dih\_24.npy}). It starts with six matching differences
+  $\frac16|m_{ab}-m_{cd}|$ and continues with four-term differences. As a network it has
+  $w_2=41$.
+\item A network of widths $(16,8)$ for $\MAX_5$ (\texttt{code/net\_5\_triv\_24.npz}).
+\end{enumerate}
+The odd parts of the second-layer functions have rank $5$ in (c), and rank $4$ and $5$ in (a) and
+(b); the parity argument only requires ranks $3$, $2$ and $2$.
+\end{example}
+
+\section{Earlier approaches}\label{par:sec:earlier}
+
+\subsection{Antipodal tie strata}\label{par:ss:strata}
+Comparing tie strata with their antipodes one stratum at a time gives
+$\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$ and $w_2\ge\lfloor(d+4)/3\rfloor$. The absolute-value
+theorem, which compares every $x$ with $-x$ at once, is strictly stronger for $d=7$ and for every
+$d\ge9$, and equal for $3\le d\le6$ and $d=8$. We record the argument because it is formalized,
+because it gives information about where the $g_k$ vanish, and because its $d=5$ step proves a
+pointwise statement that the absolute-value theorem does not imply.
+Proposition~\ref{par:prop:two} and Lemma~\ref{par:lem:strata} are formalized in Lean~4 as
+\texttt{ReluMaxWidth.not\_two\_branch\_max5} and \texttt{ReluMaxWidth.main\_lemma}; the
+formalization also covers Corollary~\ref{par:cor:third}.
+
+For $T\subseteq\{1,\dots,d\}$ let $L_T$ be the set where the top tie is exactly $T$:
+$x_i=\MAX_d(x)$ for $i\in T$ and $x_j<\MAX_d(x)$ for $j\notin T$. If $q\in L_T$, then
+$\MAX_d(q+z)=\MAX_d(q)+\max_{i\in T}z_i$ for small $z$. Let $B_T=-L_T$ be the set where the bottom
+tie is exactly $T$, and $V_T=\{x:\ x_i=x_{i'}\ \forall i,i'\in T\}$; then $B_T$ is a nonempty
+relatively open subset of the subspace $V_T$.
+
+\begin{lemma}[triple ties]\label{par:lem:Y}\status{proved}
+Let $U\subset\R^r$ be open, let $a,b,c$ be distinct coordinates, and let $y^0\in U$ with
+$y^0_a=y^0_b=y^0_c$. Then no $\varphi\in\RO(\R^r)$ agrees with $\max\{y_a,y_b,y_c\}$ on $U$.
+\end{lemma}
+\begin{proof}
+Suppose $\varphi$ does. By part (a) of the germ lemma at $y^0$, and since
+$\max\{y_a,y_b,y_c\}$ at $y^0+z$ equals its value at $y^0$ plus $\max\{z_a,z_b,z_c\}$, some
+$\Phi\in\ROh$ satisfies $\Phi(z)=\max\{z_a,z_b,z_c\}$ for small $z$, hence for all $z$ by
+positive homogeneity. Restricting to $\spn\{e_a,e_b,e_c\}\cong\R^3$ gives $\MAX_3\in\ROh(\R^3)$.
+Then $\MAX_3(z)-\MAX_3(-z)=\MAX_3(z)+\MIN_3(z)$ is twice the odd part of $\Phi$, hence linear. But
+it equals $1$ at $e_1$, at $e_2$ and at $e_1+e_2$, so it is not additive. This is a
+contradiction.
+\end{proof}
+
+\begin{proposition}[two-branch selection]\label{par:prop:two}\status{proved}
+There are no functions $A,B\in\ROh(\R^5)$ such that $\MAX_5(x)\in\{A(x),B(x)\}$ for all
+$x\in\R^5$.
+\end{proposition}
+
+This implies $\mu(\MAX_5)\ge2$: if $\MAX_5=h+c|g|$, homogenize and take $A=h+cg$, $B=h-cg$. The
+converse implication fails: the branch used at $x$ may differ from the branch used at $-x$, so the
+parity argument does not apply.
+
+\begin{proof}
+Index the coordinates by $\{0,\dots,4\}$, and write the odd parts as
+$A(z)-A(-z)=\langle w_A,z\rangle$ and $B(z)-B(-z)=\langle w_B,z\rangle$.
+\begin{enumerate}[leftmargin=*,label=\textit{Step \arabic*.},ref=\arabic*]
+\item \emph{A free index.} Say that a vector $w$ \emph{blocks} the index $e$ if $w=e_t+e_e$ for
+  some $t$. The indices blocked by $w$ lie in the support of $w$, which then has at most two
+  elements; so $w$ blocks at most two indices. Hence some index, say $0$, is blocked by neither
+  $w_A$ nor $w_B$.
+\item \emph{Pairing.} Let $q=(0,1,1,1,\frac12)$ and let $N$ be the open box of radius $\frac14$
+  (in the supremum norm) around $q$. On $N$ we have $\MIN_5(x)=x_0$, and every argmax lies in
+  $\{1,2,3\}$. Put $W(x)=\MAX_5(x)-\MIN_5(x)=\MAX_5(x)+\MAX_5(-x)$, $P(x)=A(x)+B(-x)$ and
+  $Q(x)=B(x)+A(-x)$; then $\lambda=P-Q=\langle w_A-w_B,\cdot\rangle$ is linear.
+  Let $x\in N$. If $\MAX_5(x)=A(x)$ and $\MAX_5(-x)=A(-x)$, then
+  $\langle w_A,x\rangle=A(x)-A(-x)=\MAX_5(x)+\MIN_5(x)=x_i+x_0$ for an argmax $i$, so $x$ lies on
+  one of the three hyperplanes $\{\langle w_A-e_i-e_0,x\rangle=0\}$, $i\in\{1,2,3\}$. These are
+  proper hyperplanes because $w_A$ does not block $0$. The same holds for $B$. Off these at most
+  six hyperplanes, one of $\MAX_5(x)=A(x)$, $\MAX_5(-x)=B(-x)$ (so $W(x)=P(x)$) or
+  $\MAX_5(x)=B(x)$, $\MAX_5(-x)=A(-x)$ (so $W(x)=Q(x)$) holds. So $(W-P)(W-Q)=0$ on a dense subset
+  of $N$, and by continuity on all of $N$.
+\item \emph{One branch.} Put $D=W-P$; then $W-Q=D+\lambda$, so $D(D+\lambda)=0$ on $N$. If
+  $\lambda=0$, then $D=0$. Otherwise, on each of the convex (hence connected) open sets
+  $N_\pm=N\cap\{\pm\lambda>0\}$ the continuous function $D$ takes only the two distinct values
+  $0$ and $-\lambda$ pointwise, so it is identically $0$ or identically $-\lambda$ there; and
+  $D=0$ on $N\cap\{\lambda=0\}$. So $D$ is one of $0$, $\sigma(-\lambda)$, $-\sigma(\lambda)$,
+  $-\lambda$ on $N$. In every case $D\in\ROh$, so $W=P+D$ agrees on $N$ with a function in
+  $\ROh(\R^5)$.
+\item \emph{Contradiction.} For $y\in\R^3$ with $|y|_\infty<\frac14$, the point
+  $x(y)=(0,1+y_1,1+y_2,1+y_3,\frac12)$ lies in $N$, and $W(x(y))=1+\max\{y_1,y_2,y_3\}$. So
+  $\max\{y_1,y_2,y_3\}$ agrees near $y=0$ with a function in $\RO(\R^3)$, contradicting
+  Lemma~\ref{par:lem:Y} at the triple tie $y=0$.\qedhere
+\end{enumerate}
+\end{proof}
+
+For $d=4$ the argument fails exactly in Step~1: $\MAX_4\in\{m_{12},m_{34}\}$ pointwise, and
+$w_A=e_1+e_2$, $w_B=e_3+e_4$ block all four indices.
+
+\begin{lemma}[antipodal strata]\label{par:lem:strata}\status{proved}
+Let $m,D\ge1$ with $\mu(\MAX_D)\ge m$. Then $\mu(\MAX_d)\ge m+1$ for every $d\ge D+3$.
+\end{lemma}
+\begin{proof}
+Suppose $\MAX_d=h+\sum_{k=1}^mc_k|g_k|$. By the homogenization lemma we may assume $h,g_k\in\ROh$;
+write $g_k=\ell_k+E_k$. Fix $T$ with $|T|=D$ and three distinct indices $a,b,c\notin T$, which
+exist because $d\ge D+3$.
+\begin{enumerate}[leftmargin=*,label=(\roman*)]
+\item \emph{Every $g_k$ vanishes on $L_T$.} Let $q\in L_T$ and let $K=\{k:g_k(q)=0\}$. By part (b)
+  of the germ lemma and the formula for $\MAX_d$ near $q$,
+  $\max_{i\in T}z_i=H(z)+\sum_{k\in K}c_k|G_k(z)|$ for small $z$, with $H,G_k\in\ROh$. Both sides
+  are positively homogeneous, so this holds for all $z$. Restricting to the coordinate subspace
+  $\R^T$ (restrictions of functions in $\ROh$ lie in $\ROh(\R^T)$) gives a representation of
+  $\MAX_D$ with $|K|$ absolute values. Hence $|K|\ge\mu(\MAX_D)\ge m$, so $K=\{1,\dots,m\}$.
+\item \emph{On $B_T$ the network is one-layer.} Let $x\in B_T$. Then $-x\in L_T$, so by (i)
+  $0=g_k(-x)=-\ell_k(x)+E_k(x)$, and therefore $g_k(x)=\ell_k(x)+E_k(x)=2\ell_k(x)$. So
+  \[
+  \MAX_d(x)=\varphi(x):=h(x)+2\sum_kc_k|\ell_k(x)|\qquad(x\in B_T),
+  \]
+  and $\varphi\in\RO$, since $|\ell|=\sigma(\ell)+\sigma(-\ell)$.
+\item \emph{Contradiction.} Let $x^0$ have $x^0_i=0$ for $i\in T$, $x^0_a=x^0_b=x^0_c=1$, and all
+  other coordinates $\frac12$. Then $x^0\in B_T$. Near $x^0$ within $V_T$, all points lie in
+  $B_T$ and $\MAX_d(x)=\max\{x_a,x_b,x_c\}$. Identify $V_T$ with $\R^{1+d-D}$ through the common
+  value on $T$ and the coordinates outside $T$; then $\varphi|_{V_T}\in\RO(V_T)$ agrees with
+  $\max\{x_a,x_b,x_c\}$ near the triple tie $x^0$. This contradicts Lemma~\ref{par:lem:Y}.\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}\label{par:cor:third}\status{proved}
+$\mu(\MAX_d)\ge\lfloor(d+1)/3\rfloor$ for $d\ge3$, and a network that computes $\MAX_d$ on $\R^d$
+has $w_2\ge\lfloor(d+4)/3\rfloor$ for $d\ge3$.
+\end{corollary}
+\begin{proof}
+Proposition~\ref{par:prop:two} gives $\mu(\MAX_5)\ge2$. By Lemma~\ref{par:lem:strata} and
+induction on $m$, $\mu(\MAX_d)\ge m+1$ for $d\ge3m+2$ and $m\ge1$. Taking
+$m=\lfloor(d+1)/3\rfloor-1$ gives the first claim for $d\ge5$; for $d\le4$ it follows from
+$\mu(\MAX_d)\ge1$ for $d\ge3$ (Lemma~\ref{par:lem:Y}). The second claim follows from
+$w_2\ge\mu(\MAX_d)+1$. Starting instead from $\mu(\MAX_3)\ge1$ gives the weaker
+$\mu(\MAX_d)\ge\lfloor d/3\rfloor$ without Proposition~\ref{par:prop:two}.
+\end{proof}
+
+\begin{remark}[why the strata argument costs three coordinates]\label{par:rem:third}\status{proved}
+Each step of the induction costs three coordinates per absolute value, because
+Lemma~\ref{par:lem:Y} needs three free coordinates. The parity argument costs two, and by the
+sharpness example parity cannot do better. Improving step~(iii) would need vanishing of the
+$g_k$ on $L_T$ that is uniform on $L_T$. Uniformity is automatic in step~(i) only when all $m$
+terms are needed, that is, when $\mu(\MAX_D)\ge m$. If only $\mu(\MAX_D)\ge m-1$ is known, the set
+of vanishing terms may change between chambers of $L_T$, and the deep points (ties among the free
+coordinates) lie on chamber boundaries. On the $(16,8)$ network of
+Example~\ref{par:ex:identities}, the least number of second-layer functions vanishing at a point
+of $L_T$ is $2,6,6$ for $|T|=3,4,5$, while step~(i) predicts at least $\mu(\MAX_{|T|})\ge1,1,2$
+(\texttt{code/stratacheck.py}).
+\end{remark}
+
+\subsection{A proof of \texorpdfstring{$\mu(\MAX_d)\ge2$}{mu(max d) >= 2} through gradient jumps}\label{par:ss:jump}
+The first proof that $w_2\ge3$ for $d\ge5$ used jumps of gradients along hyperplanes instead of
+parity on subspaces. It is superseded by the network theorem, but it is the origin of the
+pairing argument in Proposition~\ref{par:prop:two} and shows where $d\ge5$ enters.
+
+For a hyperplane $H$ with unit normal $n$ and a function $f$ that is piecewise linear near $H$,
+put $[\partial_nf]_H(x)=\partial_nf(x+)-\partial_nf(x-)$.
+\begin{itemize}[leftmargin=*]
+\item \emph{(J1) Jump criterion.} If $\varphi\in\RO$, then $[\partial_n\varphi]_H$ is the same at
+  almost every point of $H$: only the hinges whose hyperplane is $H$ contribute, each by a
+  constant.
+\item \emph{(J2) Jumps of the width.} Let $W=\MAX_d-\MIN_d$, $H_{ab}=\{x_a=x_b\}$ and
+  $n_{ab}=(e_a-e_b)/\sqrt2$. A generic point of $H_{ab}$ is a \emph{max tie} if $x_a=x_b$ exceeds
+  all other coordinates, a \emph{min tie} if it is below all of them, and a \emph{middle tie}
+  otherwise. Then $[\partial_{n_{ab}}W]_{H_{ab}}=\sqrt2$ at generic max ties and min ties and
+  $0$ at generic middle ties.
+\end{itemize}
+Let $C_{pq}$ be the closed cone of $x$ for which $x_p$ is a maximum and $x_q$ a minimum.
+
+\begin{proposition}\label{par:prop:jump}\status{proved}
+Let $d\ge5$. There are no $h,g\in\RO(\R^d)$ and $c\in\R$ with $\MAX_d=h+c|g|$ on $\R^d$.
+\end{proposition}
+\begin{proof}
+\emph{Step 0: reduction to two homogeneous branches.} If $g(0)\ne0$, then $\MAX_d$ agrees near $0$
+with a function in $\RO$, so $\MAX_d\in\ROh$ by the germ lemma and homogeneity; this is impossible
+because $\MAX_d+\MIN_d$ is not linear (proof of Lemma~\ref{par:lem:Y}). So $g(0)=0$, and the germ
+lemma at $0$ together with homogeneity gives $\MAX_d=h+c|g|$ with $h,g\in\ROh$, where $c\ne0$ and
+$g\ne0$. Put $A=h+cg$ and $B=h-cg$. Then $\MAX_d(x)\in\{A(x),B(x)\}$ for every $x$. The sets
+$U_A=\{A=\MAX_d\}$ and $U_B=\{B=\MAX_d\}$ are closed and cover $\R^d$. Write $A=\ell_A+E_A$ and
+$B=\ell_B+E_B$.
+
+\emph{Step 1: self-antipodal confinement.} If $x,-x\in U_A$, then
+$2\ell_A(x)=A(x)-A(-x)=\MAX_d(x)+\MIN_d(x)$. On the interior of $C_{pq}$ the right-hand side is
+$x_p+x_q$. So $U_A\cap(-U_A)\cap\operatorname{int}C_{pq}$ lies in a hyperplane unless
+$2\ell_A=x_p+x_q$ identically, which can happen for at most one unordered pair $\{i,j\}$. The same
+holds for $B$ with a pair $\{k,l\}$ (pairs that do not occur are omitted below). Let
+$G=\R^d\setminus(C_{ij}\cup C_{ji}\cup C_{kl}\cup C_{lk})$. Then $G$ is open, $G=-G$, and, since the
+boundaries of the cones are null, $U_A\cap(-U_A)\cap G$ and $U_B\cap(-U_B)\cap G$ are null sets.
+
+\emph{Step 2: pairing.} For almost every $x\in G\cap U_A$ we have $-x\notin U_A$, hence
+$-x\in U_B$. Then $A(x)=\MAX_d(x)$ and $B(-x)=-\ell_B(x)+E_B(x)=-\MIN_d(x)$; adding,
+\[
+\psi(x):=E_A(x)+E_B(x)=W(x)+\lambda(x),\qquad\lambda:=\ell_B-\ell_A.
+\]
+Symmetrically, $\psi=W-\lambda$ at almost every point of $G\cap U_B$. So the closed sets
+$F_\pm=\{\psi-W=\pm\lambda\}$ together contain almost every point of $G$, hence all of $G$, and
+$F_+\cap F_-\subseteq\Lambda:=\{\lambda=0\}$. (If $\lambda=0$, then simply $\psi=W$ on $G$.)
+Therefore, on each connected component of $G\setminus\Lambda$, $W$ equals $\psi-\lambda$ or
+$\psi+\lambda$. Both lie in $\RO$ and have the same jumps as $\psi$, because $\lambda$ is linear.
+
+\emph{Step 3: contradiction.} Fix $\{a,b\}$ with $H_{ab}\ne\Lambda$; it exists because $\Lambda$ is
+a single hyperplane. Then $\Lambda\cap H_{ab}$ is null in $H_{ab}$. By Step~2 and (J1),
+$[\partial_nW]_{H_{ab}}$ equals the constant $[\partial_n\psi]_{H_{ab}}$ at almost every point of
+$H_{ab}\cap G$. By (J2) this is a contradiction as soon as $H_{ab}\cap G$ contains relatively open
+sets of max (or min) ties and of middle ties.
+
+\emph{Step 4: counting.} A point of $H_{ab}$ with a unique argmax $p$ and unique argmin $q$ lies in
+$G$ if and only if $\{p,q\}$ is not excluded, i.e.\ differs from $\{i,j\}$ and $\{k,l\}$.
+\begin{itemize}[leftmargin=*]
+\item \emph{Middle ties.} Choose $p\ne q$ among the $d-2\ge3$ indices outside $\{a,b\}$. These
+  give at least three unordered pairs, of which at most two are excluded.
+\item \emph{Max ties.} Here $x_a=x_b$ is the maximum and the argmin is some $q\notin\{a,b\}$. The
+  point lies in $G$ if and only if neither $\{a,q\}$ nor $\{b,q\}$ is excluded. An excluded pair
+  that meets $\{a,b\}$ in one index rules out at most its other element as $q$; any other
+  excluded pair rules out nothing. So at most two of the at least three values of $q$ are ruled
+  out.
+\end{itemize}
+In both cases the admissible points form nonempty relatively open subsets of $H_{ab}$.
+\end{proof}
+
+For $d=4$ the counting fails exactly when the excluded pairs are $\{0,1\}$ and $\{2,3\}$ (with
+coordinates indexed from $0$), the shape of $\MAX_4=\max\{m_{01},m_{23}\}$; \texttt{code/comb.py}
+checks the counting step for $4\le d\le8$.
+
+\begin{corollary}\label{par:cor:three}\status{proved}
+For $d\ge5$, every two-hidden-layer network that computes $\MAX_d$ on $\R^d$ has $w_2\ge3$.
+\end{corollary}
+\begin{proof}
+A network $b+c\sigma(g)$ is bounded on one side, while $\MAX_d$ is not, so $w_2\ne1$. Suppose
+$\MAX_d=b+c_1\sigma(g_1)+c_2\sigma(g_2)$ and take germs at $0$. If exactly one $g_k(0)$ is nonzero,
+that term is affine near $0$, and since $\sigma(t)=\frac12(t+|t|)$ the germ has the form excluded by
+Proposition~\ref{par:prop:jump} (after homogeneity). If both are nonzero, $\MAX_d\in\ROh$, which
+is impossible. So $\MAX_d=c_1\sigma(G_1)+c_2\sigma(G_2)$ with $G_k\in\ROh$. If $c_1,c_2$ had the
+same sign, $\MAX_d$ would have constant sign; so after rescaling, $\MAX_d=\sigma(G_1)-\sigma(G_2)$.
+On the open set $\mathcal Q=\{x:\MIN_d(x)<0<\MAX_d(x)\}$, which satisfies $\mathcal Q=-\mathcal Q$,
+we have $\MAX_d>0$, hence $G_1>0$ and $\MAX_d\in\{A,B\}$ with $A=G_1$ and $B=G_1-G_2$ in $\ROh$.
+Steps~1--4 of the proof of Proposition~\ref{par:prop:jump} apply verbatim with $\R^d$ replaced by
+$\mathcal Q$: Steps~1 and~2 only use that $x\in\mathcal Q$ implies $-x\in\mathcal Q$, and Step~4
+needs tie points with $\MAX_d>0>\MIN_d$, which exist.
+\end{proof}
+
+\subsection{Representations with a negative coefficient}\label{par:ss:negative}
+One might try to prove $w_2\ge\mu(\MAX_d)+2$, which would give $w_2(\MAX_4)=3$. Both diagonal
+points help: if $\MAX_d=\sum_kc_k\sigma(G_k)$ with $G_k\in\ROh$, then $\MAX_d(\ones)=1$ forces some
+$k_0$ with $c_{k_0}>0$ and $G_{k_0}(\ones)>0$, and $\MAX_d(-\ones)=-1$ forces some $k_1$ with
+$c_{k_1}<0$ and $G_{k_1}(-\ones)>0$. If $w_2=2$ and $d\in\{3,4\}$, then $k_0\ne k_1$, and
+$G_{k_1}(\ones)=0$ since otherwise $\MAX_d$ would agree with a function in $\RO$ near $\ones$. The
+germ at $\ones$ then gives $\MAX_d=\varphi-c|P|$ with $\varphi,P\in\ROh$ and $c>0$. Such
+representations exist, so this route needs finer information (such as $G_{k_0}(-\ones)=0$ and
+$G_{k_1}(\ones)=0$ together).
+
+\begin{example}\label{par:ex:negc3}\status{computer-verified}
+Index the coordinates of $\R^3$ by $\{0,1,2\}$ and put
+$G=3|x_0-x_1|-3|x_0-x_2|-3|x_1-x_2|-4x_0-4x_1+8x_2$. Then $\MAX_3+\frac1{12}|G|\in\ROh(\R^3)$, so
+$\MAX_3=F-\frac1{12}|G|$ with $F\in\ROh$. Both sides are equivariant under $x\mapsto x+t\ones$, so
+it suffices to work in the plane $\ones^\perp$, where a positively homogeneous piecewise-linear
+function lies in $\ROh$ if and only if its gradient jumps along antipodal rays agree. This is
+checked numerically by \texttt{code/negc3.py}, and exactly in rational arithmetic (exact
+computation, not archived).
+\end{example}
+
+\subsection{A Strassen-style flattening}\label{par:ss:flat}
+Let $\MAX_d=b+\sum_{k\le w_2}c_k\sigma(g_k)$ with $g_k\in\RO$. Let $a_k^f$ be the kink coefficient of
+$g_k$ along $H_f=\{x_a=x_b\}$ for a pair $f=\{a,b\}$, normalized so that $\sigma(x_a-x_b)$ has
+coefficient $1$; it is constant along $H_f$. At a point $q$
+where no $g_k$ vanishes, $\sigma(g_k)$ has kink coefficient $a_k^f[g_k(q)>0]$ along $H_f$ near $q$.
+Put $u_f=(c_ka_k^f)_k\in\R^{w_2}$ and $s_q=([g_k(q)>0])_k\in\R^{w_2}$. For a matching $M$ and $e\in M$,
+let $P_{M,e}$ be the stratum where every pair of $M$ is tied, the pair $e$ is on top, and the
+other pairs of $M$ are not. At $p\in P_{M,e}$, comparing kinks along $H_f$ gives
+\[
+\langle u_f,s_p\rangle=[f=e]\qquad(f\in M),
+\]
+a factorization into hyperplane data times point data, as in Strassen's flattenings.
+
+\begin{lemma}[flattening]\label{par:lem:flat}\status{proved}
+Let $M$ be a matching of size $t$. If every stratum $P_{M,e}$, $e\in M$, contains a point $p_e$ at
+which no $g_k$ vanishes, then the vectors $u_f$, $f\in M$, are linearly independent, so
+$w_2\ge t$.
+\end{lemma}
+\begin{proof}
+The $t\times t$ matrix $(\langle u_f,s_{p_e}\rangle)_{f,e\in M}$ is the identity, and it is the
+product of the matrix with rows $u_f$ and the matrix with columns $s_{p_e}$, both of which have
+$w_2$ as inner dimension.
+\end{proof}
+
+\begin{remark}[two obstructions]\label{par:rem:minrank}\status{proved}
+\emph{A linear barrier.} Using all strata where a pair $e$ is on top and all other coordinates are
+tied, and assuming as in Lemma~\ref{par:lem:flat} that each contains a point where no $g_k$
+vanishes, the same reasoning bounds $w_2$ below by the least rank of a matrix indexed by pairs with
+ones on the diagonal and zeros at disjoint pairs, i.e.\ the minrank of the triangular graph $T(d)$.
+This minrank is at least $\lfloor d/2\rfloor$ (a matching gives an identity submatrix) and at most
+$d-2$: colour each pair by its smaller element if that is at most $d-3$, and colour the pairs inside
+the last three indices with one more colour; each colour class is a set of pairwise intersecting
+pairs, and the sum of the all-ones blocks of the $d-2$ classes has rank at most $d-2$. So this
+flattening can never give more than $d-2$; a quadratic bound needs higher-order data.
+
+\emph{Degenerate terms.} Lemma~\ref{par:lem:flat} needs points where no $g_k$ vanishes. On the exact
+$(16,8)$ network for $\MAX_5$, the identity $\langle u_f,s_p\rangle=[f=e]$ holds at every
+nondegenerate point, but $26$ of the $30$ strata $P_{M,e}$ contain a term that vanishes on the
+stratum without vanishing identically nearby, and for some strata all six relevant terms do
+(\texttt{code/flatcheck.py}). So real constructions work inside the degenerate locus, through the
+zero sets. At a degenerate point the germ of such a term depends only on the transverse
+coordinates $y_f=x_a-x_b$, and these terms combine to a function in $\RO$ of $y$; a working
+flattening would have to act on germs and bound the rank of these relations.
+\end{remark}

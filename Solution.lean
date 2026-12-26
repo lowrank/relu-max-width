@@ -141,13 +141,14 @@ theorem width_skip_sharp :
   exact ⟨⟨_, _, _, _, _, _, 0, Pi.single 2 1, ReluMax.Net.skip_sharp3⟩,
     ⟨_, _, _, _, _, _, Pi.single 1 1, Pi.single 3 1, ReluMax.Net.skip_sharp4⟩⟩
 
-/-- Proposition 7.2. There are no bias-free one-hidden-layer functions `A, B` on `ℝ⁵` with
-`max₅ x ∈ {A x, B x}` for every `x`. -/
+/-- Companion note `notes/note.tex`, Proposition 2.2. There are no bias-free one-hidden-layer
+functions `A, B` on `ℝ⁵` with `max₅ x ∈ {A x, B x}` for every `x`. -/
 theorem not_two_branch_max5 {A B : (Fin 5 → ℝ) → ℝ} (hA : A ∈ R1h 5) (hB : B ∈ R1h 5)
     (hmax : ∀ x, maxd x = A x ∨ maxd x = B x) : False := by
   exact ReluMax.not_two_branch_max5 hA hB hmax
 
-/-- Lemma 7.3. If `μ(max_D) > m`, then `μ(max_d) > m + 1` for every `d ≥ D + 3`. -/
+/-- Companion note `notes/note.tex`, Lemma 2.3. If `μ(max_D) > m`, then `μ(max_d) > m + 1` for
+every `d ≥ D + 3`. -/
 theorem main_lemma {D m : ℕ} [NeZero D] (hD : ¬ AbsRep (maxd (d := D)) m)
     {d : ℕ} [NeZero d] (hd : D + 3 ≤ d) : ¬ AbsRep (maxd (d := d)) (m + 1) := by
   exact ReluMax.main_lemma hD hd
