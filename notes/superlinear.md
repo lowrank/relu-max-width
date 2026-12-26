@@ -1192,6 +1192,8 @@ windmills are far from tight (R/u = 8/15 for the y-hub windmill with F = 8). Scr
 `referee/core.py`, `exh.c`, `exh2.c`.
 
 The other links (§7, §9, §10, §12, §13) have not had an independent read.
+*(2026-12-26: the paper version of the whole chain, paper §7, was refereed line by line. No error or
+gap was found; the minor fixes are in commit c2096fb.)*
 
 ## 16. General first layers: the random-restriction method (2026-12-25, later)
 
@@ -2584,8 +2586,8 @@ restriction on germs at all.
   σ(x(S) − |S|x_t) for |S| = 2, …, 6.
   - It vanishes near all 120 reverse-lex flag points. This was checked by the referee and again in
     `cyclic/starsum_verify.py`.
-  - It vanishes near none of 60 lexicographic points, and near 8 of 60 tied flag points with
-    blocks of size ≤ 3.
+  - It vanishes near none of 60 lexicographic points. At tied flag points it vanishes exactly at
+    the untied ones (120 of 480; §21).
 - *Every germ is free.* With all supports allowed, every configuration of objects inside a fixed
   face, modulo rev-lex-null ones, extends to a neuron that vanishes near every reverse-lex flag
   point.
@@ -2776,3 +2778,288 @@ What it covers:
 - All are fixed above.
 
 Scratch: `cyclic/`, `referee20/`.
+
+## 21. Tied flag points: a smaller causal free class, and what ties cost (2026-12-26)
+
+§20 found that reverse-lex points make every rev-lex-null object free, cyclic triples included.
+The cause is that a status is decided by one element. This section lets every level of the flag
+below U hold several elements (a *block*), so that a status is decided by a *sum*. That keeps
+causality block by block and shrinks the free class, for supports ≤ d − k, to the *subset-null*
+objects. These are also the objects that are free by themselves at lexicographic points (generic
+normals; Prop. SN.1). There are two prices:
+- a rate condition on ties, which §12's counting does not yet handle;
+- for unbounded supports, ties do not help: once non-generic normals are allowed, every germ tested
+  is free, as at reverse-lex points (found by the referee; checked).
+
+**Tied flag points.** A *tied flag* of U is an ordered partition of W = [n]∖U into blocks
+B₀ (just below U), B₁, …, together with an internal order in each block. Put F_j = U ∪ B₀ ∪ ⋯ ∪ B_{j−1}
+and
+
+  p = Σ_j t_j 1_{F_j} + Σ_b δ_b η^{(b)},   t_{b−1} ≪ δ_b ≪ t_b,
+
+where η^{(b)} is a reverse-lex flag point of the internal order of B_b, supported on B_b. The gap
+above block b is t_b, so the spread inside a block is smaller than the gap above it and larger
+than the gap above that.
+
+**Lemma RL_t (status rule; proved).** Let w be a zero-sum normal with supp w = S ⊄ U. Let B be the
+lowest block meeting S, and A = S ∩ B. Then w is on at p iff
+- w(A) < 0, or
+- w(A) = 0 and w_a < 0, where a is the internally lowest element of A.
+
+*Proof.* Let B = B_b. Then w(F_j) = 0 for j > b and w(F_b) = −w(A), so the leading term of ⟨w,p⟩
+is −t_b w(A). If w(A) = 0, the next term is δ_b⟨w_A, η^{(b)}⟩: every other term is O(t_{b−1}) or
+O(δ_{b′}) with b′ < b. By Lemma RL inside B (w_A is zero-sum and nonzero), it has the sign of
+−w_a. ∎
+- Checked against exact difference quotients for 200 random neurons with supports 2–4, including
+  degenerate normals with w(A) = 0: 0 mismatches in 792 gradient coordinates (scratch
+  `cyclic/tied_check.py`). That script uses a generic internal point η, with status ⟨w_A, η⟩ > 0,
+  not the reverse-lex internal rule. The referee checked the stated rule with a genuine internal
+  reverse-lex point: 0 mismatches in 28218 normals, 3308 of them with w(A) = 0
+  (`referee21/rl_t_check.py`).
+- *Causality.* The status of w is decided by its lowest block. So the top-down reading of
+  Theorem R_hyp is causal block by block: the blocks are revealed from the bottom, and removing a
+  block decides the normals whose lowest block it is. It is not causal element by element:
+  revealing y before x cannot decide a normal whose status depends on w_x + w_y. Prop. T needs
+  element-by-element causality, so it does not transfer as it stands (route (B) below).
+- *Braid normals.* For e_a − e_b the rule reduces to the order of a and b in the refined order.
+  Suppose the refined order is uniform and independent of the cut into blocks. Then every braid
+  neuron has the same statuses, the same V and the same germ as in the braid model. So all
+  braid-model results (§§12–15) hold verbatim at tied flag points.
+
+**Validity.** Put D^S(A) = Σ_{supp w = S, w on at A} a_w w. This is defined for every nonempty
+A ⊆ S, refined by the internal order when some normals have w(A) = 0. Then
+
+  V ⟺ Σ_{S⊄U} D^S(A_S)|_{W′} + λ|_{W′} = 0,   A_S = S ∩ (lowest block meeting S∖U).
+
+**Lemma LI_t (proved).** Let 𝒯 be a family of distinct subsets of a finite set W, each of size
+≥ 2, with functions g_T(A) of the nonempty A ⊆ T (and of the internal order of A). If
+Σ_T g_T(A_T) is the same for every tied flag of W, then every g_T is constant.
+
+*Proof.* This is Lemma LI's proof with "a lowest" read as "{a} is the lowest block". In the step
+for T = W, the lowest block can be any nonempty subset of W. ∎
+
+**Theorem F_t (the free class at tied flag points; proved).** Call an object on S *subset-null* if
+D^S(A) = c^S is the same vector for every nonempty proper A ⊆ S, refined statuses included. Let
+every support have size ≤ d − k. Then G vanishes near every tied flag point of every k-face iff every object is subset-null and
+G = Σ_S Ñ_S, where Ñ_S = Σ_{supp w=S} a_w σ(⟨w,·⟩) − ⟨c^S,·⟩.
+
+*Proof.* As for Theorem F, with Lemma LI_t in place of Lemma LI. Take U disjoint from S. An object
+on S′ ⊋ S with S′∖U = S has A_{S′} = A_S, so by induction it contributes the constant c^{S′}.
+When all of S lies in one block, w(S) = 0 for every normal, and the internal rule gives M^S_{low}.
+That condition is implied by the singletons. ∎
+- The statement is deterministic. For the probability-one reading, let every tied flag occur with
+  positive probability.
+
+*Geometric form (generic normals).* Let N_S = Σ a_w σ(⟨w,·⟩). The gradient of N_S near the cube
+vertex −1_A (mod the diagonal) is D^S(A), and near +1_A it is D^S(S∖A). (A normal with w(A) = 0
+has −1_A on its hyperplane, so for it the refined status replaces the gradient.)
+- Rev-lex-null (§20): ∇N_S is constant near the s points −e_t.
+- Subset-null: ∇N_S is constant near all 2^s − 2 nonconstant cube vertices ±1_A.
+
+**Proposition SN (structure of subset-null objects).**
+1. *Subset-null = free by itself at lexicographic points* (proved, per support, for generic
+   normals and |S| ≤ min(k + 1, d − k), so that every A occurs). Cross-support cancellation at
+   lexicographic points is not settled (§20).
+   - At lex points an object inside W′ contributes P^S_{high} = V^S − M^S_{high}. An object
+     meeting U in A contributes Σ_{w(A)>0} a_w w = V^S − D^S(A).
+   - So it is free by itself iff M^S ≡ c and D^S(A) = c on S∖A for every proper A.
+   - Apply the second condition to A and to S∖A. On A it gives D^S(A) = V − c. Summing all
+     coordinates of D^S(A) then gives (V − 2c)(A) = 0. This holds for every A, so V = 2c, and
+     hence D^S(A) = c.
+   - The converse is immediate.
+   - So the objects that are lex-free by themselves lie in 𝒩″, and on 3-supports they are exactly
+     the null blocks. On 4-supports they neither contain nor are contained in the sign-pattern
+     null blocks, as §20 records: some of those that cross resonance chambers are not free. At
+     s = 4, sign-pattern null blocks span 27 dimensions modulo chamber-consistent ones, 18 of
+     them subset-null and 9 not (referee).
+2. *Pattern level* (necessity proved; sufficiency checked for s ≤ 5).
+   - Subset-null forces M^S ≡ c and V^S = 2c, that is, P^S ≡ M^S: the gradients near +e_t and −e_t
+     agree.
+   - For the merged vectors y_P of the sign patterns, this is one vector condition beyond
+     rev-lex-null.
+   - Conversely, every pattern-level configuration with M ≡ c and V = 2c refines to a
+     subset-null object. This was checked from all resonance chambers for s = 3, 4, 5.
+   - The scalar dimensions modulo sign-pattern null blocks are 2^{s−1} − s − 1 = 0, 3, 10. Those of
+     rev-lex-null objects are 2^{s−1} − s = 1, 4, 11. Multiply by s − 1 for objects.
+   - Per support, subset-null objects and sign-pattern null blocks have the same dimension (scalar
+     0/0, 9/9, 170/170 for s = 3, 4, 5, with intersections 0, 6, 160; generic normals;
+     `cyclic/tied_free.py`, confirmed by the referee). So each class has 0, 9 and 40 dimensions
+     outside the other: for s ≥ 4 the two classes are incomparable. Beyond their intersection with
+     null blocks, subset-null objects give 85 dimensions in ℝ⁵, against 124 for rev-lex-null
+     objects.
+3. *Three-supports.* Subset-null objects on 3-supports are exactly the null blocks, because there
+   the sign patterns are the resonance chambers. A cyclic triple has M ≡ 2v but V = 3v, so it
+   violates V = 2c. On any 3-support, D({a,b}) = P_c, since w({a,b}) = −w_c. So at a tied point
+   where the lowest part of T (T = S∖U, as in §20) is a tied pair {a,b}, a cyclic triple
+   contributes P_c = v instead of M = 2v.
+
+Checks (exact, `cyclic/tied_check.py`, `cyclic/tied_free.py`):
+- The cyclic-triple neuron of Theorem M″, at tied points with blocks of size ≤ 2, vanishes
+  exactly when no triple has a tied pair as its lowest part: the prediction agrees at 120/120
+  points.
+- The 10-normal subset-null 4-object of §20, replicated over the 4-subsets of [7], vanishes near
+  30/30 tied points with blocks of size ≤ 3.
+- A chamber-consistent null block vanishes near 30/30 tied points. A sign-pattern null block that
+  spreads over two resonance chambers vanishes near 8/30.
+
+**What ties cost: a rate condition (proved).** Tied points kill rev-lex-null objects only through
+ties, and a fixed pair is rarely tied. Let ρ be the largest probability that two given elements
+of W share a block. The tie law is drawn given U and is exchangeable on W, and ρ bounds the
+conditional pair-tie probability given U.
+
+*Proposition (sparse cyclic configurations).* Let X ⊆ [n] with |X| = x. Let G = Σ_{T⊆X} Ñ_T be
+the cyclic-triple neuron on the triples of X, with every v_T ≠ 0. Then at random tied flag points
+of random k-faces,
+
+  F(G) ≥ P(|U ∩ X| ≥ 3) · (1 − x²ρ),
+
+with the germ outside 𝒮_U (defined below), and indeed outside any class whose objects on
+3-supports are generalized-star classes and null blocks. In particular, for k ≥ 3 and
+x = ⌊(2ρ)^{−1/2}⌋ with 3 ≤ x ≤ n/k, F(G) ≥ c·k³ n^{−3} ρ^{−3/2}.
+
+*Proof.*
+- Q holds when some triple of X lies in U. Then the germ contains Ñ_T, whose non-null groups have
+  three different centres. A generalized star can absorb at most one of them, and the remaining
+  objects of a cheap germ on 3-supports are null blocks. By uniqueness of R1h representations,
+  the germ is not cheap.
+- If no block contains two elements of X∖U, every triple T meeting W′ in at least two elements has
+  a singleton lowest part, and so contributes 2v_T, as at reverse-lex points. Hence V holds.
+- Q holds on {|U ∩ X| ≥ 3} whether or not V holds, since the objects inside U are fixed.
+- By the union bound, P(some block contains two elements of X∖U | U) ≤ C(x,2)ρ ≤ x²ρ. ∎
+
+Consequences:
+- If the blocks are cut from a uniform order with each gap tied independently with probability
+  q < 1, then ρ ≤ 2q/((1 − q)(n − k − 1)). Taking x ≍ √n gives F ≳ c(q) k³ n^{−3/2} (for k ≤ √n).
+  So with bounded ties, (C) can hold at best at rate n^{−3/2} for the subset-null cheap class: the
+  free class shrinks, but sparse cyclic configurations remain *nearly* free.
+- (C) at rate n^{−2} with the cheap class 𝒮 below therefore needs ρ ≥ c(k, C)·n^{−2/3}. For an
+  exchangeable law this implies in particular E Σ_b |B_b|² ≳ n^{4/3}. Examples are blocks of size
+  ≍ n^{1/3}, or a single block of size n^{2/3}.
+- *Higher-order analogues (referee; same proof).* On a (2j−1)-support take the self-dual family
+  D(A) = c + [|A| ≥ j]·y with y ≠ 0. It is rev-lex-null but not subset-null, is outside 𝒮 for
+  every centre, and is killed only by a block that holds at least j elements of X∖U. Sparse
+  configurations of such objects force ρ_j ≳ n^{−(j−1)+1/(2j−1)}, where ρ_j is the probability
+  that j given elements share a block (ρ₃ ≳ n^{−9/5}). Uniform blocks of size n^β need
+  β ≥ 1/((j−1)(2j−1)), which binds at j = 2; both examples above satisfy every such condition.
+  (Realizability of the family is covered by the span result below for 2j − 1 ≤ 7.)
+- Braid neurons are unaffected by any of this. The obstruction found here involves only objects
+  that are rev-lex-null but not subset-null. Rates for other non-free neurons at tied points have
+  not been analysed, and Theorem R with blocks is open.
+- At reverse-lex points (ρ = 0), the cyclic neuron on all triples has F = P(some triple in U) = 1
+  for k ≥ 3 unless the cheap class contains Ñ_T. That is §20.
+
+**Unbounded supports at tied points (ranks; mod p except at (6,3)).** Theorem F_t needs supports
+≤ d − k, as Theorem F does.
+- The star sums of §20 survive exactly at the untied (reverse-lex) flags; any tie kills them. With
+  (d, k) = (6, 3) the integer example survives at 120 of all 480 tied flags, exactly the untied
+  ones (referee, enumerating every flag; the earlier "8 of 60" was a random sample, and 1/9 of
+  those flags were untied).
+  - The reason is that a tie changes the statuses of the star normals whose support meets the
+    lowest block of T = S∖U in two or more elements. (An earlier one-line formula here was
+    incomplete: when the lowest part is all of T, the lift S = T uses the internal rule and
+    contributes α_m(e_a − 1_T/m) − mγ_m 1_T, with a the internally lowest element. The corrected
+    formula matches the gradient at 480/480 flags; referee.)
+- Large supports compensate for germs. The question is which configurations of objects inside a
+  fixed face extend to a neuron that vanishes near every tied flag point.
+  - It was computed with the families (D^S(A))_A as variables, which is exact by Lemma LI_t.
+  - *Generic normals* (no vanishing proper subset sum) realize exactly the self-dual families,
+    D(A) + D(S∖A) = V: the chamber indicators span the self-dual functions for s ≤ 7. Their
+    dimension is 2^{s−1}(s−1) = 2, 8, 24, 64, 160 for s = 2, …, 6.
+  - *Non-generic normals* (some w(A) = 0) have order-dependent refined statuses and realize
+    strictly more families: span{st_w ⊗ w} has dimension 2, 8, 36, 184, 660 for s = 2, …, 6
+    (referee; stable as the entry bound grows).
+  - Ranks were taken mod p = 2³¹ − 1 (`cyclic/tied_freeall2.py`, `referee21/nongeneric.py`). At
+    (6, 3) they agree with exact integer ranks.
+  - The results, counted modulo subset-null objects:
+
+  | (d, k) | supports | tied, generic normals | tied, all normals | reverse-lex | rev-lex-null mod subset-null |
+  |---|---|---|---|---|---|
+  | (5, 2) | all | 0 of 1 | 1 of 1 | | 0 |
+  | (6, 2) | all | 0 of 1 | 1 of 1 | | 0 |
+  | (7, 2) | all | 0 of 1 | | | 0 |
+  | (5, 3) | all | 6 of 9 | 9 of 9 | | 2 |
+  | (6, 3) | ≤ 3 | 0 of 9 | | | 2 |
+  | (6, 3) | all | 2 of 9 | 9 of 9 | 9 of 9 | 2 |
+  | (7, 3) | all | 2 of 9 | | | 2 |
+  | (7, 4) | ≤ 3 | 0 of 30 | | | 8 |
+  | (7, 4) | all | 29 of 51 | | | 20 |
+
+- With generic normals the free part at (6, 3) and (7, 3) is exactly the cyclic direction on the
+  3-support inside U (M ≡ 0, V ≠ 0); at (7, 4) it exceeds even the rev-lex-null objects.
+- With all normals it is full at (5, 2), (6, 2), (5, 3) and (6, 3).
+  - *Explicit witness (referee; re-verified).* The braid triangle σ(x₀−x₁) + σ(x₁−x₂) + σ(x₂−x₀)
+    inside U₀ = {0, 1, 2} is outside 𝒞′, 𝒞″ and 𝒮: no centre covers all three edges, and
+    2-supports carry no null blocks and no rev-lex-null objects. Over ℚ it extends to a neuron on
+    ℝ⁶ with 475 normals, supports ≤ 5, 276 of them non-generic, that vanishes near all 480 tied
+    flag points of all 3-faces. I re-checked this with my own construction of the tied points
+    (two scale ratios, 10⁴ and 10⁶, exact integers): 480/480, and no ⟨w, p⟩ = 0 (scratch
+    `check21/my_verify.py`). At (5, 2) a single σ(x₀−x₁) extends the same way (240/240; referee).
+  - Summing permuted copies with generic coefficients, as in §20, then gives survival with
+    probability 1 and a non-cheap germ at every face.
+- So without a support bound, tied points restrict germs no more than reverse-lex points do, in
+  every case computed. Both routes below are stated in the bounded-support model (supports ≤ s₀).
+  In route (A) the levels m < s₀ + k cost at most (s₀ + k)²/(n(n−1)), as in §20. Route (B) needs
+  Theorem R for blocks first.
+
+**The two routes (bounded-support model).**
+- *(A) Reverse-lex points, cheap class 𝒞″* (§20). Theorem R_hyp holds as proved. Needed:
+  (L_gen,k″), and (C_gen″) as object anti-concentration.
+- *(B) Heavily tied flag points, cheap class 𝒮_U* = {H + N : H a generalized star or linear,
+  N a sum of subset-null objects inside U}.
+  - 𝒮 ⊊ 𝒞″, so (L_gen,k^𝒮) is implied by (L_gen,k″). On objects with 3-supports, 𝒮 and 𝒞′
+    agree. For s ≥ 4 they are incomparable (Prop. SN.2), and so are (L_gen,k^𝒮) and (L_gen,k′).
+  - Braid results transfer verbatim (refined order uniform and independent of the cut), and the
+    status rule is causal block by block.
+  - Open: Theorem R with blocks of size ≍ n^{1/3}. §12's counting factors (1 − b/s) assume
+    single-element levels. A block step needs a new notion of blocked set: removing a block can
+    be valid when removing its elements one at a time is not. The residual at the first bad level
+    must also have the model's law on m elements, so the tie law must be hereditary, for example
+    with block sizes depending on depth.
+  - Open: (C_gen^𝒮). The anti-concentration now comes from ties as well as from the order.
+- Both routes end in a global question of the same kind:
+  - (A) asks whether σ(generalized stars + rev-lex-null objects) can form max_k;
+  - (B) asks the same for subset-null objects, which differ from sign-pattern null blocks by 0, 9
+    and 40 dimensions in each direction on 3-, 4- and 5-supports.
+
+**Status after §21.**
+- Proved:
+  - Lemma RL_t and Lemma LI_t;
+  - Theorem F_t: the free class at tied flag points (supports ≤ d − k) is the subset-null class,
+    which is also the class of objects free by themselves at lexicographic points (Prop. SN.1,
+    generic normals);
+  - the pattern-level necessary condition P ≡ M;
+  - braid results transfer (refined order uniform and independent of the cut);
+  - the rate proposition: (C) at rate n^{−2} needs ρ ≳ n^{−2/3}, and ρ_j ≳ n^{−(j−1)+1/(2j−1)}
+    for j-fold ties.
+- Checked:
+  - pattern-level sufficiency for s ≤ 5;
+  - the tied-point behaviour of cyclic triples, of subset-null objects and of null blocks;
+  - with unbounded supports and non-generic normals, tied points leave every germ free at (5, 2),
+    (6, 2), (5, 3) and (6, 3), with an exact witness (the braid triangle) at (6, 3). With generic
+    normals only, the free part is the cyclic direction at (6, 3) and (7, 3), and 29/51 at (7, 4).
+- Open:
+  - route (A): (L_gen,k″) and (C_gen″);
+  - route (B): (L_gen,k^𝒮), Theorem R for large blocks, and (C_gen^𝒮).
+
+**Independent check of §21 (2026-12-26).** A referee re-derived §21 with its own code (scratch
+`referee21/`).
+- Confirmed: Lemma RL_t (0/28218, with the genuine internal rule), Lemma LI_t, Theorem F_t,
+  Prop. SN (dimensions 0, 9, 40 and 85 vs 124; the span of chamber indicators for s = 3–7), the
+  rate proposition, the cyclic-triple and 4-object checks, and every number of the generic-normal
+  table, rebuilt by enumerating every tied flag.
+- Found:
+  - non-generic normals make every tested germ free at tied points with unbounded supports (the
+    substantive finding; witness re-verified independently);
+  - the overclaim "the lexicographic free class" (only free by itself, generic normals, all A
+    occurring);
+  - route (B) has no chain yet, so the low-level cost applies to route (A) only;
+  - the star-sum formula was incomplete, and the star sum survives exactly at untied flags;
+  - "those that cross resonance chambers are not free" (only 9 of 27 dimensions at s = 4);
+  - subset-null objects and sign-pattern null blocks are incomparable for s ≥ 4;
+  - the rate proposition's hypotheses and wording, plus higher-order tie analogues;
+  - "the rate condition concerns only…" was heuristic;
+  - the RL_t check used a generic internal point;
+  - Theorem F_t's probability hypothesis, causality wording, and "exact ranks".
+- All are fixed above.
+
+Scratch: `cyclic/`, `referee21/`, `check21/`.
