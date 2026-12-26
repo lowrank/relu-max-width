@@ -1253,6 +1253,9 @@ F_U iff w_c ≥ 0 for every c ∉ U, that is, iff supp w⁻ ⊆ U.
 - A b-dead neuron survives at every 5-face U ∋ b, a fraction 5/d. So, as in the braid model, the
   cheap class must contain the b-dead germs.
 
+*(Correction, §19: with 𝒞 = generalized stars, (C_gen) below is false. Merged null blocks survive at
+every flag point with a non-star germ. The cheap class must contain their germs, as 𝒞′ of §19 does.)*
+
 **The general template (conditional; the proof of §9 verbatim).** Let 𝒞 be a class of germs.
 Suppose:
 - (L_gen) max₅ ∉ span{σ(H) : H ∈ 𝒞} + R1h(ℝ⁵), where R1h has arbitrary hyperplanes. Better, the
@@ -1291,6 +1294,9 @@ most s, so that the hypergraph constraints have bounded rank.
    - Proof: a hyperplane meeting int R^e carries no jump, so every hyperplane with nonzero jump
      has a normal of constant sign on R^e. Orient each so that its ReLU vanishes on R^e. The
      remaining linear term vanishes on the full-dimensional cone R^e, so it is 0. ∎
+   - *(See §19.)* This concerns neurons that survive at the faces U ∋ e because they vanish on
+     R^e. Theorem M of §19 gives neurons that survive at every face, at flag points, with germs
+     that are not generalized stars.
 3. *Ray values do not see the difference.* For x = 1_S, ⟨v, 1_S − [e∈S]1⟩ = v(S) − [e∈S]|v|, so
    a generalized star has the same ray values as its braid shadow Σ_c w_c σ(x_c − x_e),
    w = Σ_v a_v v. Hence it has the same κ₅. They differ only inside chambers.
@@ -1724,7 +1730,8 @@ Conversely, a consistent family of cheap face identities, in which each cheap ge
 restriction of one global star, is exactly such a network. So the consistency reformulation, for
 cheap neurons that are global stars, *is* the question of m₀(d).
 
-The only extra freedom in general networks is a global neuron that is not a star but restricts
+*(Incomplete; see §19, Theorem M: a neuron built from null blocks survives at every face with a
+non-star germ.)* The only extra freedom in general networks is a global neuron that is not a star but restricts
 to stars with *different* centres on different faces. An example is a sum of two star blocks on
 disjoint triples, where each block vanishes at faces that do not contain it with probability about
 1/3. Its survival probability is of order (k/d)³. How often such neurons can be cheap is an
@@ -1775,6 +1782,10 @@ them and found no step that uses k = 5:
 
 So for every k ≥ 3, W_k is locally dense and uniformly dense. Raising k creates no finite germ
 or measure certificate for (L_gen,k).
+
+*(Correction, §19: (C_gen,k) as stated here is false. The global question must be asked for the
+enlarged cheap class 𝒞′ = generalized stars or linear, plus null blocks, unless σ(𝒞′) ⊆ W_k, which
+is open.)*
 
 **Where the general case stands.** Every face-restriction route reduces to one concrete global
 question: *for some k, can no two-hidden-layer network compute max_k when each second-layer
@@ -1911,7 +1922,8 @@ So the choice is between recursion (reverse-lex) and rigidity (continuous or lex
 - *Weaker exponents.* Φ″ with C₀(1 + min_h e)^{−θ}, θ > 1/2, would give (C_gen) at n^{−2θ}, and so
   w₂ ≥ c·d^{2θ} given (L_gen,k).
 
-**Status of the general case after §17.**
+**Status of the general case after §17.** *(Superseded in part by §19: the target (C_gen) is false
+as stated. Everything below applies to the repaired target (C_gen′).)*
 - Proved:
   - the reduction of (C_gen) to reflected neurons (Theorem R_hyp), for all first layers;
   - the charge rule for reflected neurons;
@@ -2164,7 +2176,8 @@ Its numerical checks:
 
 Scratch: `referee18/`.
 
-**Status after §18.**
+**Status after §18.** *(See §19: §18 serves the repaired target (C_gen′). For 3-traces, Φ″ itself
+fails.)*
 - Proved:
   - Ψ′ for two-way weights;
   - Lemmas E, W, LO₁, LO₂ and LO_t;
@@ -2176,3 +2189,257 @@ Scratch: `referee18/`.
 - Open:
   - hyperedge traces (the extension of the lemmas, then H2″);
   - (L_gen,k) for some k (§16.6).
+
+## 19. Merged normals: (C_gen) is false as stated, and the repaired program (2026-12-26)
+
+Setting up hyperedge traces for §18 exposed a flaw upstream of it. A flag point never separates
+normals that share a support and a sign pattern. Such normals can be combined into blocks that
+vanish near every flag point. A neuron built from these blocks survives at every face, and its
+germ is not a generalized star. So (C_gen,k) of §16.6, the target of §§17–18, is false as stated.
+
+This section:
+- proves that failure;
+- shows that no choice of random point avoids it;
+- states the repaired program.
+
+§§17–18 remain valid; only their target changes.
+
+**Definition (null block).** A *null block* on S is a finite family of normals with support S and
+the same sign pattern on S, with coefficients a_w satisfying Σ a_w w = 0. Its function is
+N = Σ a_w σ(⟨w,·⟩).
+- 𝒩_U is the span of null-block functions with S ⊆ U.
+- Normals with a common support and sign pattern but Σ a_w w ≠ 0 form a *visible group*, with
+  merged vector Σ a_w w.
+- The braid model has no null blocks. A zero-sum normal of support 2 is a multiple of e_a − e_b
+  or of e_b − e_a, and these have different sign patterns.
+
+**Lemma NB (null blocks are invisible at reverse-lex points; proved).** Let N be a null block on
+S, and let p be a reverse-lex flag point of the face U.
+- If S ⊄ U, then N ≡ 0 near p.
+- If S ⊆ U, then N(p) = 0, and the germ of N at p is N.
+- N contributes nothing to any gradient coordinate, nor to the linear part λ^p of any germ.
+
+So if G = G₀ + (null blocks), then G survives at p iff G₀ does, and Ĝ^p = Ĝ₀^p + N_U with
+N_U ∈ 𝒩_U.
+
+*Proof.* Suppose S ⊄ U. Every w in the block has support S, so they share their lowest element
+and its sign. By Lemma RL they all have the same nonzero sign at p. Near p, then,
+N = [all on]·⟨Σ a_w w, x⟩ = 0. If S ⊆ U, then ⟨w, p⟩ = x_U·w(U) = 0. ∎
+- At lexicographic points the same holds if, in addition, every subset sum w(T) has one sign
+  throughout the block, counting 0 as a sign. For |S| = 3 this already follows from the sign pattern.
+
+**Theorem M (merged neurons survive everywhere; proved).** For d ≥ k ≥ 4 there is a
+translation-invariant G ∈ R1h with the following property. At every lexicographic and every
+reverse-lexicographic flag point of every k-face U, G(p) = 0, and the germ Ĝ^p:
+- is nonzero on every cone R^e, e ∈ U, so it is not a generalized star;
+- takes both signs, and σ(Ĝ^p) ∉ R1h.
+
+*Construction.* For a triple S and c ∈ S, put {a, b} = S ∖ c and
+
+  h_{S,c} = σ(2x_a + x_b − 3x_c) + σ(x_a + 2x_b − 3x_c) − 3σ(x_a + x_b − 2x_c).
+
+The three normals share their support and sign pattern, and with coefficients (1, 1, −3) they sum
+to 0. So h_{S,c} is a null block. Let G = Σ_{S,c} ε_{S,c} h_{S,c}, with ε_{S,c} = +1 if c = min S
+and −1 otherwise.
+
+*Proof.*
+1. *Survival.* By Lemma NB, G(p) = 0 and Ĝ^p = Σ_{S⊆U} Σ_{c∈S} ε_{S,c} h_{S,c}. This holds at
+   lexicographic points too, since |S| = 3.
+2. *Shape of a block.* h_{S,c}(x) > 0 exactly when x_c lies strictly inside the middle third of
+   the segment between x_a and x_b. Otherwise h_{S,c} = 0.
+   - Put p = x_a − x_c and q = x_b − x_c. If p and q have the same sign, all three normals agree,
+     so h = 0.
+   - If p > 0 > q, then 2p + q > p + q > p + 2q. Here h = min(2p + q, −p − 2q) when
+     2p + q > 0 > p + 2q, and h = 0 otherwise.
+   - The case q > 0 > p is symmetric.
+3. *Not a star; both signs.*
+   - Fix e ∈ U and distinct a, b, c ∈ U ∖ e.
+   - Take z_a = 0, z_b = 3, z_c = 3/2 and z_e = 100. Put the remaining coordinates of U at
+     −10³, −10⁴, ….
+   - Then c lies in the middle third between z_a and z_b. No other element of any triple of U lies
+     in the middle third between the other two.
+   - So Ĝ = ε_{abc,c}·h_{abc,c} ≠ 0 at this point of int R^e.
+   - Choosing whether c is the smallest of a, b, c gives either sign.
+4. *σ(Ĝ) ∉ R1h.* Both signs alone would not suffice: σ(x₁) − 2σ(−x₁) takes both signs, yet σ of
+   it is σ(x₁). Instead:
+   - Label so that c = min{a, b, c} and e ≠ min{a, b, e}. Put any further coordinates of U at
+     −10³, −10⁴, ….
+   - Only h_{abc,c} has a kink on H = {2z_a + z_b = 3z_c}.
+   - At (z_a, z_b, z_c, z_e) = (0, 3, 1, 100), only h_{abc,c} can be nonzero nearby, and
+     ε_{abc,c} = +1. So σ(Ĝ) jumps by (2, 1, −3) across H.
+   - At (0, 3, 1, 7/5), the block −h_{abe,e} = −6/5 dominates. So σ(Ĝ) ≡ 0 near that point, with
+     no jump across H.
+   - An R1h function has a constant jump along each hyperplane. ∎
+
+Checks:
+- G(p) = 0, with every block unsplit, at 120 exact lexicographic and reverse-lexicographic flag
+  points of random 5-faces for each d = 6, 8, 9. The signed G gives the same at 80 more flag points
+  for d = 9 (scratch `merged/merged_check.py`, `merged_check2.py`).
+- The witness points of step 3, for k = 4, …, 7, every e and both signs (`witness_check.py`).
+- Step 4, for k = 4, 5: exact one-sided slopes of σ(Ĝ) along (2, 1, −3) jump by 14 at the first
+  point and by 0 at the second (`fix_check.py`).
+- Note that every block is ≥ 0, since σ is subadditive. An unsigned sum would therefore have
+  σ(Ĝ) = Ĝ ∈ R1h, which is harmless. The signs ε close this loophole; step 4 proves it.
+
+**Consequences.**
+- (C_gen,k) of §16.6, with cheap meaning generalized star, is false for every k ≥ 4: G survives
+  with a non-star germ with probability 1.
+- *A loophole remains.* The template needs only some class 𝒞 with max_k ∉ span σ(𝒞) + R1h.
+  - The largest such class is 𝒞_max = {H : σ(H) ∈ W_k}, where
+    W_k = span{σ(generalized stars)} + R1h. For it, (L) is exactly (L_gen,k).
+  - Theorem M refutes (C_gen) for 𝒞_max only if σ(Ĝ^p) ∉ W_k. That is open. It is a membership
+    question of the same global type as (L_gen,k).
+- So the template of §16 and the dichotomy of §16.6 are vacuous as stated.
+- §16.6 says "the only extra freedom in general networks is a global neuron that is not a star but
+  restricts to stars with different centres". This is incomplete: G restricts to a non-star at
+  every face.
+- Theorem R_hyp, the charge rule and all of §18 stay true as statements. What changes is the target
+  they serve.
+
+**Continuous points do not help (remark; checked numerically).** Use null blocks of small angle:
+
+  h^δ = σ(⟨u+δv,x⟩) + σ(⟨u−δv,x⟩) − 2σ(⟨u,x⟩),  u = 2e_a + e_b − 3e_c,  v = e_a − e_b.
+
+- For 0 < δ < 1 this is a null block, so Theorem M still applies at flag points. (Its witness
+  points must be redone for h^δ. Points on {⟨u, x⟩ = 0} with no other block active work; the
+  referee checked this.)
+- At a random point with bounded density, a block with S ⊄ U fails to vanish near p only if p lies
+  in the wedge between the hyperplanes of u ± δv. That has probability O(δ). With δ ≪ d^{−3}, the
+  neuron survives with probability → 1, with the same germs.
+- Numerically, with k = 5, x_U = 1 and x_W i.i.d. uniform, the fraction of points at which some block
+  split was:
+
+  | δ | d = 10 | d = 14 |
+  |---|---|---|
+  | 10⁻² | 57/400 | 247/400 |
+  | 10⁻⁶ | 0/400 | 0/400 |
+
+  (`merged_check2.py`.)
+- So, whatever the distribution of the point, every random-restriction template needs its cheap
+  class to contain null-block germs (at least those of small angle). It can contain them by fiat,
+  as 𝒞′ below does, or because σ of them already lies in W_k. The flag-point version needs all
+  of 𝒩, which has the merit of being a clean algebraic class.
+
+**The repaired program.**
+- 𝒞′_U = {H + N : H a generalized star or a linear function on ℝ^U, N ∈ 𝒩_U}.
+- (L_gen,k′): max_k ∉ span{σ(H) : H ∈ 𝒞′} + R1h(ℝ^k).
+- (C_gen′,k): every translation-invariant G has P(G(p) = 0 and Ĝ^p ∉ 𝒞′) ≤ C/d², over a random
+  reverse-lexicographic point of a random k-face.
+- *Template′ (proved, as in §16).* (L_gen,k′) and (C_gen′,k) together give w₂ ≥ d²/C.
+- *Reduction to visible structure (proved).*
+  1. Theorem R_hyp holds verbatim with Q′ = {Ĝ^p ∉ 𝒞′}. The residual has the same normals inside U
+     and the same λ^p, hence the same germ.
+  2. Delete every null block, that is, every class of normals with common support and sign
+     pattern whose merged vector vanishes. By Lemma NB this changes neither V, nor Q′ (since
+     𝒞′ + 𝒩_U = 𝒞′), nor reflectedness. So assume every class is visible.
+  3. Then Q′ forces a visible class inside U. Otherwise no normal lies in U, and the germ is linear.
+  4. V depends only on the merged vectors of the signed traces on W′.
+- So §17's reduction and §18's lemmas apply unchanged, with two readings:
+  - "a normal inside U" means "a visible class inside U";
+  - "a live trace" means "a trace with nonzero merged vector", which is how §18 already counted e.
+- On the (L_gen) side, (L_gen,k′) ⇒ (L_gen,k), since W_k ⊆ span σ(𝒞′) + R1h. The two are
+  equivalent if σ(𝒞′) ⊆ W_k. Whether that holds is open.
+
+**What null blocks add to (L_gen).**
+- *On a triple, a null block is a zero-shadow generalized star.*
+  - With sign pattern (+, +, −) on (a, b, c), N = Σ a_v σ(⟨v, x − x_c1⟩) with v ∈ ℝ²_{>0} and
+    Σ a_v v = 0.
+  - For the pattern (+, −, −), use σ(t) = σ(−t) + t and Σ a_w w = 0 to flip every normal. The block
+    is then centred at the singleton.
+  - So the triple part of 𝒞′ is "one generalized star plus zero-shadow generalized stars at
+    arbitrary centres".
+- *Probes.*
+  - Triple blocks are ray-null: their ray values vanish, so σ(H + N) has the ray values of σ(H).
+  - Blocks of support ≥ 4 need not be. σ(1,3,−2,−2) + σ(3,1,−2,−2) − σ(4,4,−4,−4) takes the
+    value 1 at 1_{13}.
+  - At a face U′ the germ is σ(Ĥ + N_{U′}), so N is invisible only at faces that contain no block
+    support.
+  - Neither fact is needed. 𝒞′ contains the generalized stars, so Theorems N and N′ already rule
+    out probe certificates for (L_gen,k′). (L_gen,k′) is a global statement, like (L_gen,k).
+- *Monotonicity.* Lemma M holds for 𝒞′, with the same proof.
+  - At p = 1_{[k]}, a block whose support contains the lower coordinate is locally 0, by Lemma NB
+    with one level.
+  - A star centred at the lower coordinate is affine near p. So its germ is linear plus null,
+    which lies in 𝒞′.
+  - Hence (L_gen,k′) ⇒ (L_gen,k+1′).
+- *Braid model.* It has no null blocks, so Theorem L and the Main Theorem are unaffected.
+
+**Hyperedge traces: Φ″ fails, and what replaces it (exact).**
+- *Vector form of the charge rule.* Group normals by signed trace τ = (T⁺, T⁻) on W′, and let
+  V_τ = Σ a_w w|_{W′} be the merged vector.
+  - z ∈ T⁺ is charged V_τ(z) when low(T) ∈ T⁻.
+  - z ∈ T⁻ is charged −V_τ(z) when low(T) ∈ T⁺.
+  - This is §17's rule summed over the group, since a_w|w_z| equals a_w w_z on T⁺ and −a_w w_z on
+    T⁻.
+  - Equivalently, with §18's convention (z is valid iff β_z + charge(z) = 0),
+    V ⟺ Σ_τ σ_τ V_τ + β = Σ_τ V_τ|_{T⁻}, where σ_τ = [low(T_τ) ∈ T_τ⁻].
+  - Pair traces are the case |T| = 2 of §18. A two-way arc is V_τ with full support.
+- *The switch.*
+  - On {a, b, c}, take the visible class w₁ = (2, −1, −1), w₂ = (3, −2, −1), with coefficients −3
+    and 2. Its merged vector is e_c − e_b.
+  - Take r such classes on {a, b, c_j}, j ≤ r, with β ≡ 0.
+  - For every j with a lowest in {a, b, c_j}, c_j is charged −1 and b is charged +1. The element a
+    is never charged.
+  - So the order is valid iff b < a, or every c_j < a. Hence
+
+      φ = 1/2 + 1/((r+1)(r+2)).
+
+  - Checked for r ≤ 5 from gradients and Lemma RL statuses, without using the charge rule. Two
+    disjoint switches give the square, checked for r ≤ 2 (`merged/switch_check.py`).
+- *Φ″ fails for 3-traces.* Take two switches, on {a₁, b₁, c_j} and on {a₂, b₂, c_j}, sharing the
+  leaves c_j, with r ≥ 2.
+  - K is connected, and min_h e(K − h) = r.
+  - But φ ≥ P(b₁ < a₁, b₂ < a₂) = 1/4. The exact values are 7/15, 7/20 and 43/140 for r = 1, 2, 3
+    (`fix_check.py`; the referee obtained the same numbers independently).
+  - So Conjecture Φ″ of §17, with one exceptional vertex, is false once traces have size 3.
+  - Pair traces are special. There LO₂ makes two in-hubs cost 1/r, while two switches cost only a
+    constant.
+  - The mechanism: once b < a, every condition through the pair {a, b} is met at once.
+- *Why switches need not hurt (C_gen′).*
+  - A class of support 3 lies inside U with probability ≤ (k/m)³, one factor of m below a pair.
+  - A switch has codegree ≤ m. So p disjoint switches contribute O(p·2^{−p}/m²) to F.
+  - *Heuristic.* For classes of support 3 alone, F ≲ (k/m)³·e₃·sup_U φ(Γ − U). So φ ≲ L·m/e₃
+    would suffice: anti-concentration at the scale of the average degree, not of e₃.
+- *The form to aim for.*
+  - Φ_struct: if φ_β(K) = λ, then all but O(L^c/λ) visible traces meet some set H of O(L)
+    vertices, where L = log(e/λ).
+  - Switches show that |H| ≍ L can be needed. For pair traces |H| = 1 suffices (Φ‴_log).
+  - A hub argument with O(L) hubs pays O(kL/m) for H ∩ U ≠ ∅.
+
+**Status after §19.**
+- Proved:
+  - Lemma NB;
+  - Theorem M, so (C_gen,k) with cheap meaning generalized star is false at flag points;
+  - template′, and its reduction to visible structure;
+  - the failure of Φ″ for 3-traces (switches).
+- The general-first-layer program is now:
+  - (L_gen,k′) for some k: global and open. It implies (L_gen,k), and is equivalent to it if
+    σ(𝒞′) ⊆ W_k;
+  - (C_gen′,k): the visible anti-concentration of §§17–18, open for hyperedge traces. Next comes
+    Φ_struct for traces of size ≤ 3, then a hub argument with O(L) hubs.
+- Every face-restriction route, whatever its random point, needs a cheap class that contains the
+  null-block germs: either by fiat, as in 𝒞′, or because σ of them lies in W_k. So §16.6's global
+  question must now be asked for 𝒞′, unless σ(𝒞′) ⊆ W_k.
+
+**Independent check of §19 (2026-12-26).** A separate referee pass confirmed Lemma NB,
+Theorem M, the reduction to visible structure, Lemma M for 𝒞′ and the switch value. It recomputed
+the switch from G(p) = 0 at exact reverse-lex points, using neither Lemma RL nor the charge rule.
+
+It found the following, all now fixed:
+- "both signs ⇒ σ(Ĝ) ∉ R1h" was a non sequitur; step 4 replaces it;
+- the 𝒞_max loophole, now stated under Consequences;
+- the claim that (L_gen,k′) is stronger than (L_gen,k) was an overclaim; it is only known to
+  imply it;
+- a false "flag-null" claim for blocks of support ≥ 4;
+- a sign error in the vector form;
+- Φ″ is stated for connected K, so disjoint switches did not refute it; shared leaves now do;
+- the slack bound is now labelled heuristic.
+
+Its numerical checks:
+- survival at 60 flag points for each of five (d, k) pairs;
+- 20 000 middle-third tests;
+- 3 024 witness points;
+- 18 594 (instance, order) tests of the vector form;
+- the continuous-point splits.
+
+Scratch: `referee19/`.
