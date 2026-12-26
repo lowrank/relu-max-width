@@ -3262,9 +3262,19 @@ generic rational points of all 25 braid planes (about 1500 points per seed, thre
 - *Reformulation.* With F_π = Σ_abc σ(G_abc,π), (L_gen) ⟺ max₅ − F_π ∉ W, for every π, since
   F_π ∈ W.
   - For admissible π, max₅ − F_π has no defects on braid planes.
-  - Its defects lie on finitely many non-braid reachable planes that depend on π, for example
-    {x_b = x_e, v_c y_c + v_d y_d = 0}, {x_c = x_e, y_b = αv_d y_d} and
-    {y_b = y_c, v_c y_c + v_d y_d = 0}.
+  - Its defects lie on finitely many non-braid reachable planes that depend on π. For generic π
+    each test neuron has exactly 11 of them.
+    - Write w = v_c y_c + v_d y_d and w′ = v′_c y_c + v′_f y_f for the inner forms, so the
+      positive terms of G_π have forms y_c, w, w′ with coefficients 1, α, α′.
+    - For each positive form w_k and each subset A′ of the other two, there is the plane
+      {w_k = 0, y_b = Σ_{j∈A′} a_j w_j}. That gives 3 × 4 = 12 planes.
+    - Exactly one of them is braid: P_ebc (k = y_c, A′ = ∅). It carries the τ_ebc defect.
+    - The planes with A′ = ∅ come from two normals orthogonal to P with mixed signs; the others
+      from the ℓ_q mechanism of (D5).
+    - The plane {w = w′ = 0} has no defect, since both terms there are positive.
+    - Exact check (scratch `chase/planes12.py`). A defect plane has P^⊥ spanned by two global
+      kink normals of σ(G_π), so the script tests all 55 such planes for two generic π: exactly
+      these 12 carry defects.
   - For any countable 𝒫 they can be made to avoid 𝒫.
 - *Mixtures with germ functionals.* These are covered by Theorem BN below. The two arguments do not
   simply add. The germ of σ(G_π) at a fixed point need not converge to the germ of σ(g) as
