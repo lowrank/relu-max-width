@@ -1786,3 +1786,137 @@ neuron vanishes on a cone R^{e_j} = {x_{e_j} maximal}?*
 - Certificates of every local and analytic type are excluded (Theorems N and N′, at all levels).
   Every exact identity known at k = 5, namely BBHSY and the 6-term identity of §5 and §16.4, uses
   non-star neurons as written.
+
+## 17. (C_gen): which random point, and what carries over (2026-12-26)
+
+The template of §16 needs (C_gen): every neuron survives with a non-star germ with probability
+O(1/d²). The template works with *any* distribution of generic points of the faces F_U. In the
+braid model all natural choices agree, since the cell of a point depends only on the order of its
+coordinates. For general normals they differ, and the choice decides which half of the braid
+machinery survives.
+
+**Lemma RL (reverse-lexicographic points; proved).** Fix a flag (U, ρ) with prefix sets
+F₀ = U ⊂ F₁ ⊂ ⋯, and put p(t) = Σ_j t_j 1_{F_j} with 0 < t₀ ≪ t₁ ≪ t₂ ≪ ⋯. So the gaps grow
+downward, the reverse of Lemma G3. For a zero-sum normal w:
+- if supp w meets W = [n]∖U, then ⟨w, p⟩ has the sign of −w_low, where low = low(w) is the lowest
+  element of supp w;
+- if supp w ⊆ U, then ⟨w, p⟩ has the sign of w(U).
+
+*Proof.* The sign is that of w(F_j) at the largest j with w(F_j) ≠ 0. That is the level just
+before low(w) enters, where w(F_j) = −w_low. ∎
+- ⟨w, p⟩ = 0 iff supp w ⊆ U and w(U) = 0. So p is generic in F_U, and Lemma G2 applies.
+- So a first-layer neuron σ(⟨w,·⟩) is *on* at p iff the lowest element of its support is
+  negative.
+- Checked on 3157 random normals with exact arithmetic (scratch `cgen/revlex.py`).
+
+**Theorem R_hyp (Prop. T and Theorem R for all first layers; proved).** Take random
+reverse-lexicographic flag points at level k. Then Prop. T and Theorem R of §12 hold verbatim for
+every translation-invariant neuron, of any support:
+
+  F(G) ≤ max(C_R(k), k(k−1)) / (n(n−1)),
+
+where C_R(k) is the supremum of m(m−1)F over reflected neurons on m ≥ k+1 elements.
+
+*Proof.* Read the flag top-down, so that the lowest element is revealed first.
+- D(P_s) = Σ_w a_w [w on] w(P_s) + λ(P_s) involves only normals with w(P_s) ≠ 0, that is, normals
+  with an element below P_s. Their lowest element is already revealed, so their status is known.
+- Removing z ∈ P_s decides the remaining normals through z: z is now their lowest element. So
+  the blocked set B(P_s) is determined by τ_n, …, τ_{s+1}, and Prop. T holds.
+- At the first bad level m, the residual is the neuron on P_m formed by the original normals
+  inside P_m, plus the decided contributions absorbed into its linear part. It is in the same
+  class, with the same supports, and with the same Q.
+- The rest is §12 word for word. ∎
+
+**Reflected neurons: the charge rule (proved).** Let H on E be reflected, with blocked set ⊆ {y}
+and c = f_y, where f_z is the condition when z is the lowest element of E. Fix U ⊆ E and put
+W′ = E∖U. Then V holds iff every z ∈ W′ satisfies
+
+  Σ_{w ∋ z : low(w) ≠ z, sgn w_low ≠ sgn w_z} a_w |w_z| = −c·[z = y].
+
+*Proof.* The gradient coordinate at z is ℓ_z = f_z + Σ_{w∋z} a_w w_z ([w_low < 0] − [w_z < 0]),
+and the bracket is +1 or −1 exactly when the signs of w at low(w) and at z differ. ∎
+- Only the *traces* w ∩ W′ with |w ∩ W′| ≥ 2 matter: elements of U are never lowest.
+  - A trace of one sign is *dead*. The gen-star normals centred in U are exactly those with dead
+    traces, which matches their survival rate k/d.
+  - The conditions are local to the components of the trace hypergraph, so
+    P(V | U) = Π_K φ(K), as in §12.
+- Braid normals give §12's rule: z is charged q(z, elements below z).
+- A pair trace from w has charges a_w|w_a| and a_w|w_b| at its two ends. It is symmetric iff
+  |w_a| = |w_b|, which holds when w(U) = 0.
+- If no normal lies inside U, the germ at U is linear. So Q forces a normal ⊆ U.
+- Checked against direct gradients on 27240 flags of random reflected neurons with supports 2–3:
+  0 mismatches (scratch `cgen/reflect.py`).
+
+**The obstruction: merged hyperplanes give an asymmetric in-star (exact).**
+- *Construction.* Take u ∈ U, a hub h and leaves x₁, …, x_D in W, with normals e_h − e_{x_j}
+  (coefficient ε_j) and 2e_h − e_{x_j} − e_u (coefficient −ε_j). Here ε_j = ±1, half of each, and
+  λ is reflected.
+- *Merging.* At every reverse-lex point the two normals of a leaf have the same lowest element
+  with the same signs, so they are on together. Their charges combine:
+  - a leaf receives ε_j − ε_j = 0, so the leaves are *free*;
+  - the hub receives −ε_j from each leaf below it.
+- *Value.* φ is the probability that the leaves below h form a balanced set:
+
+    φ = (1/(D+1)) Σ_i C(m,i)²/C(2m,2i) = 4^m / ((2m+1)·C(2m,m)) ~ √(π/2)·D^{−1/2},  D = 2m.
+
+  The closed form follows from C(m,i)²/C(2m,2i) = C(2i,i)C(2m−2i,m−i)/C(2m,m) and
+  Σ_i C(2i,i)C(2m−2i,m−i) = 4^m. It matches brute force over gradients for D = 2, 4, 6 (scratch
+  `cgen/instar.py`).
+- *Interpretation.* The free leaves leave the hub with a random subset-sum condition. The
+  Erdős–Littlewood–Offord bound O(r^{−1/2}) is sharp for it.
+- *Consequence.* Φ′ (φ ≤ C₀/e) fails in this model. The braid proof breaks at the step of Theorem H2 with
+  no hub in U, which pays P(Q) ≤ 20e/n² with φ ≤ C/e. There the hub h may lie in W′.
+- *But (C_gen) itself is not violated.* Every normal contains h, so with h ∉ U no normal lies inside
+  U, and Q fails. The obstruction is to the proof, not to the statement.
+
+**Other random points.**
+- *Lexicographic (Lemma G3).*
+  - Given U, normals with w(U) ≠ 0 are decided by U. A normal with w(U) = 0 is on iff the
+    *first* (highest) element of its W-support is positive.
+  - Pair traces are then zero-sum, hence symmetric. The in-star becomes an ordinary braid star
+    with β vanishing off h, so Ψ′ applies (rigid).
+  - But statuses depend on the highest elements, so the top-down reading is not causal and
+    Theorem R's mechanism is lost. That mechanism ends the process at U, so the residual still
+    carries Q.
+  - The bottom-up reading is causal, with a clean forward recursion (the first element v is valid
+    iff β_v + Σ_{w∋v, w_v>0} a_w w_v = 0). But it puts Q at the start.
+  - A hybrid point (lexicographic top gap, reverse-lex below) also gives symmetric pairs, and is
+    also not causal top-down.
+- *Continuous* (x_U = 1, x_W i.i.d. uniform on (0,1)): every hyperplane is crossed separately.
+  - *Window lemma (proved).* Fix x_{W∖v}. Crossing the threshold of a normal w ∋ v changes ℓ_v by
+    a_w w_v ≠ 0. So V holds for x_v in at most one gap of the thresholds.
+  - For the in-star, each leaf must avoid (or, depending on λ, hit) the band
+    [2x_h − 1, x_h). So φ ≤ E(1 − min(x_h, 1 − x_h))^D ≤ 2/(D+1) for every λ (proved).
+    Monte Carlo gives D·φ ≈ 1.5 (scratch `cgen/instar_cont.py`).
+  - No chain rule is known for this model.
+
+So the choice is between recursion (reverse-lex) and rigidity (continuous or lexicographic).
+
+**What would close reflected (C_gen) in the reverse-lex model.**
+- *Conjecture Φ″ (hub-robust).* There is C₀ such that φ(K) ≤ C₀/(1 + min_h e(K − h)) for every
+  connected trace hypergraph K (one exceptional vertex). Here e counts live traces.
+- *Consistency checks.*
+  - In-star: min_h e(K − h) = 0, so the bound is vacuous.
+  - In-K_{2,D} (two hubs, each charged by all leaves): φ = 2/(D+2) exactly for D = 4, 8, …, 128,
+    against min_h e = D (scratch `cgen/inK2D.py`).
+  - Asymmetric in-tree (root ← child ← s leaves): φ ≍ s^{−1/2} by the in-star computation, and
+    min_h e = 0 at h = child.
+  - Braid: Ψ′ implies Φ″.
+- *Expected use (not written out).* A hub argument with two or three levels, as in H2.
+  - With U ∩ H = ∅, Q needs a normal avoiding the hubs H, so P(Q) ≤ 20·e(Γ − H)/n².
+  - Pay this with φ ≤ C₀/e(Γ − U − h).
+  - Hubs of Γ − H are handled as in H2's second level.
+- *Slack.* Normals of support ≥ 3 lie inside U with probability ≤ (k/n)³, one factor of n better
+  than braid normals. Asymmetric pairs come only from such normals.
+- *Weaker exponents.* Φ″ with C₀(1 + min_h e)^{−θ}, θ > 1/2, would give (C_gen) at n^{−2θ}, and so
+  w₂ ≥ c·d^{2θ} given (L_gen,k).
+
+**Status of the general case after §17.**
+- Proved:
+  - the reduction of (C_gen) to reflected neurons (Theorem R_hyp), for all first layers;
+  - the charge rule for reflected neurons;
+  - the factorisation over trace components.
+- Shown false: the direct analogue of Φ′ in this model (the asymmetric in-star).
+- Open:
+  - Φ″, or a chain rule for the continuous model;
+  - (L_gen,k) for some k (§16.6).
