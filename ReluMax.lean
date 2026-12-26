@@ -9,3 +9,5 @@ public import ReluMax.Network
 public import ReluMax.Examples
 public import ReluMax.TheoremA
 public import ReluMax.Antipodal
+public import ReluMax.Local
+public import ReluMax.Sharp

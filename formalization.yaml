@@ -2,19 +2,21 @@
 version: "v0.4"
 
 project:
-  name: "A lower bound of ceil(d/2) on the second hidden width of exact ReLU networks for the maximum"
+  name: "Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum"
   description: >-
     Two hidden ReLU layers suffice to compute max(x_1, ..., x_d) exactly, but
     no growing lower bound on the second hidden width w2 was known. Let mu(f)
     be the least m such that f = h + sum_{k <= m} c_k |g_k| with h and the g_k
     one-hidden-layer ReLU functions. We formalize mu(max_d) >= ceil(d/2) - 1,
-    with equality for d = 3, 4, and w2 >= ceil(d/2) for every two-hidden-layer
-    network that computes max_d exactly on R^d, whatever the first width is.
-    The proof rests on a parity fact: the odd part of a bias-free
-    one-hidden-layer function is linear, so max_d + min_d is linear on a
-    subspace of codimension at most mu. We formalize that a subspace on which
-    max_d + min_d vanishes has dimension at most floor(d/2), and at most
-    floor(d/2) + 1 when it is only linear. An earlier strata argument is
+    with equality for d <= 4, and w2 >= ceil(d/2) for every two-hidden-layer
+    network that computes max_d exactly on an open set containing a diagonal
+    point, whatever the first width is; with affine skip connections the
+    bound is ceil(d/2) - 1, attained for d = 3, 4. The proof rests on a
+    parity fact: the odd part of a bias-free one-hidden-layer function is
+    linear, so max_d + min_d is linear on a subspace of codimension at most
+    mu. We formalize that a subspace on which max_d + min_d vanishes has
+    dimension at most floor(d/2), and at most floor(d/2) + 1 when it is only
+    linear, and that both bounds are attained. An earlier strata argument is
     formalized as well: no two bias-free one-hidden-layer functions on R^5
     select max_5 pointwise, and mu(max_D) > m implies mu(max_d) > m + 1 for
     d >= D + 3.
@@ -29,13 +31,14 @@ classification:
   msc2020: ["68T07", "41A30"]
 
 sources:
-  - title: "A lower bound of ceil(d/2) on the second hidden width of exact two-hidden-layer ReLU networks for the maximum"
+  - title: "Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum"
     type: original-proof
     relationship: other
     location: "paper/main.tex in this repository"
     note: >-
       Working draft, not peer reviewed. The theorems were developed together
       with this formalization; theorem numbers in Challenge.lean refer to it.
+      The strata results are in the companion note notes/note.tex.
   - title: "Two ReLU layers is all you need"
     authors: ["F. Brunck", "C. Hertrich", "K. Rueß", "J. Stade", "A. Yehudayoff"]
     id: "arXiv:2610.28587"
@@ -71,15 +74,13 @@ related_formalizations:
 
 status:
   scope: >-
-    Proved: Theorem 1.1 (mu(max_d) >= ceil(d/2) - 1, and mu = 1 for d = 3, 4),
-    Theorem 1.2 for networks exact on all of R^d, Theorem 1.3 (both dimension
-    bounds), Remark 5.1 (a network exact on R^d gives mu(max_d) <= w2 - 1),
-    Proposition 7.2 and Lemma 7.3. Not formalized: Theorem 1.2 for networks
-    exact only on an open set containing a diagonal point, the variant with
-    affine skip connections, the sharpness examples for Theorem 1.3, the
-    trivial cases d = 1, 2 of the equality in Theorem 1.1, and Section 6
-    (annihilators of bias-free one-hidden-layer functions, extremal
-    representations).
+    Proved: Theorem 1.1 with its equality cases d <= 4, Theorem 1.2 in full
+    (networks exact on an open set containing a diagonal point, the variant
+    with affine skip connections, and its sharpness for d = 3, 4), Theorem
+    1.3 with its sharpness (Example 3.1), Remark 5.1, and two results of the
+    companion note (two-branch selection for max_5 and the strata
+    induction). Not formalized: the quadratic bound for braid first layers
+    (paper, Section 6) and the rest of the companion note.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: ["propext", "Classical.choice", "Quot.sound"]
@@ -106,15 +107,14 @@ automation:
 
 fidelity:
   divergences: >-
-    Theorem 1.2 is formalized only for networks that equal max_d on all of
-    R^d; the paper also covers networks exact on an open set containing a
-    diagonal point and networks with affine skip connections. Theorem 1.3
+    Theorem 1.2 states exactness on an open set U containing a point
+    (t, ..., t), and writes ceil(d/2) as (d + 1) / 2. Theorem 1.3
     writes max_d + min_d = 0 as max_d(x) = max_d(-x) and "linear" as
     max_d(x) - max_d(-x) = w . x, and states dim V <= floor(d/2) as
     2 dim V <= d. Theorem 1.1 is stated as the nonexistence of a
     representation with m terms whenever 2m + 3 <= d, which is equivalent to
-    mu(max_d) >= ceil(d/2) - 1. Networks have real weights, two hidden layers
-    and no skip connections.
+    mu(max_d) >= ceil(d/2) - 1. Networks have real weights and two hidden
+    layers; skip connections appear only in netEvalSkip.
 
 review:
   status: "self-assessed"
@@ -136,6 +136,11 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "A subspace on which max_d(x) - max_d(-x) is linear has dimension at most floor(d/2) + 1."
+    - source: "Theorem 1.3, sharpness (Example 3.1)"
+      lean: "ReluMaxWidth.finrank_sharp"
+      module: "Solution"
+      status: "proved"
+      note: "Both dimension bounds are attained."
     - source: "Theorem 1.1, lower bound"
       lean: "ReluMaxWidth.mu_maxd_half"
       module: "Solution"
@@ -146,16 +151,36 @@ alignment:
       module: "Solution"
       status: "proved"
       note: "mu(max_3) = mu(max_4) = 1."
+    - source: "Theorem 1.1, equality for d = 1, 2"
+      lean: "ReluMaxWidth.mu_max1_max2_eq_zero"
+      module: "Solution"
+      status: "proved"
+      note: "mu(max_1) = mu(max_2) = 0."
     - source: "Remark 5.1"
       lean: "ReluMaxWidth.absRep_of_exact"
       module: "Solution"
       status: "proved"
       note: "A network exact on R^d gives a representation with w2 - 1 absolute values."
-    - source: "Theorem 1.2"
+    - source: "Theorem 1.2, networks exact on R^d (via Remark 5.1)"
       lean: "ReluMaxWidth.width_lower_half"
       module: "Solution"
-      status: "partial"
-      note: "w2 >= ceil(d/2) for networks exact on all of R^d, with any first width; the local and skip-connection versions are not formalized."
+      status: "proved"
+      note: "w2 >= ceil(d/2) for networks exact on all of R^d, with any first width."
+    - source: "Theorem 1.2"
+      lean: "ReluMaxWidth.width_lower_half_local"
+      module: "Solution"
+      status: "proved"
+      note: "w2 >= ceil(d/2) for networks exact on an open set containing a diagonal point."
+    - source: "Theorem 1.2, skip connections"
+      lean: "ReluMaxWidth.width_lower_skip"
+      module: "Solution"
+      status: "proved"
+      note: "w2 >= ceil(d/2) - 1 with affine skip connections from the input and the first hidden layer."
+    - source: "Theorem 1.2, sharpness for d = 3, 4"
+      lean: "ReluMaxWidth.width_skip_sharp"
+      module: "Solution"
+      status: "proved"
+      note: "Networks with skip connections and w2 = 1 that compute max_3 and max_4 exactly."
     - source: "Proposition 7.2"
       lean: "ReluMaxWidth.not_two_branch_max5"
       module: "Solution"

@@ -9,6 +9,8 @@ import all ReluMax.Network
 import all ReluMax.Examples
 import all ReluMax.TheoremA
 import all ReluMax.Antipodal
+import all ReluMax.Local
+import all ReluMax.Sharp
 import all ReluMax
 import all Solution
 import Lean.Util.CollectAxioms
@@ -25,7 +27,7 @@ run_cmd do
     throwError "The solution imports the challenge statements"
   let sources := #[`ReluMax.Basic, `ReluMax.AbsRep, `ReluMax.Max, `ReluMax.MainLemma,
     `ReluMax.Bounds, `ReluMax.Network, `ReluMax.Examples, `ReluMax.TheoremA,
-    `ReluMax.Antipodal, `ReluMax, `Solution]
+    `ReluMax.Antipodal, `ReluMax.Local, `ReluMax.Sharp, `ReluMax, `Solution]
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
   let mut count : Nat := 0
   for (name, _) in env.constants.toList do

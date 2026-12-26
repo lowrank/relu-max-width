@@ -47,6 +47,13 @@ noncomputable def netEval {n w1 w2 : ℕ} (A : Matrix (Fin w1) (Fin n) ℝ) (a :
     (x : Fin n → ℝ) : ℝ :=
   c0 + ∑ k, c k * relu (b k + ∑ j, B k j * relu (A j ⬝ᵥ x + a j))
 
+/-- The same network with affine skip connections: the first-layer outputs, weighted by `s`, and
+the linear function `l ⬝ᵥ x` of the input are added to the output. -/
+noncomputable def netEvalSkip {n w1 w2 : ℕ} (A : Matrix (Fin w1) (Fin n) ℝ) (a : Fin w1 → ℝ)
+    (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (c : Fin w2 → ℝ) (c0 : ℝ)
+    (s : Fin w1 → ℝ) (l : Fin n → ℝ) (x : Fin n → ℝ) : ℝ :=
+  netEval A a B b c c0 x + (∑ j, s j * relu (A j ⬝ᵥ x + a j) + l ⬝ᵥ x)
+
 /-- Theorem 1.3(i). If `max_d x + min_d x = 0` on a subspace `V` of `ℝ^d`, that is
 `max_d x = max_d (-x)` for `x ∈ V`, then `dim V ≤ ⌊d/2⌋`. -/
 theorem two_mul_finrank_le {d : ℕ} [NeZero d] (V : Submodule ℝ (Fin d → ℝ))
@@ -60,6 +67,15 @@ theorem finrank_le_of_maxd_odd {d : ℕ} [NeZero d] (V : Submodule ℝ (Fin d �
     finrank ℝ V ≤ d / 2 + 1 := by
   exact ReluMax.finrank_le_of_maxd_odd V w hV
 
+/-- Theorem 1.3, sharpness (Example 3.1). Both bounds are attained: some subspace of dimension
+`⌊d/2⌋` has `max_d x = max_d (-x)` on it, and some subspace of dimension `⌊d/2⌋ + 1` has
+`max_d x - max_d (-x)` linear on it. -/
+theorem finrank_sharp {d : ℕ} [NeZero d] :
+    (∃ V : Submodule ℝ (Fin d → ℝ), finrank ℝ V = d / 2 ∧ ∀ x ∈ V, maxd x = maxd (-x)) ∧
+    ∃ (V : Submodule ℝ (Fin d → ℝ)) (w : Fin d → ℝ), finrank ℝ V = d / 2 + 1 ∧
+      ∀ x ∈ V, maxd x - maxd (-x) = w ⬝ᵥ x := by
+  exact ReluMax.finrank_sharp
+
 /-- Theorem 1.1. `μ(max_d) ≥ ⌈d/2⌉ - 1`: `max_d` has no representation with `m` absolute
 values when `2m + 3 ≤ d`. -/
 theorem mu_maxd_half {d m : ℕ} [NeZero d] (hm : 2 * m + 3 ≤ d) :
@@ -72,6 +88,11 @@ theorem mu_max3_max4_eq_one :
     AbsRep (maxd (d := 4)) 1 ∧ ¬ AbsRep (maxd (d := 4)) 0 := by
   exact ReluMax.mu_max3_max4_eq_one
 
+/-- Equality in Theorem 1.1 for `d = 1, 2`: `μ(max₁) = μ(max₂) = 0`. -/
+theorem mu_max1_max2_eq_zero :
+    AbsRep (maxd (d := 1)) 0 ∧ AbsRep (maxd (d := 2)) 0 := by
+  exact ⟨ReluMax.absRep_max1, ReluMax.absRep_max2⟩
+
 /-- Remark 5.1. A two-hidden-layer network that computes `max_d` exactly on `ℝ^d` gives
 `μ(max_d) ≤ w2 - 1`. -/
 theorem absRep_of_exact {d w1 w2 : ℕ} [NeZero d] (A : Matrix (Fin w1) (Fin d) ℝ)
@@ -80,13 +101,45 @@ theorem absRep_of_exact {d w1 w2 : ℕ} [NeZero d] (A : Matrix (Fin w1) (Fin d) 
     AbsRep (maxd (d := d)) (w2 - 1) := by
   exact ReluMax.Net.absRep_of_exact ⟨A, a, B, b, c, c0⟩ hN
 
-/-- Theorem 1.2 for networks exact on `ℝ^d`. A two-hidden-layer network that computes `max_d`
-exactly on `ℝ^d` has second hidden width `w2 ≥ ⌈d/2⌉`, whatever the first width `w1` is. -/
+/-- Theorem 1.2 for networks exact on `ℝ^d`, proved through `μ` (Remark 5.1). A two-hidden-layer
+network that computes `max_d` exactly on `ℝ^d` has second hidden width `w2 ≥ ⌈d/2⌉`. -/
 theorem width_lower_half {d w1 w2 : ℕ} [NeZero d] (A : Matrix (Fin w1) (Fin d) ℝ)
     (a : Fin w1 → ℝ) (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (c : Fin w2 → ℝ)
     (c0 : ℝ) (hN : ∀ x, netEval A a B b c c0 x = maxd x) :
     (d + 1) / 2 ≤ w2 := by
   exact ReluMax.Net.width_lower_half ⟨A, a, B, b, c, c0⟩ hN
+
+/-- Theorem 1.2. A two-hidden-layer network that computes `max_d` exactly on an open set `U`
+containing a diagonal point `(t, …, t)` has second hidden width `w2 ≥ ⌈d/2⌉`, whatever the first
+width `w1` is. -/
+theorem width_lower_half_local {d w1 w2 : ℕ} [NeZero d] (A : Matrix (Fin w1) (Fin d) ℝ)
+    (a : Fin w1 → ℝ) (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (c : Fin w2 → ℝ)
+    (c0 : ℝ) (U : Set (Fin d → ℝ)) (hU : IsOpen U) (t : ℝ) (ht : (fun _ => t) ∈ U)
+    (hN : ∀ x ∈ U, netEval A a B b c c0 x = maxd x) :
+    (d + 1) / 2 ≤ w2 := by
+  exact ReluMax.Net.width_lower_half_local ⟨A, a, B, b, c, c0⟩ hU ht hN
+
+/-- Theorem 1.2, skip connections. With affine skip connections from the input and from the
+first hidden layer, a network that computes `max_d` exactly on an open set containing a diagonal
+point has `w2 ≥ ⌈d/2⌉ - 1`. -/
+theorem width_lower_skip {d w1 w2 : ℕ} [NeZero d] (A : Matrix (Fin w1) (Fin d) ℝ)
+    (a : Fin w1 → ℝ) (B : Matrix (Fin w2) (Fin w1) ℝ) (b : Fin w2 → ℝ) (c : Fin w2 → ℝ)
+    (c0 : ℝ) (s : Fin w1 → ℝ) (l : Fin d → ℝ) (U : Set (Fin d → ℝ)) (hU : IsOpen U) (t : ℝ)
+    (ht : (fun _ => t) ∈ U) (hN : ∀ x ∈ U, netEvalSkip A a B b c c0 s l x = maxd x) :
+    (d + 1) / 2 ≤ w2 + 1 := by
+  exact ReluMax.Net.width_lower_skip ⟨A, a, B, b, c, c0⟩ s l hU ht hN
+
+/-- Theorem 1.2, sharpness of the skip bound. For `d = 3, 4` a network with skip connections and
+a single second-layer neuron computes `max_d` exactly on `ℝ^d`. -/
+theorem width_skip_sharp :
+    (∃ (A : Matrix (Fin 3) (Fin 3) ℝ) (a : Fin 3 → ℝ) (B : Matrix (Fin 1) (Fin 3) ℝ)
+      (b : Fin 1 → ℝ) (c : Fin 1 → ℝ) (c0 : ℝ) (s : Fin 3 → ℝ) (l : Fin 3 → ℝ),
+      ∀ x, netEvalSkip A a B b c c0 s l x = maxd x) ∧
+    (∃ (A : Matrix (Fin 4) (Fin 4) ℝ) (a : Fin 4 → ℝ) (B : Matrix (Fin 1) (Fin 4) ℝ)
+      (b : Fin 1 → ℝ) (c : Fin 1 → ℝ) (c0 : ℝ) (s : Fin 4 → ℝ) (l : Fin 4 → ℝ),
+      ∀ x, netEvalSkip A a B b c c0 s l x = maxd x) := by
+  exact ⟨⟨_, _, _, _, _, _, 0, Pi.single 2 1, ReluMax.Net.skip_sharp3⟩,
+    ⟨_, _, _, _, _, _, Pi.single 1 1, Pi.single 3 1, ReluMax.Net.skip_sharp4⟩⟩
 
 /-- Proposition 7.2. There are no bias-free one-hidden-layer functions `A, B` on `ℝ⁵` with
 `max₅ x ∈ {A x, B x}` for every `x`. -/

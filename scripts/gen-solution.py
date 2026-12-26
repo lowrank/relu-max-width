@@ -19,6 +19,12 @@ PROOFS = {
     "width_lower_half": "ReluMax.Net.width_lower_half ⟨A, a, B, b, c, c0⟩ hN",
     "not_two_branch_max5": "ReluMax.not_two_branch_max5 hA hB hmax",
     "main_lemma": "ReluMax.main_lemma hD hd",
+    "finrank_sharp": "ReluMax.finrank_sharp",
+    "mu_max1_max2_eq_zero": "⟨ReluMax.absRep_max1, ReluMax.absRep_max2⟩",
+    "width_lower_half_local": "ReluMax.Net.width_lower_half_local ⟨A, a, B, b, c, c0⟩ hU ht hN",
+    "width_lower_skip": "ReluMax.Net.width_lower_skip ⟨A, a, B, b, c, c0⟩ s l hU ht hN",
+    "width_skip_sharp": ("⟨⟨_, _, _, _, _, _, 0, Pi.single 2 1, ReluMax.Net.skip_sharp3⟩,\n"
+                         "    ⟨_, _, _, _, _, _, Pi.single 1 1, Pi.single 3 1, ReluMax.Net.skip_sharp4⟩⟩"),
 }
 
 DOC = """/-!
