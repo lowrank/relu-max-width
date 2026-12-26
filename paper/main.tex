@@ -29,7 +29,7 @@
 \newcommand{\Et}{\mathbb{E}_{\mathrm{tilt}}}
 
 \title[Second-layer width for the maximum]{Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum}
-\author{[Authors to be added]}
+\author{Yimin Zhong}
 \date{December 2026}
 
 \begin{document}
@@ -51,10 +51,12 @@ These linear bounds, with their sharpness statements, are formally verified in L
 If every first-layer hyperplane is a braid hyperplane $x_a-x_b=\mathrm{const}$, and the second
 layer is arbitrary, we prove the quadratic bound $w_2\ge d(d-1)/16720$. The proof restricts the
 network to a $5$-dimensional slice through a random flag point. A linear certificate shows that
-star-shaped and linear neurons cannot produce the top Möbius coefficient of $\MAX_5$; one step of its proof is an exact
-computer check over the faces of an arrangement of $15$ hyperplanes in $\R^4$. An
-anti-concentration bound for random orders of weighted graphs then shows that each neuron
-survives the restriction in any other shape with probability $O(1/d^2)$.
+star-shaped and linear neurons cannot produce the top Möbius coefficient of $\MAX_5$; one step
+of its proof is an exact computer check over the faces of an arrangement of $15$ hyperplanes in
+$\R^4$. An anti-concentration bound for random orders of weighted graphs then shows that each
+neuron survives the restriction in any other shape with probability $O(1/d^2)$. This bound is
+formally verified in Lean~4 as well, with the computer check replaced by certificates that the
+Lean kernel checks.
 \end{abstract}
 
 \maketitle

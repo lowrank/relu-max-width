@@ -26,10 +26,10 @@ project:
     linear certificate checked by the Lean kernel, and an anti-concentration
     bound for random orders of weighted graphs.
   authors:
-    - "lowrank"
+    - "Yimin Zhong"
   license: "Apache-2.0"
   responsible_maintainers:
-    - "lowrank"
+    - "Yimin Zhong"
 
 classification:
   arxiv: ["cs.LG", "math.CO"]
@@ -37,6 +37,7 @@ classification:
 
 sources:
   - title: "Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum"
+    authors: ["Yimin Zhong"]
     type: original-proof
     relationship: other
     location: "paper/main.tex in this repository"
