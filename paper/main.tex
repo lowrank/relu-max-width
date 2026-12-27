@@ -1,1393 +1,1054 @@
 \documentclass[11pt]{amsart}
-\usepackage[margin=1.1in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem}
-\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
-
+\usepackage[margin=1.08in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum},
+  pdfauthor={Yimin Zhong}
+}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{example}[theorem]{Example}
 \newtheorem{remark}[theorem]{Remark}
-\newtheorem{question}[theorem]{Question}
-
-\newcommand{\R}{\mathbb{R}}
-\newcommand{\RO}{\mathcal{R}_1}
-\newcommand{\ROh}{\mathcal{R}_1^{\mathrm{h}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\RO}{\mathcal R_1}
+\newcommand{\ROh}{\mathcal R_1^{\rm h}}
 \newcommand{\MAX}{\mathrm{max}}
 \newcommand{\MIN}{\mathrm{min}}
+\newcommand{\ones}{\mathbf 1}
+\newcommand{\Lov}{\mathcal L}
+\newcommand{\Qs}{\mathcal Q}
+\newcommand{\OR}{\mathrm{OR}}
+\DeclareMathOperator{\cont}{cont}
 \DeclareMathOperator{\sgn}{sgn}
 \DeclareMathOperator{\spn}{span}
-\DeclareMathOperator{\cont}{cont}
-\newcommand{\ones}{\mathbf{1}}
-\newcommand{\Lov}{\mathcal{L}}
-\newcommand{\Qs}{\mathcal{Q}}
-\newcommand{\OR}{\mathrm{OR}}
-\newcommand{\Pt}{\Pr\nolimits_{\mathrm{tilt}}}
-\newcommand{\Et}{\mathbb{E}_{\mathrm{tilt}}}
-
+\DeclareMathOperator{\conv}{conv}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ind}{\mathbf 1}
 \title[Second-layer width for the maximum]{Lower bounds on the second hidden width of exact two-hidden-layer ReLU networks for the maximum}
 \author{Yimin Zhong}
 \date{December 2026}
-
 \begin{document}
 
 \begin{abstract}
-Every ReLU network with two hidden layers of widths $(w_1,w_2)$ that computes
-$\MAX_d(x)=\max\{x_1,\dots,x_d\}$ exactly on $\R^d$, or only on a neighbourhood of a point of the
-diagonal (for instance on $[0,1]^d$), has $w_2\ge\lceil d/2\rceil$, whatever $w_1$ is.
-Quadratic lower bounds were known for the first hidden width and for the largest hidden width,
-but we are not aware of any previous lower bound on the second hidden width that grows with~$d$.
-More generally, writing $\MAX_d=h+\sum_{k=1}^m c_k|g_k|$ with one-hidden-layer functions $h,g_k$
-requires $m\ge\lceil d/2\rceil-1$, with equality for $d\le4$.
-The proof has two steps. The odd part of a homogeneous one-hidden-layer function is linear, so
-$\MAX_d+\MIN_d$ is linear on a subspace of codimension at most~$m$. And $\MAX_d+\MIN_d$ is linear
-only on subspaces of dimension at most $\lfloor d/2\rfloor+1$, because a centrally symmetric
-linear image of a simplex with $d$ vertices has dimension at most $d/2$. Both steps are sharp.
-These linear bounds, with their sharpness statements, are formally verified in Lean~4.
-
-If every first-layer hyperplane is a braid hyperplane $x_a-x_b=\mathrm{const}$, and the second
-layer is arbitrary, we prove the quadratic bound $w_2\ge d(d-1)/16720$. The proof restricts the
-network to a $5$-dimensional slice through a random flag point. A linear certificate shows that
-star-shaped and linear neurons cannot produce the top Möbius coefficient of $\MAX_5$; one step
-of its proof is an exact computer check over the faces of an arrangement of $15$ hyperplanes in
-$\R^4$. An anti-concentration bound for random orders of weighted graphs then shows that each
-neuron survives the restriction in any other shape with probability $O(1/d^2)$. This bound is
-formally verified in Lean~4 as well, with the computer check replaced by certificates that the
-Lean kernel checks.
+We study the second hidden width of a ReLU network that computes the maximum of $d$ real numbers. If the
+network is exact in a neighborhood of a point on the diagonal, its second hidden layer has at least
+$\lceil d/2\rceil$ neurons, independently of the first hidden width. The bound becomes $\lceil
+d/2\rceil-1$ in the presence of affine skip connections to the output. The proof uses the linear odd part
+of a homogeneous one-hidden-layer function and the dimension of a centrally symmetric projection of a
+simplex. If every first-layer weight is parallel to a coordinate difference, we obtain the quadratic bound
+$d(d-1)/16720$ for $d\ge5$, with skip connections allowed. We restrict the network to five coordinates and
+bound the probability that a given second-layer neuron contributes to the restricted representation. The
+two width bounds, including the finite certificate on five coordinates, are formally verified in Lean.
 \end{abstract}
-
 \maketitle
 
 \section{Introduction}
+Let $\MAX_d(x)=\max_{1\le i\le d}x_i$ for $x\in\R^d$, and let $\sigma(t)=\max(t,0)$. The identity
+$\max(a,b)=b+\sigma(a-b)$ computes $\MAX_d$ by a binary tree of depth $\lceil\log_2 d\rceil$. Two hidden
+ReLU layers also suffice in every dimension \cite{BHRSY26,Zim26}. At this fixed depth the widths of the
+two layers can differ substantially. For instance, the construction of Zimmermann \cite[Theorem~2]{Zim26}
+has first width $O(d^2)$ and second width $2^{O(d\log d)}$. We ask how many neurons the second layer must
+contain when the first width is unrestricted.
 
-A ReLU network with two hidden layers computes
+We consider networks of the form
 \begin{equation}\label{eq:net}
-N(x)=c_0+\sum_{k=1}^{w_2}c_k\,\sigma\bigl(g_k(x)\bigr),\qquad
-g_k(x)=b_k+\sum_{j=1}^{w_1}B_{kj}\,\sigma\bigl(\langle a_j,x\rangle+a_{j0}\bigr),
+ N(x)=c_0+\sum_{k=1}^{w_2}c_k\,\sigma(g_k(x)),\qquad
+ g_k(x)=b_k+\sum_{j=1}^{w_1}B_{kj}\,\sigma(\langle a_j,x\rangle+b'_j).
 \end{equation}
-where $\sigma(t)=\max\{t,0\}$.
-Two hidden layers suffice to compute every continuous piecewise-linear function exactly
-\cite{BHRSY26}; in particular they suffice for $\MAX_d$.
-Explicit constructions for $\MAX_d$ are much wider in the second layer.
-Zimmermann's caterpillar net \cite{Zim26} uses
-$w_1=\binom d2+d+1$ and $w_2=2^{O(d\log d)}$, with zero biases.
-This gives, for instance, $(16,9702)$ at $d=5$ and $(22,315872)$ at $d=6$.
-Myrisiotis \cite{Myr26} gives a hand-checkable network of widths $(17,41)$ for every $d\le 6$.
-Wang and Basu \cite{WB26} give exact identities for $5\le d\le 8$.
-Rue{\ss} et al.\ \cite{Rue26} find two-hidden-layer networks for $\MAX_d$, $d\le12$, by exact linear
-algebra, and Cheng \cite{Che26} studies integer weights, where the obstruction is arithmetic.
-The depth of exact networks for $\MAX_d$ has a longer history \cite{HBDSS23,HHL23,BBHSY26}; for
-approximation see \cite{SRV24,Lu26}.
+All weights and biases are real. We say that the network is \emph{exact near the diagonal} if it equals
+$\MAX_d$ on a neighborhood of some $t\ones$, where $\ones=(1,\ldots,1)$. Exact representation on $[0,1]^d$
+implies this condition at each $t\in(0,1)$.
 
-\smallskip
-\noindent\textbf{Known lower bounds.}
-\begin{itemize}[leftmargin=*]
-\item Safran \cite[Thm.~2.1]{Saf26} shows that a two-hidden-layer network computing $\MAX_d$
-  exactly on $[0,1]^d$ has width at least $(\tfrac18-\tfrac1{4d}-\tfrac1{2d^2})d^2$.
-  Here width means the size of the largest hidden layer, i.e.\ $\max\{w_1,w_2\}$.
-  The proof works with a graph induced by the first hidden layer.
-\item Lu \cite[Thm.~2.13]{Lu26} shows that exact realization on $[0,1]^d$ with any finite
-  second width requires first width $w_1\ge\binom d2-\lfloor 4d/3\rfloor$, for $d\ge 4$.
-\item Zimmermann \cite[\S5]{Zim26} extends Lu's first-layer bound to networks with affine skip
-  connections. He states that no growing lower bound for the second hidden width is known.
-\end{itemize}
-None of these bounds constrains $w_2$ alone, because a wide first layer can carry the whole cost.
+\subsection{Main results}
+To count the nonlinear terms in the second layer, let $\RO$ denote the vector space of functions that are
+sums of an affine function and finitely many ReLUs of affine functions. For a scalar function $f$, let
+$\mu(f)$ be the least $m$ for which
+\begin{equation}\label{eq:absrep}
+               f=h+\sum_{k=1}^m c_k|g_k|,\qquad h,g_1,\ldots,g_m\in\RO .
+\end{equation}
+We set $\mu(f)=\infty$ if there is no such representation. Since $\sigma(t)=(t+|t|)/2$, this count
+corresponds to allowing a one-hidden-layer term at the output.
 
-\smallskip
-\noindent\textbf{Results.} Let $\RO$ be the class of one-hidden-layer functions, and let
-$\mu(f)$ be the least $m$ such that $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO$.
-Write $\MIN_d(x)=\min\{x_1,\dots,x_d\}=-\MAX_d(-x)$.
-
-\begin{theorem}[absolute values]\label{thm:main}
-For every $d\ge1$, $\mu(\MAX_d)\ge\lceil d/2\rceil-1$. Equality holds for $d\le4$.
+\begin{theorem}\label{thm:main}
+For every $d\ge1$, $\mu(\MAX_d)\ge\lceil d/2\rceil-1$. Equality holds for $1\le d\le4$.
+\end{theorem}
+\begin{theorem}\label{thm:net}
+If the network \eqref{eq:net} is exact near the diagonal, then $w_2\ge\lceil d/2\rceil$. If the output
+also admits affine skip connections from the input and the first hidden layer, then $w_2\ge\lceil
+d/2\rceil-1$. The latter bound is attained in dimensions three and four.
 \end{theorem}
 
-\begin{theorem}[networks]\label{thm:net}
-Let $N$ be a network \eqref{eq:net} with $N=\MAX_d$ on an open set containing a point $t\ones$
-of the diagonal (for instance on $\R^d$, or on $[0,1]^d$). Then $w_2\ge\lceil d/2\rceil$,
-whatever $w_1$ is.
-If the output may also use affine skip connections from the input and from the first hidden
-layer, then $w_2\ge\lceil d/2\rceil-1$, and this is attained for $d=3,4$.
-\end{theorem}
+To see where the factor $1/2$ comes from, let $\MIN_d(x)=\min_i x_i=-\MAX_d(-x)$. The odd part of a
+homogeneous one-hidden-layer function is a linear form. On the common kernel of $m$ such forms the
+corresponding $m$ functions are even. Subtracting \eqref{eq:absrep} at $x$ and $-x$ makes $\MAX_d+\MIN_d$
+linear on a subspace of codimension at most $m$. The following dimension bound gives
+Theorem~\ref{thm:main}.
 
-Both theorems rest on a fact about the simplex, which is sharp.
-
-\begin{theorem}[symmetric subspaces]\label{thm:sym}
-Let $V\le\R^d$ be a linear subspace.
-\begin{enumerate}[label=(\roman*)]
-\item If $\MAX_d(x)+\MIN_d(x)=0$ for all $x\in V$, then $\dim V\le\lfloor d/2\rfloor$.
-\item If $\MAX_d+\MIN_d$ agrees on $V$ with a linear function, then $\dim V\le\lfloor d/2\rfloor+1$.
+\begin{theorem}\label{thm:sym}
+Let $V$ be a linear subspace of $\R^d$, with $d\ge1$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+\item If $\MAX_d+\MIN_d$ vanishes on $V$, then $\dim V\le\lfloor d/2\rfloor$.
+\item If $\MAX_d+\MIN_d$ is linear on $V$, then $\dim V\le\lfloor d/2\rfloor+1$.
 \end{enumerate}
-Both bounds are attained.
+Both dimension bounds are sharp.
 \end{theorem}
 
-For networks whose first layer uses only braid hyperplanes we obtain a quadratic bound
-(Theorem~\ref{thm:braid} in \S\ref{sec:braid}). Grillo, Hertrich and Loho \cite{GHL25} showed
-that no two-hidden-layer network computes $\MAX_5$ if every neuron of every layer is linear on
-every chamber of the braid arrangement (such networks are called \emph{conforming}). We restrict
-only the first layer; the second-layer neurons may have arbitrary kinks.
+We next consider first-layer hinges parallel to the hyperplanes where the maximizing coordinate changes.
+Their biases remain arbitrary. Each second-layer preactivation is then described locally by a quadratic
+set function. Restriction to a random set of five coordinates gives a quadratic lower bound on width.
 
-\begin{theorem}[braid first layers, informal]\label{thm:braidintro}
-If every first-layer neuron of a network \eqref{eq:net}, possibly with affine skip connections, is
-a hinge along a hyperplane $x_a-x_b=\mathrm{const}$, and the network computes $\MAX_d$ ($d\ge5$) on
-an open set containing a point of the diagonal, then $w_2\ge d(d-1)/16720$.
+\begin{theorem}\label{thm:braidintro}
+Suppose $d\ge5$ and every first-layer weight $a_j$ is a multiple of $e_p-e_q$ for some $p\ne q$. A network
+exact near the diagonal satisfies
+\begin{equation}\label{eq:braid-bound}
+                           w_2\ge \frac{d(d-1)}{16720}.
+\end{equation}
+The bound allows affine skip connections from the input into the second layer and from the input and first
+hidden layer into the output.
 \end{theorem}
 
-The idea behind Theorems~\ref{thm:main} and~\ref{thm:net} is as follows. For a homogeneous
-one-hidden-layer function $g$, the odd part $\frac12(g(x)-g(-x))$ is linear. So the inner
-functions $g_1,\dots,g_m$ are all even on a subspace $V$ of codimension at most $m$, and there
-$|g_k(x)|=|g_k(-x)|$. On $V$ a representation $\MAX_d=h+\sum c_k|g_k|$ cannot tell $x$ from
-$-x$ except through the linear odd part of~$h$. Hence
-$\MAX_d(x)-\MAX_d(-x)=\MAX_d(x)+\MIN_d(x)$ is linear on~$V$.
-Theorem~\ref{thm:sym} then gives $d-m\le\lfloor d/2\rfloor+1$.
+On five coordinates the representation of the maximum must use a quadratic set function that is neither
+linear nor of the form $(1-s_b)\sum_{a\ne b} w_a s_a$, where $s_a$ is the indicator of coordinate $a$. A
+finite identity proves this assertion even when individual second-layer ReLUs change their linear formula
+inside an order chamber. In dimension $d$, the probability for a given neuron to have the required
+five-coordinate restriction is at most $16720/[d(d-1)]$. Every restriction must contain at least one such
+neuron. Summing over the second layer gives \eqref{eq:braid-bound}.
 
-\begin{center}\small
-\begin{tabular}{@{}llll@{}}
-\toprule
-Source & Quantity & Setting & Bound\\
-\midrule
-Safran \cite[Thm.~2.1]{Saf26} & $\max\{w_1,w_2\}$ & exact on $[0,1]^d$ & $\ge(\tfrac18-o(1))d^2$\\
-Lu \cite[Thm.~2.13]{Lu26} & $w_1$ & exact on $[0,1]^d$ & $\ge\binom d2-\lfloor4d/3\rfloor$\\
-Theorem~\ref{thm:net} & $w_2$ & exact on $\R^d$ or on $[0,1]^d$ & $\ge\lceil d/2\rceil$\\
-Theorem~\ref{thm:net} & $w_2$ & same, with affine skip connections & $\ge\lceil d/2\rceil-1$\\
-Theorem~\ref{thm:braid} & $w_2$ & same, braid first layer & $\ge d(d-1)/16720$\\
-\midrule
-Zimmermann \cite[Thm.~2]{Zim26} & $(w_1,w_2)$ & construction & $(O(d^2),\,2^{O(d\log d)})$\\
-Myrisiotis \cite{Myr26} & $(w_1,w_2)$ & construction, $d\le6$ & $(17,41)$\\
-this paper (\S\ref{sec:remarks}) & $(w_1,w_2)$ & construction, $d=4,5$ & $(6,3)$, $(16,8)$\\
-\bottomrule
-\end{tabular}
-\end{center}
+\subsection{Related work}
+Depth restrictions for exact ReLU representations have been studied through polytopes, subdivisions and
+arithmetic conditions on weights \cite{BBHSY26,Che26,HHL23,HBDSS23}. Brunck et al.\ \cite{BHRSY26} show
+that two hidden layers can represent every continuous piecewise-linear function with finitely many pieces. Zimmermann \cite{Zim26}
+gives an explicit construction for the maximum and asks how far the second width can be reduced. Several
+constructions address small dimensions. Myrisiotis \cite{Myr26} gives widths $(17,41)$ for $d\le6$, Wang
+and Basu \cite{WB26} derive identities for $5\le d\le8$, and Rue{\ss} et al.\ \cite{Rue26} use exact
+linear algebra to obtain representations for $d\le12$.
 
-The bound of Theorem~\ref{thm:net} is linear and we do not expect it to be sharp. Its interest is
-that it is the first lower bound on the second hidden width alone. Its mechanism also differs from
-the graph-theoretic counting behind the first-layer bounds: it sees the second layer directly.
-Theorem~\ref{thm:braid} shows that quadratic growth is forced once the first layer is restricted
-to the hyperplanes that carry the kinks of $\MAX_d$. Its proof is probabilistic: a random
-restriction to a $5$-dimensional slice through a flag point, a linear certificate at $d=5$, and an
-anti-concentration inequality for random orders of weighted graphs (Theorem~\ref{thm:psi}),
-which may be of independent interest.
+For exact representation on the cube, Safran \cite[Theorem~3]{Saf26} proves $\max(w_1,w_2)\ge
+d^2/8-d/4-1/2$. Lu \cite[Theorem~2.13]{Lu26} proves $w_1\ge\binom d2-\lfloor4d/3\rfloor$ for $d\ge4$ and
+any finite $w_2$. Zimmermann \cite[Section~5]{Zim26} extends the first-layer estimate to networks with
+affine skip connections. Theorem~\ref{thm:net} bounds $w_2$ even when $w_1$ exceeds both estimates.
 
-\smallskip
-\noindent\textbf{Formal verification.}
-Theorems~\ref{thm:main}, \ref{thm:net}, \ref{thm:sym} and~\ref{thm:braid} are formalized in
-full in Lean~4 with Mathlib, including the equality cases, the version with skip connections and
-Example~\ref{ex:sharp}, without \texttt{sorry} and using only the standard axioms. In the
-formal proof of Theorem~\ref{thm:braid}, the computer check in the proof of
-Proposition~\ref{prop:cert} is replaced by sign trees with Farkas certificates that the Lean
-kernel checks. The formal statements are in the
-file \texttt{Challenge.lean} of the accompanying repository, in the namespace
-\texttt{ReluMaxWidth}.
+Grillo, Hertrich and Loho \cite{GHL25} prove that two hidden layers cannot compute $\MAX_5$ if all neurons
+are linear on every chamber of the braid arrangement. Theorem~\ref{thm:braidintro} imposes a condition on
+the first-layer normals and allows the second layer to introduce additional hyperplanes inside each
+chamber. Approximation in $L^2$ has different width thresholds \cite{SRV24,Lu26}. We return to this
+distinction in Section~\ref{sec:remarks}.
 
-\smallskip
-\noindent\textbf{Organization.}
-\S\ref{sec:prelim} collects facts about one-hidden-layer functions.
-\S\ref{sec:sym} proves Theorem~\ref{thm:sym}, \S\ref{sec:main} proves Theorem~\ref{thm:main},
-and \S\ref{sec:net} proves Theorem~\ref{thm:net}.
-\S\ref{sec:braid} proves the quadratic bound for braid first layers (Theorem~\ref{thm:braid});
-an outline of that proof is given at the start of the section.
-\S\ref{sec:remarks} contains concluding remarks and open problems.
+Sections~\ref{sec:prelim}--\ref{sec:net} prove the linear bounds. Section~\ref{sec:braid} proves the bound
+for braid first layers. The finite identity on five coordinates and the estimate for random graph orders
+used in that proof are developed in Appendices~\ref{app:certificate} and~\ref{app:orders}. The
+accompanying \href{https://github.com/lowrank/relu-max-width}{formalization and verification code} include
+Lean proofs of Theorems~\ref{thm:main}--\ref{thm:braidintro}.
 
-\section{Preliminaries}\label{sec:prelim}
+\section{One-hidden-layer functions}\label{sec:prelim}
 
-\subsection{One-hidden-layer functions}
-$\RO(\R^n)$ is the set of functions
-\[\varphi(x)=\alpha+\langle w,x\rangle+\sum_{j=1}^r\beta_j\,\sigma(\langle u_j,x\rangle+b_j)\qquad
-(r\ge0,\ \alpha,\beta_j,b_j\in\R,\ w,u_j\in\R^n).\]
-It is a vector space, it is closed under composition with affine maps, and it contains every
-affine function. In \eqref{eq:net} each $g_k$ lies in $\RO$, and since $w_1$ is arbitrary every
-element of $\RO$ occurs (a linear term $s$ is $\sigma(s)-\sigma(-s)$).
-The homogeneous part $\ROh(\R^n)$ consists of the $\varphi$ with $\alpha=0$ and all $b_j=0$.
-A function $f$ is \emph{positively homogeneous} if $f(\lambda x)=\lambda f(x)$ for all $\lambda>0$;
-every element of $\ROh$ is.
+For $x\in\R^n$, a function $\varphi\in\RO$ has the form
+\begin{equation}\label{eq:one-layer}
+ \varphi(x)=\alpha+\langle w,x\rangle+
+                 \sum_{j=1}^r\beta_j\,\sigma(\langle u_j,x\rangle+b_j).
+\end{equation}
+Write $\ROh$ for the functions admitting such a representation with $\alpha=b_1=\cdots=b_r=0$. Each is
+positively homogeneous of degree one. Since $s=\sigma(s)-\sigma(-s)$, the linear term in
+\eqref{eq:one-layer} can also be realized by first-layer neurons. A finite collection of functions in
+$\RO$ can share a first layer by taking the union of their hinges.
 
-\begin{lemma}[parity]\label{lem:parity}
-Let $F(x)=\langle w,x\rangle+\sum_j\beta_j\sigma(\langle u_j,x\rangle)\in\ROh(\R^n)$. Then
-$F=\ell+E$ with
-\[
-\ell(x)=\Bigl\langle w+\tfrac12\textstyle\sum_j\beta_ju_j,\;x\Bigr\rangle,\qquad
-E(x)=\tfrac12\textstyle\sum_j\beta_j\,|\langle u_j,x\rangle|.
-\]
-In particular the odd part $\frac12(F(x)-F(-x))=\ell(x)$ of $F$ is linear, and $E$ is even.
+\begin{lemma}\label{lem:parity}
+For $G\in\ROh$, the odd part $\ell_G(x)=(G(x)-G(-x))/2$ is a linear form.
 \end{lemma}
 \begin{proof}
-Use $\sigma(t)=\frac12(t+|t|)$ for each hinge. The function $\ell$ is odd and $E$ is even, so
-$\frac12(F(x)-F(-x))=\ell(x)$.
+Substitute $\sigma(s)=(s+|s|)/2$ in \eqref{eq:one-layer}. This gives
+\begin{equation}\label{eq:parity}
+ G(x)=\left\langle w+\tfrac12\sum_j\beta_j u_j,x\right\rangle
+                 +\tfrac12\sum_j\beta_j|\langle u_j,x\rangle|.
+\end{equation}
+The second term is even.
 \end{proof}
+
+We will apply \eqref{eq:parity} both at infinity and in a neighborhood of a diagonal point. The following
+two observations account for the biases in these applications.
 
 \begin{definition}
-For $f\colon\R^n\to\R$ let $\mu(f)\in\{0,1,2,\dots,\infty\}$ be the least $m$ such that
-$f=h+\sum_{k=1}^m c_k|g_k|$ on $\R^n$, for some $h,g_k\in\RO(\R^n)$ and $c_k\in\R$.
+The recession function of $\varphi\in\RO$ is
+$\varphi^\infty(x)=\lim_{r\to\infty}\varphi(rx)/r$. It belongs to $\ROh$ and is obtained from
+\eqref{eq:one-layer} by setting $\alpha$ and all $b_j$ to zero.
 \end{definition}
 
-For $\varphi\in\RO$ as above, let $\varphi^\infty\in\ROh$ denote $\varphi$ with all biases deleted:
-$\varphi^\infty(x)=\langle w,x\rangle+\sum_j\beta_j\sigma(\langle u_j,x\rangle)$.
-
-\begin{lemma}[homogenization]\label{lem:hom}
-Let $f$ be positively homogeneous with $f=h+\sum_{k=1}^m c_k|g_k|$ on $\R^n$, where
-$h,g_k\in\RO$. Then $f=h^\infty+\sum_k c_k|g_k^\infty|$ with $h^\infty,g_k^\infty\in\ROh$.
-The same holds for networks~\eqref{eq:net}: if $N=f$ on $\R^n$, then
-$f=\sum_k c_k\,\sigma(g_k^\infty)$, where $g_k^\infty(x)=\sum_jB_{kj}\sigma(\langle a_j,x\rangle)$
-deletes the biases of both layers.
+\begin{lemma}\label{lem:hom}
+If a positively homogeneous $f$ has the representation \eqref{eq:absrep} on $\R^n$, then
+$f=h^\infty+\sum_k c_k|g_k^\infty|$. If the ordinary network \eqref{eq:net} represents $f$ on $\R^n$, then
+$f=\sum_k c_k\sigma(g_k^\infty)$.
 \end{lemma}
 \begin{proof}
-Since $\sigma$ is $1$-Lipschitz, $|\varphi(\lambda x)-\lambda\varphi^\infty(x)|\le C_\varphi$ for all
-$\lambda>0$ and $x$, with $C_\varphi=|\alpha|+\sum_j|\beta_j||b_j|$. Since $|\,|s|-|t|\,|\le|s-t|$,
+By the Lipschitz continuity and positive homogeneity of $\sigma$, deleting the biases in
+\eqref{eq:one-layer} gives an error bounded by
 \[
-\Bigl|f(x)-h^\infty(x)-\sum_kc_k|g_k^\infty(x)|\Bigr|
-=\Bigl|\frac{f(\lambda x)}\lambda-h^\infty(x)-\sum_kc_k|g_k^\infty(x)|\Bigr|
-\le\frac{C_h+\sum_k|c_k|C_{g_k}}{\lambda}
+ |\varphi(rx)-r\varphi^\infty(x)|\le |\alpha|+\sum_j|\beta_j b_j|,\qquad r>0.
 \]
-for every $\lambda>0$, and the left side does not depend on $\lambda$. For networks,
-$|g_k(\lambda x)-\lambda g_k^\infty(x)|\le|b_k|+\sum_j|B_{kj}||a_{j0}|$ by the same estimate, hence
-$|\sigma(g_k(\lambda x))-\lambda\sigma(g_k^\infty(x))|$ is bounded independently of $\lambda$, and
-$f(x)=N(\lambda x)/\lambda\to\sum_kc_k\sigma(g_k^\infty(x))$ as $\lambda\to\infty$.
+This also proves the limit formula in the definition. Evaluate each representation at $rx$, divide by $r$,
+and let $r\to\infty$. Both the absolute value and the ReLU are continuous and positively homogeneous.
 \end{proof}
 
-\begin{lemma}[germs]\label{lem:germ}
-Let $q\in\R^n$.
-\begin{enumerate}[label=(\alph*)]
-\item For $\varphi\in\RO(\R^n)$ there are $\Phi\in\ROh$ and $\varepsilon>0$ with
-  $\varphi(q+z)=\varphi(q)+\Phi(z)$ for $|z|<\varepsilon$.
-\item Let $f=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO(\R^n)$, and put
-  $K=\{k:g_k(q)=0\}$. There are $H\in\ROh$, $G_k\in\ROh$ $(k\in K)$ and $\varepsilon>0$ such that
-  \[
-  f(q+z)=f(q)+H(z)+\sum_{k\in K}c_k\,|G_k(z)|\qquad(|z|<\varepsilon).
-  \]
-\end{enumerate}
+\begin{lemma}\label{lem:germ}
+For every $q\in\R^n$ and $\varphi\in\RO$, there is $\Phi\in\ROh$ such that
+\begin{equation}\label{eq:germ}
+                     \varphi(q+z)=\varphi(q)+\Phi(z)
+\end{equation}
+for all sufficiently small $z$. Consequently, if $f$ is given by \eqref{eq:absrep}, there exist
+$H,G_k\in\ROh$ such that near $z=0$,
+\[
+ f(q+z)-f(q)=H(z)+\sum_{k:\,g_k(q)=0}c_k|G_k(z)|.
+\]
 \end{lemma}
 \begin{proof}
-(a) Write $\varphi$ as above and put $J_0=\{j:\langle u_j,q\rangle+b_j=0\}$ and
-$J_+=\{j:\langle u_j,q\rangle+b_j>0\}$. Let $\varepsilon>0$ be smaller than
-$|\langle u_j,q\rangle+b_j|/|u_j|$ for every $j\notin J_0$ with $u_j\ne0$. For $|z|<\varepsilon$
-every hinge $j\notin J_0$ has at $q+z$ the sign it has at $q$, so
+Put $a_j=\langle u_j,q\rangle+b_j$. On a common neighborhood of $q$, each affine argument that is
+nonzero at $q$ keeps its sign. The hinge increment is $\langle u_j,z\rangle$ if $a_j>0$ and zero if $a_j<0$. When $a_j=0$, the increment
+is $\sigma(\langle u_j,z\rangle)$. Adding these increments and the linear term gives \eqref{eq:germ}.
+Apply it to $h$ and each $g_k$. If $g_k(q)\ne0$, shrink the neighborhood so that the sign of $g_k$ is
+constant. The increment of $|g_k|$ is then the increment of $g_k$ multiplied by this sign, and can be
+included in $H$.
+\end{proof}
+
+\section{Subspaces on which the maximum is even}\label{sec:sym}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sym}]
+Let $p_i$ denote the restriction of the coordinate functional $x\mapsto x_i$ to $V$, and put
+$P=\conv\{p_1,\ldots,p_d\}\subset V^*$. Its support function and that of its reflection are
+\begin{equation}\label{eq:support}
+                 h_P(x)=\MAX_d(x),\qquad h_{-P}(x)=-\MIN_d(x)
+                 \qquad (x\in V).
+\end{equation}
+Under the hypothesis of (i), the two support functions agree. Since a compact convex set is determined by
+its support function, $P=-P$.
+
+Suppose $\dim V>0$. The $p_i$ span $V^*$, so the vertices of $P$ also span $V^*$. They occur in pairs
+$v,-v$, and zero is not a vertex, since it is the midpoint of two distinct points of $P$. One
+representative from each pair still spans $V^*$. Consequently $P$ has at least $2\dim V$ vertices. All its
+vertices belong to $\{p_1,\ldots,p_d\}$, which proves (i). The case $V=\{0\}$ is immediate.
+
+For (ii), let $\lambda$ be the restriction of $\MAX_d+\MIN_d$ to $V$. Apply (i) on $\ker\lambda\subset V$
+and use $\dim V\le\dim\ker\lambda+1$. The following example gives equality in both statements.
+\end{proof}
+
+\begin{example}\label{ex:sharp}
+Let $k=\lfloor d/2\rfloor$. Form a $k$-dimensional subspace $V_0$ by taking coordinates in pairs
+$(t_i,-t_i)$, and appending a zero coordinate when $d$ is odd. Its coordinates are symmetric about zero,
+so $\MAX_d+\MIN_d=0$ on $V_0$. For $x\in V_0$ and $s\in\R$ we have
 \[
-\varphi(q+z)=\varphi(q)+\Phi(z),\qquad
-\Phi(z)=\langle w,z\rangle+\sum_{j\in J_+}\beta_j\langle u_j,z\rangle+\sum_{j\in J_0}\beta_j\sigma(\langle u_j,z\rangle)\in\ROh.
+             \MAX_d(x+s\ones)+\MIN_d(x+s\ones)=2s.
 \]
-(b) Apply (a) to $h$ and to each $g_k$, and shrink $\varepsilon$ so that $|g_k(q+z)-g_k(q)|<|g_k(q)|$
-for $k\notin K$ and $|z|<\varepsilon$. For $k\notin K$ the sign of $g_k$ is then constant near $q$, so
-$|g_k(q+z)|=|g_k(q)|\pm\Gamma_k(z)$, with $\Gamma_k\in\ROh$ from (a); these terms are absorbed into
-$H$. For $k\in K$, $|g_k(q+z)|=|G_k(z)|$ with $G_k$ from (a).
-\end{proof}
-
-\section{Symmetric subspaces: proof of Theorem~\ref{thm:sym}}\label{sec:sym}
-
-Note that $\MAX_d(x)+\MIN_d(x)=\MAX_d(x)-\MAX_d(-x)$. We give two proofs of part~(i).
-
-\begin{proof}[Geometric proof of (i)]
-Let $n=\dim V\ge1$, and let $r\colon(\R^d)^*\to V^*$ be restriction.
-Let $P=\operatorname{conv}\{r(e_1^*),\dots,r(e_d^*)\}\subset V^*$, where $e_i^*(x)=x_i$.
-\begin{itemize}[leftmargin=*]
-\item For $x\in V$, $\MAX_d(x)=\max_ix_i=\max_{p\in P}p(x)=h_P(x)$ is the support function of $P$,
-  and $\MIN_d(x)=-h_P(-x)=-h_{-P}(x)$.
-\item So $\MAX_d+\MIN_d=0$ on $V$ means $h_P=h_{-P}$, i.e.\ $P=-P$, since a compact convex set is
-  determined by its support function.
-\item The points $r(e_i^*)$ span $V^*$, because $r$ is onto. So $P$ is a centrally symmetric polytope
-  spanning $V^*$, and $P\ne\{0\}$. Its vertices are nonzero (if $0$ were a vertex, then
-  $0=\frac12(v+(-v))$ for every $v\in P$ would force $P=\{0\}$), and they come in pairs $\pm v$.
-  The vertices span $V^*$, since $P$ is their convex hull. Choosing one vertex from each pair
-  still gives a spanning set, so there are at least $n$ pairs, i.e.\ at least $2n$ vertices.
-\item Every vertex of $P$ is one of the $d$ points $r(e_i^*)$. Hence $2n\le d$.\qedhere
-\end{itemize}
-\end{proof}
-
-\begin{proof}[Elementary proof of (i)]
-We prove, by induction on $|I|$: \emph{if $I$ is a finite set and $V\le\R^I$ is a subspace with
-$\max_{i\in I}x_i+\min_{i\in I}x_i=0$ for all $x\in V$, then $2\dim V\le|I|$.}
-If $V=0$ there is nothing to prove, so let $V\ne0$.
-\begin{itemize}[leftmargin=*]
-\item For $x\in V$ let $a$ be an argmax and $b$ an argmin of~$x$; then $x_a+x_b=0$.
-  So $V$ is the union of the finitely many subspaces $V\cap\ker(e_a^*+e_b^*)$, $(a,b)\in I\times I$.
-  A real vector space is not a finite union of proper subspaces. Hence there are $a,b\in I$,
-  possibly equal, with $x_a+x_b=0$ for all $x\in V$.
-\item Put $V'=V\cap\ker e_a^*$. Then $\dim V'\ge\dim V-1$, and $x_a=x_b=0$ for $x\in V'$.
-  If $a=b$, then $V'=V$.
-\item Let $x\in V'$, $x\ne0$. Then $\max_I x=-\min_I x$, and both are nonzero (otherwise $x=0$), so
-  $\max_Ix>0>\min_Ix$. Hence the zero coordinates $a,b$ are neither an argmax nor an argmin, and
-  deleting them changes neither $\max$ nor $\min$. Since $x_a=x_b=0$ on $V'$, the projection of
-  $V'$ to $\R^{I\setminus\{a,b\}}$ is injective, and its image satisfies the hypothesis.
-\item By induction, $2\dim V'\le|I\setminus\{a,b\}|$. If $a\ne b$ this gives
-  $2\dim V\le2\dim V'+2\le|I|$. If $a=b$ it gives $2\dim V=2\dim V'\le|I|-1$.\qedhere
-\end{itemize}
-\end{proof}
-
-\begin{proof}[Proof of (ii)]
-If $\MAX_d+\MIN_d=\lambda$ on $V$ with $\lambda$ linear, then $\MAX_d+\MIN_d=0$ on
-$V\cap\ker\lambda$, which has dimension at least $\dim V-1$. By (i), $\dim V-1\le\lfloor d/2\rfloor$.
-\end{proof}
-
-\begin{example}[sharpness]\label{ex:sharp}
-Let $V_0=\{x:x_{2i-1}+x_{2i}=0\ \text{for } 1\le i\le\lfloor d/2\rfloor\}$, with also $x_d=0$ if $d$
-is odd. Then $\dim V_0=\lfloor d/2\rfloor$, and the coordinates of $x\in V_0$ come in pairs $\pm y_i$
-(plus a zero if $d$ is odd), so $\MAX_d(x)=\max_i|y_i|=-\MIN_d(x)$. Since $\ones\notin V_0$, the sum
-$V_0\oplus\R\ones$ has dimension $\lfloor d/2\rfloor+1$, and on it
-$\MAX_d(x+s\ones)+\MIN_d(x+s\ones)=2s$, which is a linear function of $x+s\ones$.
+Thus $V_0\oplus\R\ones$ attains the bound in (ii), including when $d=1$.
 \end{example}
 
 \begin{remark}
-The Lean proof of (i) runs the same induction with a weaker invariant: every $x_i$ has partners
-$j,j'$ with $x_i+x_j\le0\le x_i+x_{j'}$. This survives deleting coordinates that vanish
-on~$V$, and it still yields a pair $(a,b)$ with $x_a+x_b=0$ (take $a$ an argmax, $b$ an argmin).
+There is also a coordinate proof of (i). On $V$, the largest and smallest coordinates add to zero, so the
+subspaces $\{x\in V:x_a+x_b=0\}$ for $1\le a,b\le d$ cover $V$. A finite union of proper real subspaces
+cannot cover $V$. Hence $x_a+x_b$ vanishes on all of $V$ for some pair. Intersect $V$ with $x_a=0$ and
+delete coordinates $a,b$. Every nonzero vector remaining still has strictly positive maximum and strictly
+negative minimum, so deleting zeros preserves the hypothesis and the dimension of this intersection. For
+$a\ne b$ we have deleted two coordinates at a cost of at most one dimension. For $a=b$ the coordinate
+already vanished on $V$. Induction gives $2\dim V\le d$, with the zero space as the base case.
 \end{remark}
 
-\section{Proof of Theorem~\ref{thm:main}}\label{sec:main}
+\section{The number of absolute values}\label{sec:main}
 
-\begin{proof}
-Suppose $\MAX_d=h+\sum_{k=1}^m c_k|g_k|$ with $h,g_k\in\RO$.
-\begin{enumerate}[leftmargin=*,label=\textit{Step \arabic*.},ref=\arabic*]
-\item By Lemma~\ref{lem:hom} we may assume $h,g_k\in\ROh$. By Lemma~\ref{lem:parity} there are
-  linear $\ell_k,\ell_h$ with $g_k(x)-g_k(-x)=2\ell_k(x)$ and $h(x)-h(-x)=2\ell_h(x)$.
-\item Let $V=\bigcap_{k=1}^m\ker\ell_k$, so $\dim V\ge d-m$. For $x\in V$ we have $g_k(-x)=g_k(x)$,
-  hence $|g_k(-x)|=|g_k(x)|$ and
-  \[\MAX_d(x)+\MIN_d(x)=\MAX_d(x)-\MAX_d(-x)=h(x)-h(-x)=2\ell_h(x).\]
-\item By Theorem~\ref{thm:sym}(ii), $d-m\le\dim V\le\lfloor d/2\rfloor+1$, that is,
-  $m\ge d-\lfloor d/2\rfloor-1=\lceil d/2\rceil-1$.
-\end{enumerate}
-For equality when $d\le4$: $\MAX_1=x_1$ and $\MAX_2=x_2+\sigma(x_1-x_2)$ lie in $\RO$. For $d=3,4$
-write $m_{ij}=\max\{x_i,x_j\}=\frac{x_i+x_j}2+\frac{|x_i-x_j|}2\in\RO$. Then
-\[
-\MAX_3=\tfrac12(m_{12}+x_3)+\tfrac12|m_{12}-x_3|,\qquad
-\MAX_4=\tfrac12(m_{12}+m_{34})+\tfrac12|m_{12}-m_{34}|,
-\]
-so $\mu(\MAX_3),\mu(\MAX_4)\le1=\lceil d/2\rceil-1$.
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take a representation \eqref{eq:absrep} of $\MAX_d$ with $m$ terms. By Lemma~\ref{lem:hom} we can take
+$h,g_k\in\ROh$. Let $V=\bigcap_{k=1}^m\ker\ell_{g_k}$, where $\ell_{g_k}$ is the linear form in
+Lemma~\ref{lem:parity}. On $V$ every $g_k$ is even, so subtraction at $x$ and $-x$ gives
+\begin{equation}\label{eq:odd-on-V}
+       \MAX_d(x)+\MIN_d(x)=h(x)-h(-x)=2\ell_h(x),\qquad x\in V .
+\end{equation}
+By Theorem~\ref{thm:sym}(ii),
+$d-m\le\dim V\le\lfloor d/2\rfloor+1$, as required.
+
+For the equality cases, $\MAX_1$ is linear and $m_{ij}=\max(x_i,x_j)=x_j+\sigma(x_i-x_j)$ belongs to
+$\RO$. Hence $\mu(\MAX_1)=\mu(\MAX_2)=0$. In dimensions three and four, use respectively
+$(a,b)=(m_{12},x_3)$ and $(a,b)=(m_{12},m_{34})$ in
+$\max(a,b)=(a+b+|a-b|)/2$. Each representation uses one absolute value.
 \end{proof}
 
-\begin{remark}[small cases]\label{rem:small}
-For $m=0$ the proof shows that $\MAX_d+\MIN_d$ would be linear on $\R^d$, so $\MAX_d\notin\RO$ for
-$d\ge3$. Directly: $\MAX_3+\MIN_3$ equals $1$ at $e_1$, at $e_2$ and at $e_1+e_2$, so it is not
-linear. For $d=5$ and $m=1$ the kernel of the single $\ell_1$ has dimension at least
-$4>3=\lfloor5/2\rfloor+1$, so $\mu(\MAX_5)\ge2$.
-Since $\MAX_d(y_1,\dots,y_s,y_1,\dots,y_1)=\MAX_s(y)$ for $s\le d$, and composition with a linear
-map preserves $\RO$, $\mu(\MAX_d)$ is nondecreasing in~$d$.
+\begin{remark}\label{rem:small}
+In particular $\MAX_3\notin\RO$ and $\mu(\MAX_5)\ge2$. The sequence $\mu(\MAX_d)$ is nondecreasing.
+Indeed, copying one of the first $s$ coordinates into each of the last $d-s$ positions reduces $\MAX_d$ to
+$\MAX_s$ and preserves $\RO$ under composition.
 \end{remark}
 
-\section{Networks: proof of Theorem~\ref{thm:net}}\label{sec:net}
+\section{The second width of an ordinary network}\label{sec:net}
 
-\begin{proof}
-Let $\Omega$ be open with $q=t\ones\in\Omega$ and $N=\MAX_d$ on $\Omega$. Split $\{1,\dots,w_2\}$ into
+\begin{proof}[Proof of Theorem~\ref{thm:net}]
+Let $q=t\ones$ be a point where the local identity holds. Apply Lemma~\ref{lem:germ} to the second-layer
+preactivations and write
+$g_k(q+z)=g_k(q)+G_k(z)$ near zero. On the subspace
+\begin{equation}\label{eq:common-kernel}
+                        V=\bigcap_{k=1}^{w_2}\ker\ell_{G_k}
+\end{equation}
+we have $G_k(z)=G_k(-z)$ for every $k$. Thus $N(q+z)=N(q-z)$ for all sufficiently small $z\in V$. Since
+$\MAX_d(q+z)=t+\MAX_d(z)$, this says $\MAX_d(z)=\MAX_d(-z)$. Positive homogeneity extends the equality to
+all of $V$. Theorem~\ref{thm:sym}(i) gives
+$d-w_2\le\dim V\le\lfloor d/2\rfloor$.
+
+The allowed output skips contribute a function $\varphi\in\RO$. Its local increment $\Phi$ in
+\eqref{eq:germ} contributes $2\ell_\Phi(z)$ to the difference of the two outputs. On the same $V$,
+$\MAX_d+\MIN_d$ is therefore linear, and Theorem~\ref{thm:sym}(ii) gives $w_2\ge\lceil d/2\rceil-1$. The
+following global identities attain this bound with one second-layer neuron.
 \[
-P=\{k:g_k(q)>0\},\qquad K=\{k:g_k(q)=0\},\qquad \{k:g_k(q)<0\}.
+                  \MAX_3=x_3+\sigma(m_{12}-x_3),\qquad
+                  \MAX_4=m_{34}+\sigma(m_{12}-m_{34}).
 \]
-\begin{itemize}[leftmargin=*]
-\item By Lemma~\ref{lem:germ}(a) there are $\Gamma_k\in\ROh$ and $\varepsilon>0$ with
-  $g_k(q+z)=g_k(q)+\Gamma_k(z)$ for $|z|<\varepsilon$. Shrinking $\varepsilon$, we may assume that
-  $|\Gamma_k(z)|<|g_k(q)|$ for $k\notin K$ and that $q+z\in\Omega$, for $|z|<\varepsilon$. Then
-  $g_k(q+z)$ has the sign of $g_k(q)$ for $k\notin K$, and
-  \[
-  \MAX_d(q+z)=N(q+z)=N(q)+\sum_{k\in P}c_k\Gamma_k(z)+\sum_{k\in K}c_k\,\sigma\bigl(\Gamma_k(z)\bigr)
-  \qquad(|z|<\varepsilon).
-  \]
-\item Since $\MAX_d(q+z)=t+\MAX_d(z)$ and $N(q)=\MAX_d(q)=t$, we get
-  $\MAX_d(z)=\sum_{P}c_k\Gamma_k(z)+\sum_{K}c_k\sigma(\Gamma_k(z))$ for $|z|<\varepsilon$. Both sides are
-  positively homogeneous, so this holds for all $z\in\R^d$.
-\item Let $\lambda_k$ be the odd part of $\Gamma_k$, which is linear by Lemma~\ref{lem:parity}, and
-  let $V=\bigcap_{k\in K}\ker\lambda_k$, so $\dim V\ge d-|K|$. For $z\in V$ and $k\in K$,
-  $\Gamma_k(-z)=\Gamma_k(z)$. Hence on $V$
-  \[
-  \MAX_d(z)+\MIN_d(z)=\MAX_d(z)-\MAX_d(-z)=2\sum_{k\in P}c_k\lambda_k(z).
-  \]
-\item If $P=\emptyset$, Theorem~\ref{thm:sym}(i) gives $d-|K|\le\lfloor d/2\rfloor$, so
-  $w_2\ge|K|\ge\lceil d/2\rceil$.
-\item If $P\ne\emptyset$, Theorem~\ref{thm:sym}(ii) gives $d-|K|\le\lfloor d/2\rfloor+1$, so
-  $w_2\ge|K|+|P|\ge(\lceil d/2\rceil-1)+1$.
-\end{itemize}
-Affine skip connections from the input and from the first hidden layer add a term $\psi\in\RO$ to
-the output. By Lemma~\ref{lem:germ}(a), $\psi(q+z)=\psi(q)+\Psi(z)$ near $z=0$, with $\Psi\in\ROh$.
-The argument above then gives $\MAX_d=\Psi+\sum_Pc_k\Gamma_k+\sum_Kc_k\sigma(\Gamma_k)$ on $\R^d$, so on $V$
-the function $\MAX_d+\MIN_d$ equals twice the odd part of $\Psi+\sum_Pc_k\Gamma_k$, which is linear.
-Theorem~\ref{thm:sym}(ii) gives $w_2\ge|K|\ge\lceil d/2\rceil-1$.
-For $d=3,4$ this is attained: with $m_{ij}=x_j+\sigma(x_i-x_j)$,
-\[\MAX_3=x_3+\sigma(m_{12}-x_3),\qquad\MAX_4=m_{34}+\sigma(m_{12}-m_{34}),\]
-where $m_{12}-x_3$ and $m_{12}-m_{34}$ are second-layer pre-activations (linear terms are written
-as $\sigma(s)-\sigma(-s)$ in the first layer), $x_3$ and $m_{34}$ are skip connections, and $w_2=1$.
+The functions inside the ReLUs belong to $\RO$, and the first terms can be read at the output.
 \end{proof}
 
-\begin{remark}[relation with $\mu$]\label{rem:mu}
-On $\R^d$ there is a shorter route. By Lemma~\ref{lem:hom}, $\MAX_d=\sum_kc_k\sigma(G_k)$ with
-$G_k\in\ROh$ and no constant term. On the common kernel $V$ of the odd parts of all $G_k$ we get
-$\MAX_d(x)=\MAX_d(-x)$, so $d-w_2\le\dim V\le\lfloor d/2\rfloor$ by Theorem~\ref{thm:sym}(i).
-The germ at $\ones$ also gives $w_2\ge\mu(\MAX_d)+1$. Indeed, $\sum_kc_k\sigma(G_k(\ones))=1$, so
-some $G_k(\ones)>0$. By Lemma~\ref{lem:germ}(a) and the argument of the proof above, applied at
-$q=\ones$, $\MAX_d=H+\sum_{k:\,G_k(\ones)=0}c_k\sigma(\Gamma_k)$ on $\R^d$ with $H,\Gamma_k\in\ROh$,
-and at most $w_2-1$ indices $k$ have $G_k(\ones)=0$. Writing $\sigma(G)=\frac12G+\frac12|G|$ gives
-$\mu(\MAX_d)\le w_2-1$.
-Conversely
-$\MAX_d=h+\sum_{k\le\mu}c_k|g_k|=\sigma(h)-\sigma(-h)+\sum_kc_k(\sigma(g_k)+\sigma(-g_k))$ is a network
-with $w_2=2\mu+2$. So the least $w_2$ for networks exact on $\R^d$ lies between $\mu(\MAX_d)+1$ and
-$2\mu(\MAX_d)+2$. The Lean development contains both this route and the proof above.
+\begin{remark}\label{rem:mu}
+Let $w_2^*(d)$ be the least second width in \eqref{eq:net} for equality on $\R^d$, and put
+$\mu=\mu(\MAX_d)$. Then $w_2^*(d)\ge\mu+1$.
+Indeed, homogenize a network by Lemma~\ref{lem:hom}. Since $\MAX_d(\ones)=1$, at least one
+preactivation at $\ones$ is positive. Near this point, only the preactivations that vanish there require a
+second-layer ReLU in the increment. All the other increments belong to $\ROh$. Using $\sigma(s)=(s+|s|)/2$
+and extending the identity by homogeneity gives a representation \eqref{eq:absrep} with at most
+$w_2^*(d)-1$ absolute values.
 \end{remark}
+
+Conversely, write $|g_k|=2\sigma(g_k)-g_k$ in \eqref{eq:absrep}. The remaining function
+$H=h-\sum_k c_k g_k$ belongs to $\RO$. A common first layer computes the hinges needed for
+$H$ and all $g_k$. At the second layer $\sigma(H)-\sigma(-H)$ uses two neurons in addition
+to the $\mu$ neurons for $\sigma(g_k)$. Together with Remark~\ref{rem:mu} this gives
+\begin{equation}\label{eq:width-mu}
+                      \mu+1\le w_2^*(d)\le\mu+2 .
+\end{equation}
 
 \begin{remark}
-For $d\le4$ Theorem~\ref{thm:net} gives at most $w_2\ge2$. On $\R^d$ that also follows from the
-fact that $\MAX_d$ takes both signs, while after homogenization a single term $c\,\sigma(G)$ does
-not. The bound becomes informative at $d=5$.
+For global equality at least two ordinary second-layer neurons are needed even in dimensions one and two.
+Indeed, after homogenization a single multiple of a ReLU has constant sign, whereas $\MAX_d$ takes both
+signs.
 \end{remark}
 
 \section{A quadratic bound for braid first layers}\label{sec:braid}
 
-In this section the first layer is restricted and the second layer is not. Every first-layer
-neuron is a hinge along a \emph{braid hyperplane} $x_a-x_b=\mathrm{const}$; these are the
-hyperplanes that carry the kinks of $\MAX_d$. In the conforming networks of \cite{GHL25} every
-neuron of every layer is linear on every braid chamber; here only the first layer has this
-property, and the second-layer neurons may have arbitrary kinks.
-
 \begin{definition}\label{def:braid}
-A \emph{braid network} is a network \eqref{eq:net} in which every first-layer weight vector $a_j$
-is a multiple of $e_a-e_b$ for some $a\ne b$. Affine skip connections are allowed from the input
-into each $g_k$ and into the output, and from the first hidden layer into the output.
+A network has a \emph{braid first layer} if every first-layer weight is a multiple of $e_a-e_b$ for some
+$a\ne b$. We allow arbitrary biases, affine skip connections from the input to the second layer and the
+output, and skip connections from the first layer to the output.
 \end{definition}
 
-\begin{theorem}[braid first layers]\label{thm:braid}
-Let $d\ge5$, and let $N$ be a braid network with $N=\MAX_d$ on an open set containing a point
-of the diagonal (for instance on $\R^d$, or on $[0,1]^d$). Then
-\[ w_2\ \ge\ \frac{d(d-1)}{C_0},\qquad C_0=16720. \]
+\begin{theorem}\label{thm:braid}
+Let $d\ge5$. If a network with a braid first layer represents $\MAX_d$ near a diagonal point, then
+$d(d-1)\le C_0 w_2$, where $C_0=16720$.
 \end{theorem}
 
-The constant is not optimized. With $C_0=16720$ the bound exceeds the bound $\lceil d/2\rceil$ of
-Theorem~\ref{thm:net} only for $d\ge8362$; the point is the order of growth.
+The proof uses faces on which five coordinates tie for the maximum. A generic point on such a face gives a
+local representation of $\MAX_5$. We will identify a type of second-layer preactivation that every such
+representation must contain. An estimate for the probability of obtaining this type under a random
+restriction then gives the width bound.
 
-\smallskip
-\noindent\textbf{Outline.} The proof is a random restriction.
-\begin{itemize}[leftmargin=*]
-\item After taking a germ at a diagonal point, the network becomes an identity
-  $\MAX_d=\Lov h+\sum_kc_k\sigma(\Lov g_k)$ between Lovász extensions of quadratic set functions
-  (Lemma~\ref{lem:bform}).
-\item Take a uniformly random $5$-set $U$ and a uniformly random ordering $\rho$ of the remaining
-  coordinates. The neurons that vanish at the corresponding flag point give, after restriction,
-  an identity of the same kind for $\MAX_U$ (Lemma~\ref{lem:flag}).
-\item Such an identity must contain a neuron that is neither a star nor linear
-  (Theorem~\ref{thm:L}). The proof is a linear certificate (Proposition~\ref{prop:cert}), one step
-  of which is an exact computer check.
-\item Every neuron survives the restriction, in a shape that is neither a star nor linear, with
-  probability at most $C_0/(d(d-1))$ (Theorem~\ref{thm:C}). Summing over the neurons gives
-  Theorem~\ref{thm:braid}.
-\end{itemize}
-Theorem~\ref{thm:C} is first reduced to \emph{reflected} neurons (Theorem~\ref{thm:R}). For those,
-survival is the event that a random order of a weighted graph meets a balance condition at every
-vertex, and Theorem~\ref{thm:psi} bounds its probability by $3/(3+\#\text{edges})$.
-
-\smallskip
-\noindent\textbf{Notation.} $[n]=\{1,\dots,n\}$. For a statement $A$, $[A]\in\{0,1\}$ is its
-truth value. For a finite set $E$, $\ones_S\in\R^E$ is the indicator vector of $S\subseteq E$, and
-$\ones=\ones_E$. An \emph{ordering} of $E$, $|E|=n$, is a sequence $\pi=(\pi_1,\dots,\pi_n)$
-listing $E$; it has the prefixes $S_i=\{\pi_1,\dots,\pi_i\}$ and the \emph{chamber}
-$C_\pi=\{x\in\R^E:x_{\pi_1}\ge\dots\ge x_{\pi_n}\}$. The $n!$ chambers are closed cones with
-nonempty interior that cover $\R^E$.
-
-\subsection{Set functions and the Lovász extension}
-A \emph{set function} on $E$ is a map $f\colon2^E\to\R$ with $f(\emptyset)=0$. Its \emph{Lovász
-extension} $\Lov f=\Lov_Ef\colon\R^E\to\R$ is defined on the chamber $C_\pi$ by
+\subsection{Quadratic set functions}
+Let $E$ be a finite set of size $n\ge1$ and write $\ones_S$ for the indicator vector of $S\subseteq E$. An
+ordering $\pi=(\pi_1,\ldots,\pi_n)$ determines the closed chamber $x_{\pi_1}\ge\cdots\ge x_{\pi_n}$ and
+the sets $S_i=\{\pi_1,\ldots,\pi_i\}$. For a set function $f:2^E\to\R$ with $f(\emptyset)=0$, its Lovász
+extension on this chamber is
 \begin{equation}\label{eq:lov}
-\Lov f(x)=\sum_{i<n}(x_{\pi_i}-x_{\pi_{i+1}})\,f(S_i)+x_{\pi_n}\,f(E).
+ \Lov_E f(x)=\sum_{i=1}^{n-1}(x_{\pi_i}-x_{\pi_{i+1}})f(S_i)+x_{\pi_n}f(E).
 \end{equation}
+We omit the subscript $E$ when the underlying set is clear. Write $s_a(S)=\ind_{\{a\in S\}}$,
+$\OR(S)=\ind_{\{S\ne\emptyset\}}$ and $\MAX_E(x)=\max_{a\in E}x_a$.
 
 \begin{lemma}\label{lem:lov}
-Let $f$ be a set function on $E$, $|E|=n$.
-\begin{enumerate}[label=(\alph*)]
-\item $\Lov f$ is well defined, continuous, positively homogeneous and linear on every chamber;
-  $f\mapsto\Lov f$ is linear.
-\item $\Lov f(\ones_S)=f(S)$ for all $S\subseteq E$. In particular $\Lov f=0$ only if $f=0$.
-\item If $F\colon\R^E\to\R$ is positively homogeneous and agrees on each chamber with a linear
-  function, then $F=\Lov f$ for $f(S)=F(\ones_S)$.
-\item $\Lov f(x+t\ones)=\Lov f(x)+t\,f(E)$ for all $x\in\R^E$ and $t\in\R$.
-\item Put $s_a(S)=[a\in S]$ and $\OR(S)=[S\ne\emptyset]$. Then $\Lov s_a=x_a$,
-  $\Lov(s_as_b)=\min(x_a,x_b)$ and $\Lov\OR=\MAX_E$, where $\MAX_E(x)=\max_{a\in E}x_a$.
-\end{enumerate}
+The extension $\Lov f$ is well defined, continuous, positively homogeneous and linear on each chamber. The
+map $f\mapsto\Lov f$ is linear and satisfies $\Lov f(\ones_S)=f(S)$. Every function linear on each closed
+chamber is obtained in this way. Furthermore,
+\begin{gather}
+ \Lov f(x+t\ones_E)=\Lov f(x)+t f(E),\qquad t\in\R,\label{eq:translate}\\
+ \Lov s_a(x)=x_a,\qquad \Lov(s_as_b)(x)=\min(x_a,x_b),\qquad \Lov\OR(x)=\MAX_E(x).\label{eq:monomials}
+\end{gather}
 \end{lemma}
 \begin{proof}
-(a) Let $x\in C_\pi$. For $i<n$ the coefficient $x_{\pi_i}-x_{\pi_{i+1}}$ is nonzero only if
-$x_{\pi_i}>x_{\pi_{i+1}}$, and then $S_i=\{a:x_a\ge x_{\pi_i}\}$ is determined by $x$; also
-$x_{\pi_n}=\min_ax_a$. So the right side of \eqref{eq:lov} is the same for all $\pi$ with
-$x\in C_\pi$. It is linear in $x$ on each chamber, and the chambers are finitely many closed sets
-covering $\R^E$, so $\Lov f$ is continuous. The other claims are clear.
-(b) For $S\ne\emptyset,E$ take $\pi$ listing $S$ first. At $x=\ones_S$ the coefficient of $f(S_i)$
-is $[i=|S|]$ and $x_{\pi_n}=0$. The cases $S=\emptyset,E$ are direct.
-(c) Let $x\in C_\pi$ and let $\ell$ be linear with $F=\ell$ on $C_\pi$. Then
-$x=\sum_{i<n}(x_{\pi_i}-x_{\pi_{i+1}})\ones_{S_i}+x_{\pi_n}\ones$, and $\ones_{S_i},\ones\in C_\pi$, so
-$F(x)=\ell(x)=\sum_{i<n}(x_{\pi_i}-x_{\pi_{i+1}})F(\ones_{S_i})+x_{\pi_n}F(\ones)=\Lov f(x)$. Also
-$f(\emptyset)=F(0)=0$ by homogeneity.
-(d) The points $x$ and $x+t\ones$ lie in the same chambers; the differences in \eqref{eq:lov} are
-unchanged and $x_{\pi_n}$ increases by $t$.
-(e) On $C_\pi$ let $a=\pi_p$. Then $s_a(S_i)=[i\ge p]$, and \eqref{eq:lov} telescopes to
-$x_{\pi_p}=x_a$. Likewise $s_as_b(S_i)=[i\ge\max(p,p')]$, where $b=\pi_{p'}$, gives the coordinate
-listed later, which is $\min(x_a,x_b)$, and $\OR(S_i)=1$ for all $i$ gives $x_{\pi_1}=\MAX_E(x)$.
+A nonzero difference $x_{\pi_i}-x_{\pi_{i+1}}$ in \eqref{eq:lov} determines $S_i$ uniquely, so orderings
+of tied coordinates give the same value. The linear formulas therefore agree on common faces. Substitution
+of $\ones_S$ gives $f(S)$. Conversely, on each chamber a linear function is determined by its values at
+$\ones_{S_i}$, $1\le i\le n$, since
+\[
+ x=\sum_{i<n}(x_{\pi_i}-x_{\pi_{i+1}})\ones_{S_i}+x_{\pi_n}\ones_E .
+\]
+Adding $t\ones_E$ changes only the last coefficient. Finally, $s_a(S_i)$ first takes the value one when
+$a$ occurs in the ordering, and $s_as_b(S_i)$ when both $a,b$ have occurred. Telescoping \eqref{eq:lov}
+gives \eqref{eq:monomials}.
 \end{proof}
 
-Let $\Qs(E)$ be the space of \emph{quadratic} set functions
-$g=\sum_a\alpha_as_a+\sum_{\{a,b\}}q_{ab}s_as_b$, the second sum over unordered pairs of distinct
-elements. By Lemma~\ref{lem:lov}(e),
-\[
-\Lov(\Qs(E))=\spn\{x_a,\ \min(x_a,x_b)\}=\spn\{x_a,\ \sigma(x_a-x_b)\},
-\]
-since $\min(x_a,x_b)=x_a-\sigma(x_a-x_b)$. Every linear function and every hinge
-$\sigma(\theta(x_a-x_b))$ lies in $\Lov(\Qs(E))$, because $\sigma(\theta s)=\theta\sigma(s)$ for
-$\theta\ge0$ and $\sigma(\theta s)=|\theta|\sigma(-s)$ for $\theta<0$. Further notation:
-\begin{itemize}[leftmargin=*]
-\item $q_{ab}=q_{ba}$, $q_{aa}=0$, $q(X,Y)=\sum_{x\in X,\,y\in Y}q_{xy}$, $q(X)=\sum_{\{a,b\}\subseteq X}q_{ab}$,
-  and $\alpha(X)=\sum_{a\in X}\alpha_a$; so $g(S)=\alpha(S)+q(S)$. We write $q(a,X)$ for $q(\{a\},X)$.
-\item For $F\subseteq E$, the restriction $g|_{2^F}$ is the quadratic set function on $F$ with the
-  coefficients $\alpha_a,q_{ab}$, $a,b\in F$.
-\item $\Gamma_g$ is the weighted graph on $E$ with an edge $ab$ of weight $q_{ab}$ whenever $q_{ab}\ne0$.
-\item The \emph{Möbius coefficient} of a set function $f$ at $T\subseteq E$ is
-  $\hat f(T)=\sum_{S\subseteq T}(-1)^{|T\setminus S|}f(S)$. It is linear in $f$ and depends only on
-  $f|_{2^T}$.
-\item $g_+=\max(g,0)$ and $g_-=\max(-g,0)$, taken setwise; so $g=g_+-g_-$.
-\item $g\in\Qs(E)$ is \emph{reduced} if $g(E)=0$. Then also $g_\pm(E)=0$.
-\end{itemize}
+Write $\Qs(E)$ for the space of quadratic set functions
+\begin{equation}\label{eq:quadratic}
+    g(S)=\alpha(S)+q(S),\qquad
+    \alpha(S)=\sum_{a\in S}\alpha_a,\qquad q(S)=\sum_{\{a,b\}\subseteq S}q_{ab}.
+\end{equation}
+Here pairs are unordered and have distinct endpoints. We use $q_{ab}=q_{ba}$, $q_{aa}=0$, and
+$q(A,B)=\sum_{a\in A,b\in B}q_{ab}$, abbreviating $q(\{a\},B)$ to $q(a,B)$. The graph $\Gamma_g$ has edge
+$ab$ of weight $q_{ab}$ exactly when $q_{ab}\ne0$. Write $g|_U$ for restriction to subsets of $U$. We call
+$g$ \emph{reduced} when $g(E)=0$.
+
+By \eqref{eq:monomials} and $\sigma(x_a-x_b)=x_a-\min(x_a,x_b)$,
+\begin{equation}\label{eq:braid-span}
+ \Lov(\Qs(E))=\spn\{x_a,\sigma(x_a-x_b):a,b\in E,\ a\ne b\}
+ \qquad (|E|\ge2).
+\end{equation}
+The Möbius coefficient $\widehat f(T)=\sum_{S\subseteq T}(-1)^{|T|-|S|}f(S)$ detects interactions
+involving all members of $T$.
 
 \begin{lemma}\label{lem:mob}
-(a) $\hat g(T)=0$ for $g\in\Qs(E)$ and $|T|\ge3$. (b) $\widehat{\OR}(T)=(-1)^{|T|+1}$ for
-$\emptyset\ne T\subseteq E$.
+If $g\in\Qs(E)$, then $\widehat g(T)=0$ for $|T|\ge3$. For every nonempty $T$, $\widehat{\OR}(T)=(-1)^{|T|+1}$.
 \end{lemma}
 \begin{proof}
-For $A\subseteq E$ put $s_A(S)=[A\subseteq S]$. Then
-$\hat s_A(T)=\sum_{A\subseteq S\subseteq T}(-1)^{|T\setminus S|}=[A=T]$.
-(a) $g$ is a linear combination of the $s_A$ with $1\le|A|\le2$.
-(b) $\OR=1-\prod_{a\in E}(1-s_a)=\sum_{\emptyset\ne A\subseteq E}(-1)^{|A|+1}s_A$.
+For the monomial $s_A(S)=\ind_{\{A\subseteq S\}}$, the binomial theorem gives
+$\widehat{s_A}(T)=\ind_{\{A=T\}}$. Now $g$ has degree at most two, and $\OR=1-\prod_{a\in E}(1-s_a)$.
 \end{proof}
 
-\subsection{The set-function form of a braid network}
-
-\begin{lemma}[set-function form]\label{lem:bform}
-Let $N$ be as in Theorem~\ref{thm:braid}. There are $h\in\Qs([d])$, reduced
-$g_1,\dots,g_w\in\Qs([d])$ with $w\le w_2$, and $c_k\in\R$ such that
+\subsection{Identities on chambers}
+\begin{lemma}\label{lem:bform}
+Under the assumptions of Theorem~\ref{thm:braid}, set $E=\{1,\ldots,d\}$. There exist $h\in\Qs(E)$,
+reduced $g_1,\ldots,g_w\in\Qs(E)$ and $c_1,\ldots,c_w\in\R$, with $w\le w_2$, such that
 \begin{equation}\label{eq:bform}
-\MAX_d=\Lov h+\sum_{k=1}^w c_k\,\sigma(\Lov g_k)\qquad\text{on }\R^d.
+                  \MAX_E=\Lov h+\sum_{k=1}^w c_k\,\sigma(\Lov g_k)
+                  \qquad\text{on }\R^E.
 \end{equation}
 \end{lemma}
 \begin{proof}
-Let $\Omega$ be open with $q=t\ones\in\Omega$ and $N=\MAX_d$ on $\Omega$. Write
-\[
-N=N_0+\sum_{k=1}^{w_2}c_k\sigma(g_k),\qquad N_0=c_0+\lambda_0+\sum_jD_j\sigma(\ell_j),\qquad
-g_k=b_k+\lambda_k+\sum_jB_{kj}\sigma(\ell_j),
-\]
-where $\ell_j(x)=\theta_j(x_{a_j}-x_{b_j})+a_{j0}$ are the first-layer pre-activations, the
-$\lambda_k$ are linear (input skip connections), and the $D_j$ are the weights of the skip
-connections from the first hidden layer.
-\begin{enumerate}[leftmargin=*,label=\textit{Step \arabic*.},ref=\arabic*]
-\item \emph{First layer.} Since $\ell_j(q)=a_{j0}$, for $|z|$ small we have
-  $\sigma(\ell_j(q+z))=a_{j0}+\theta_j(z_{a_j}-z_{b_j})$ if $a_{j0}>0$, $=0$ if $a_{j0}<0$, and
-  $=\sigma(\theta_j(z_{a_j}-z_{b_j}))$ if $a_{j0}=0$. In each case
-  $\sigma(\ell_j(q+z))=\sigma(\ell_j(q))+\Phi_j(z)$ with $\Phi_j\in\Lov(\Qs([d]))$. Hence there are
-  $\varepsilon_1>0$ and $g'_k,h_0\in\Qs([d])$ with
-  \[g_k(q+z)=g_k(q)+\Lov g'_k(z),\qquad N_0(q+z)=N_0(q)+\Lov h_0(z)\qquad(|z|<\varepsilon_1).\]
-\item \emph{Second layer.} Let $K=\{k:g_k(q)=0\}$ and $P=\{k:g_k(q)>0\}$. Choose
-  $0<\varepsilon\le\varepsilon_1$ such that $q+z\in\Omega$ and $|\Lov g'_k(z)|<|g_k(q)|$ for $k\notin K$
-  whenever $|z|<\varepsilon$. Then for $|z|<\varepsilon$, $\sigma(g_k(q+z))$ equals
-  $g_k(q)+\Lov g'_k(z)$ for $k\in P$, $0$ if $g_k(q)<0$, and $\sigma(\Lov g'_k(z))$ for $k\in K$. So
-  \[
-  \MAX_d(q+z)=N(q+z)=N(q)+\Lov h'(z)+\sum_{k\in K}c_k\,\sigma(\Lov g'_k(z)),\qquad
-  h'=h_0+\sum_{k\in P}c_kg'_k.
-  \]
-  Since $\MAX_d(q+z)=t+\MAX_d(z)$ and $N(q)=\MAX_d(q)=t$, we get
-  $\MAX_d=\Lov h'+\sum_{k\in K}c_k\sigma(\Lov g'_k)$ near $0$. Both sides are positively
-  homogeneous, so this holds on $\R^d$.
-\item \emph{Reduction.} Let $K_0=\{k\in K:g'_k([d])=0\}$ and $K_\pm=\{k\in K:\pm g'_k([d])>0\}$.
-  Evaluate the identity of Step~2 at $\ones+z$. By Lemma~\ref{lem:lov}(d),
-  $\Lov f(\ones+z)=f([d])+\Lov f(z)$ for every $f$. For $|z|$ small, $\sigma(\Lov g'_k(\ones+z))$
-  therefore equals $g'_k([d])+\Lov g'_k(z)$ for $k\in K_+$, $0$ for $k\in K_-$, and
-  $\sigma(\Lov g'_k(z))$ for $k\in K_0$. With $\MAX_d(\ones+z)=1+\MAX_d(z)$ this gives, for small $z$,
-  \[
-  1+\MAX_d(z)=\gamma+\Lov h(z)+\sum_{k\in K_0}c_k\sigma(\Lov g'_k(z)),\qquad
-  h=h'+\sum_{k\in K_+}c_kg'_k,
-  \]
-  with a constant $\gamma$. At $z=0$ we get $\gamma=1$. By homogeneity
-  $\MAX_d=\Lov h+\sum_{k\in K_0}c_k\sigma(\Lov g'_k)$ on $\R^d$. The $g'_k$, $k\in K_0$, are
-  reduced, and $|K_0|\le w_2$.\qedhere
-\end{enumerate}
+Let $q=t\ones_E$. By \eqref{eq:germ}, the increment of a first-layer ReLU near $q$ is zero, linear, or a
+multiple of a bias-free hinge $\sigma(z_a-z_b)$, with the order of $a,b$ chosen according to the sign of
+the weight. All these increments lie in \eqref{eq:braid-span}. The same holds for the increments of every
+second-layer preactivation and of the output skip term.
+
+Subtract the network value at $q$ from its value at $q+z$. A second-layer preactivation positive at $q$
+contributes its increment to $\Lov h$, a negative one contributes zero, and a zero one contributes
+$\sigma(\Lov g_k)$. The left side is $\MAX_E(z)$. Thus \eqref{eq:bform} holds near zero, at this stage
+with $g_k(E)$ unrestricted. Homogeneity extends it to $\R^E$.
+
+Apply the same subtraction to this identity at $\ones_E$. By \eqref{eq:translate}, the $k$th preactivation
+becomes $g_k(E)+\Lov g_k(z)$. The positive terms again contribute to $\Lov h$, the negative terms drop
+out, and exactly those with $g_k(E)=0$ can still require a ReLU. Homogeneity gives \eqref{eq:bform} with
+the asserted reduction.
 \end{proof}
 
-From now on we work with an identity~\eqref{eq:bform}. The \emph{chain vector} of a set function
-$g$ on $[d]$ on the chamber $C_\pi$ is $v_g(\pi)=(g(S_1),\dots,g(S_{d-1}))\in\R^{d-1}$. A vector is
-\emph{mixed} if it has a positive and a negative entry, and $g$ is \emph{mixed on $\pi$} if
-$v_g(\pi)$ is mixed. On $C_\pi$ we use the coordinates $y_i=x_{\pi_i}-x_{\pi_{i+1}}$ $(i<d)$ and
-$y_d=x_{\pi_d}$, and write $y'=(y_1,\dots,y_{d-1})$. The map $x\mapsto y$ is a linear isomorphism
-that carries $C_\pi$ onto $[0,\infty)^{d-1}\times\R$ and its interior onto $(0,\infty)^{d-1}\times\R$.
-By \eqref{eq:lov}, for a set function $g$ with $g([d])=0$,
+On the chamber belonging to $\pi$, set $y_i=x_{\pi_i}-x_{\pi_{i+1}}$ for $i<n$ and
+$v_g(\pi)=(g(S_1),\ldots,g(S_{n-1}))$. For reduced $g$, formula \eqref{eq:lov} reads
 \begin{equation}\label{eq:chain}
-\Lov g(x)=\sum_{i<d}y_i\,g(S_i)=\langle y',v_g(\pi)\rangle\qquad(x\in C_\pi).
+                    \Lov g(x)=\langle y,v_g(\pi)\rangle,\qquad
+                    y\in[0,\infty)^{n-1}.
 \end{equation}
+Every such $y$ occurs. Call a vector \emph{mixed} if it has both a strictly positive and a strictly
+negative entry. Write $g_+(S)=\sigma(g(S))$ and $g_-(S)=\sigma(-g(S))$.
 
-\begin{lemma}[rays and folds]\label{lem:rays}
-Identity \eqref{eq:bform} holds if and only if both of the following hold:
-\begin{enumerate}[label=(\Roman*)]
-\item $\OR=h+\sum_kc_k(g_k)_+$ as set functions;
-\item $\sum_kc_k\min\bigl(\Lov((g_k)_+),\Lov((g_k)_-)\bigr)=0$ on $\R^d$.
-\end{enumerate}
-Moreover, suppose (II) holds. Fix a chamber $\pi$ and a line $\ell\subset\R^{d-1}$ spanned by a
-mixed vector $u$. Let $K(\pi,\ell)$ be the set of $k$ such that $v_{g_k}(\pi)\in\ell\setminus\{0\}$,
-and write $v_{g_k}(\pi)=\lambda_ku$ for $k\in K(\pi,\ell)$. Then
-$\sum_{k\in K(\pi,\ell)}c_k|\lambda_k|=0$.
+\begin{lemma}\label{lem:rays}
+For reduced $g_k$, identity \eqref{eq:bform} is equivalent to the two conditions
+\begin{align}
+             \OR &=h+\sum_k c_k(g_k)_+ \qquad\text{on }2^E,\label{eq:ray-values}\\
+             0&=\sum_k c_k\min\{\Lov((g_k)_+),\Lov((g_k)_-)\}
+                          \qquad\text{on }\R^E.\label{eq:folds}
+\end{align}
+Fix a chamber $\pi$ and a mixed vector $u$. For each nonzero $v_{g_k}(\pi)\in\R u$, write
+$v_{g_k}(\pi)=\lambda_k u$. Under \eqref{eq:folds},
+\begin{equation}\label{eq:line-cancel}
+                 \sum_{k:\,v_{g_k}(\pi)\in\R u\setminus\{0\}}c_k|\lambda_k|=0 .
+\end{equation}
 \end{lemma}
 \begin{proof}
-\emph{The equivalence.}
-Since $\Lov$ is linear, $\Lov g=\Lov g_+-\Lov g_-$; with $\sigma(a-b)=a-\min(a,b)$ this gives
-$\sigma(\Lov g)=\Lov g_+-\min(\Lov g_+,\Lov g_-)$. So \eqref{eq:bform} is equivalent to
-\begin{equation}\label{eq:split}
-\Lov\Bigl(\OR-h-\sum_kc_k(g_k)_+\Bigr)=-\sum_kc_k\min\bigl(\Lov((g_k)_+),\Lov((g_k)_-)\bigr).
-\end{equation}
-By Lemma~\ref{lem:lov}(b), $\Lov((g_k)_\pm)(\ones_S)=(g_k)_\pm(S)$; both are $\ge0$ and one of them is
-$0$. So the right side of \eqref{eq:split} vanishes at every $\ones_S$. If \eqref{eq:split} holds,
-the left side vanishes at every $\ones_S$, which is (I) by Lemma~\ref{lem:lov}(b); then the left side
-is $\Lov0=0$, so the right side vanishes, which is (II). Conversely, (I) and (II) make both sides
-of \eqref{eq:split} zero.
+Evaluating \eqref{eq:bform} on indicator vectors gives \eqref{eq:ray-values}. Since
+$\sigma(a-b)=a-\min(a,b)$, we have
+$\sigma(\Lov g)=\Lov(g_+)-\min\{\Lov(g_+),\Lov(g_-)\}$. Substitution gives \eqref{eq:folds} and proves the
+converse.
 
-\emph{The consequence.} Fix $\pi$. The set functions $(g_k)_\pm$ vanish at $[d]$ and
-$v_{(g_k)_\pm}(\pi)=v_{g_k}(\pi)_\pm$ (entrywise positive and negative parts), so by
-\eqref{eq:chain}, on $C_\pi$,
-$\min(\Lov(g_k)_+,\Lov(g_k)_-)=\min(\langle y',v_+\rangle,\langle y',v_-\rangle)$ with $v=v_{g_k}(\pi)$.
-\begin{itemize}[leftmargin=*]
-\item If $v$ is not mixed, one of $v_\pm$ is $0$, and since $y'\ge0$ the minimum is $0$ on $C_\pi$.
-\item If $v=\lambda u$ with $\lambda\ne0$, then $\{v_+,v_-\}=\{|\lambda|u_+,|\lambda|u_-\}$, so the minimum
-  is $|\lambda|\,m_u(y')$, where
-  $m_u(y')=\min(\langle y',u_+\rangle,\langle y',u_-\rangle)=\langle y',u_-\rangle-\sigma(-\langle y',u\rangle)$.
-\end{itemize}
-Group the $k$ with $g_k$ mixed on $\pi$ by the line $\ell'$ spanned by $v_{g_k}(\pi)$, fix a generator
-$u_{\ell'}$ of each such line (with $u_\ell=u$), and put $A_{\ell'}=\sum_{k\in K(\pi,\ell')}c_k|\lambda_k|$. Then
-(II) restricted to $C_\pi$ reads
-\begin{equation}\label{eq:fold}
-\sum_{\ell'}A_{\ell'}\,m_{u_{\ell'}}(y')=0\qquad\text{for all }y'\in[0,\infty)^{d-1}.
-\end{equation}
-The hyperplane $u^\perp\subset\R^{d-1}$ meets the open orthant: if $a>0$ and $b>0$ are the sums of
-the positive entries and of the absolute values of the negative entries of $u$, the point with
-coordinates $b$ at the positive entries of $u$, $a$ at the negative entries and $1$ elsewhere lies
-in $u^\perp\cap(0,\infty)^{d-1}$. So $O=u^\perp\cap(0,\infty)^{d-1}$ is a nonempty relatively open
-subset of $u^\perp$. For $\ell'\ne\ell$, $u_{\ell'}\notin\R u$, so $u^\perp\cap u_{\ell'}^\perp$ is a
-proper subspace of $u^\perp$; and a nonempty relatively open subset of $u^\perp$ is not contained in
-a finite union of proper subspaces. Choose $y^0\in O$ with $\langle y^0,u_{\ell'}\rangle\ne0$ for
-all $\ell'\ne\ell$. Near $y^0$ every $m_{u_{\ell'}}$, $\ell'\ne\ell$, is linear, so \eqref{eq:fold}
-says that $A_\ell\,\sigma(-\langle y',u\rangle)$ is linear near $y^0$. As $u\ne0$ and
-$\langle y^0,u\rangle=0$, this forces $A_\ell=0$.
-\end{proof}
-
-\subsection{Flag restriction}
-
-\begin{lemma}[flag restriction]\label{lem:flag}
-Let \eqref{eq:bform} hold. Let $U\subseteq[d]$ be nonempty, $r=d-|U|\ge1$, and let
-$\rho=(\rho_1,\dots,\rho_r)$ be an ordering of $[d]\setminus U$. Put
-$F_j=U\cup\{\rho_1,\dots,\rho_j\}$ $(0\le j\le r)$ and
-\[N(U,\rho)=\{k:\ g_k(F_j)=0\ \text{for } 0\le j<r\}.\]
-Then $g_k|_{2^U}$ is reduced for every $k\in N(U,\rho)$, and for some $h_U\in\Qs(U)$,
+Write $|v|$ for the vector of coordinatewise absolute values. By \eqref{eq:chain} the contribution to the
+minimum of a vector $v=v_{g_k}(\pi)$ is
 \[
-\MAX_U=\Lov_U h_U+\sum_{k\in N(U,\rho)}c_k\,\sigma\bigl(\Lov_U(g_k|_{2^U})\bigr)\qquad\text{on }\R^U.
+          \tfrac12\bigl(\langle y,|v|\rangle-|\langle y,v\rangle|\bigr).
 \]
-\end{lemma}
-\begin{proof}
-For $k\in N(U,\rho)$, $g_k|_{2^U}(U)=g_k(F_0)=0$, so the restriction is reduced.
-Let $t=(t_0,\dots,t_{r-1})\in(0,\infty)^r$ and $p=\sum_{j<r}t_j\ones_{F_j}$. Then $p_a=T_0$ for
-$a\in U$ and $p_{\rho_i}=T_i$, where $T_i=\sum_{j=i}^{r-1}t_j$; so $T_0>T_1>\dots>T_{r-1}>T_r=0$. Fix
-$z\in\R^U$, extend it by $0$ to $\R^d$, and let $0\le\varepsilon<t_0/(1+\max_a|z_a|)$.
-\begin{enumerate}[leftmargin=*]
-\item \emph{The chamber of $p+\varepsilon z$.} Since the $U$-coordinates $T_0+\varepsilon z_a$ all exceed
-  $T_1$, the point lies in $C_\pi$ for the ordering $\pi$ that lists $U$ by decreasing $z$ (ties
-  broken arbitrarily), then $\rho_1,\dots,\rho_r$. The prefixes of $\pi$ are the prefixes $S_i$ of
-  the ordering of $U$, then $F_0=U,F_1,\dots,F_r=[d]$.
-\item \emph{The gaps.} The consecutive differences are $\varepsilon(z_{\pi_i}-z_{\pi_{i+1}})$ inside $U$,
-  then $t_0+\varepsilon z_{\pi_{|U|}}$ between the last element of $U$ and $\rho_1$, then $t_j$ between
-  $\rho_j$ and $\rho_{j+1}$. The last coordinate is $x_{\rho_r}=0$.
-\item \emph{An exact formula.} By \eqref{eq:lov}, for every set function $f$ on $[d]$,
-  \[
-  \Lov f(p+\varepsilon z)=\sum_{j<r}t_jf(F_j)+\varepsilon\Bigl(\sum_{i<|U|}(z_{\pi_i}-z_{\pi_{i+1}})f(S_i)+z_{\pi_{|U|}}f(U)\Bigr)
-  =\Lov f(p)+\varepsilon\,\Lov_U(f|_{2^U})(z).
-  \]
-  With $f=\OR$ and Lemma~\ref{lem:lov}(e), $\MAX_d(p+\varepsilon z)=\MAX_d(p)+\varepsilon\MAX_U(z)$.
-\item \emph{Choice of $t$.} For $k\notin N(U,\rho)$ some $g_k(F_j)$, $j<r$, is nonzero, so
-  $t\mapsto\Lov g_k(p)=\sum_{j<r}t_jg_k(F_j)$ is a nonzero linear form. Choose $t\in(0,\infty)^r$
-  outside the finitely many hyperplanes where one of these forms vanishes; this is possible since a
-  nonempty open set is not covered by finitely many hyperplanes. Fix such a $t$.
-\item \emph{Sorting the neurons.} For $k\notin N(U,\rho)$, $\Lov g_k(p)\ne0$, so for $\varepsilon$ small
-  (depending on $z$) $\Lov g_k(p+\varepsilon z)$ has the sign of $\Lov g_k(p)$, and
-  $\sigma(\Lov g_k(p+\varepsilon z))=[\Lov g_k(p)>0]\bigl(\Lov g_k(p)+\varepsilon\Lov_U(g_k|_{2^U})(z)\bigr)$.
-  For $k\in N(U,\rho)$, $\Lov g_k(p)=0$ and
-  $\sigma(\Lov g_k(p+\varepsilon z))=\varepsilon\,\sigma(\Lov_U(g_k|_{2^U})(z))$.
-\item \emph{Conclusion.} Insert $x=p+\varepsilon z$ into \eqref{eq:bform}. For all small $\varepsilon>0$
-  both sides are affine functions of $\varepsilon$, so their coefficients of $\varepsilon$ agree:
-  \[
-  \MAX_U(z)=\Lov_Uh_U(z)+\sum_{k\in N(U,\rho)}c_k\sigma(\Lov_U(g_k|_{2^U})(z)),\qquad
-  h_U=h|_{2^U}+\sum_{k\notin N(U,\rho),\ \Lov g_k(p)>0}c_k\,g_k|_{2^U}.
-  \]
-  Here $h_U\in\Qs(U)$ does not depend on $z$, and $z\in\R^U$ was arbitrary.\qedhere
-\end{enumerate}
+It vanishes when $v$ has one sign. For a mixed $u$, the hyperplane $u^\perp$ meets the open positive
+orthant. Choose a point of this intersection outside $v^\perp$ for every mixed $v$ nonproportional to $u$.
+This is possible because finitely many proper subspaces of $u^\perp$ cannot cover a relatively open
+subset. Near that point all terms in \eqref{eq:folds} are linear except possibly the multiples of
+$|\langle y,u\rangle|$. Crossing $u^\perp$ changes the slope of this absolute value, so its coefficient
+must be zero. This is \eqref{eq:line-cancel}.
 \end{proof}
 
-\subsection{Stars and linear neurons carry no top content}\label{sec:L}
-In this subsection $|U|=5$. A reduced $g\in\Qs(U)$ is
-\begin{itemize}[leftmargin=*]
-\item a \emph{star} at $b\in U$ if $g=(1-s_b)\psi$ with $\psi=\sum_{c\ne b}w_cs_c$, $w_c\in\R$; then
-  $\Lov g=\sum_{c\ne b}w_c\,\sigma(x_c-x_b)$, because $\Lov((1-s_b)s_c)=x_c-\min(x_b,x_c)$;
-\item \emph{linear} if all $q_{ab}=0$; then $\alpha(U)=g(U)=0$.
-\end{itemize}
-We call $g$ \emph{cheap} if it is a star or linear. Its \emph{content} is
-\[\cont(g)=\widehat{g_+}(U)=\sum_{S\subseteq U}(-1)^{5-|S|}\,\sigma(g(S)).\]
+\subsection{Restriction to a face}
+\begin{lemma}\label{lem:flag}
+Assume \eqref{eq:bform}. Let $\emptyset\ne U\subsetneq E$, order its complement as $\rho_1,\ldots,\rho_r$,
+and put $F_j=U\cup\{\rho_1,\ldots,\rho_j\}$ for $0\le j\le r$. Define
+\begin{equation}\label{eq:flag-indices}
+                 I=\{k:g_k(F_j)=0\ \text{for }0\le j<r\}.
+\end{equation}
+For some $h_U\in\Qs(U)$,
+\begin{equation}\label{eq:restriction}
+       \MAX_U=\Lov_U h_U+\sum_{k\in I}c_k\,\sigma\bigl(\Lov_U(g_k|_U)\bigr)
+       \qquad\text{on }\R^U .
+\end{equation}
+Every $g_k|_U$ with $k\in I$ is reduced.
+\end{lemma}
+\begin{proof}
+Take $p=\sum_{j=0}^{r-1}t_j\ones_{F_j}$ with $t_j>0$. Its largest coordinates are exactly those in $U$,
+and those outside $U$ are strictly decreasing in the prescribed order. Formula \eqref{eq:lov} gives $\Lov
+g_k(p)=\sum_j t_jg_k(F_j)$. For $k\notin I$ this is a nonzero linear form in $t$. Choose $t$ in the
+positive orthant outside their finitely many zero hyperplanes. Then $\Lov g_k(p)=0$ exactly for $k\in I$.
 
-\begin{theorem}[stars and linear neurons are not enough]\label{thm:L}
-Let $|U|=5$, and let $\MAX_U=\Lov h+\sum_kc_k\sigma(\Lov g_k)$ on $\R^U$ with $h\in\Qs(U)$ and reduced
-$g_k\in\Qs(U)$. Then some $g_k$ is neither a star nor linear.
+For $z\in\R^U$ extend $z$ by zero off $U$. For sufficiently small $\varepsilon>0$, the ordering of
+$p+\varepsilon z$ lists $U$ in decreasing order of $z$, followed by $\rho$. The gaps inside $U$ are the
+gaps of $\varepsilon z$, and the gap from the last coordinate of $U$ to $\rho_1$ is
+$t_0+\varepsilon\min_{a\in U}z_a$. The remaining gaps do not change. Hence \eqref{eq:lov} gives, for every
+set function $f$,
+\begin{equation}\label{eq:face-increment}
+             \Lov f(p+\varepsilon z)-\Lov f(p)=\varepsilon\Lov_U(f|_U)(z).
+\end{equation}
+Subtract \eqref{eq:bform} at $p$ from the identity at $p+\varepsilon z$ and divide by $\varepsilon$. The
+left side is $\MAX_U(z)$. A term with $\Lov g_k(p)>0$ adds $c_kg_k|_U$ to $h|_U$, a negative one
+contributes zero, and the remaining terms give the sum in \eqref{eq:restriction}. Finally, $F_0=U$ in
+\eqref{eq:flag-indices}.
+\end{proof}
+
+\subsection{An obstruction on five coordinates}\label{sec:L}
+In this subsection $|U|=5$. A reduced quadratic $g$ is \emph{linear} if $q_{ab}=0$ for all $a,b$. It is a
+\emph{star} at $b$ if it has the form
+\begin{equation}\label{eq:star}
+ g=(1-s_b)\sum_{a\ne b}w_as_a,\qquad
+ \Lov g(x)=\sum_{a\ne b}w_a\,\sigma(x_a-x_b).
+\end{equation}
+The second identity follows from \eqref{eq:monomials}.
+
+\begin{theorem}\label{thm:L}
+In any representation \eqref{eq:bform} on a five-element set $U$, at least one reduced $g_k$ is neither
+linear nor a star.
 \end{theorem}
 
-The proof uses a linear certificate. Chain vectors of set functions on a $5$-set lie in $\R^4$.
-For $v=(v_1,\dots,v_4)\in\R^4$, $v\ne0$, let $v_{i_0}$ be its first nonzero entry, and put
+To prove the theorem, take the Möbius coefficient at $U$ in \eqref{eq:ray-values}. The contribution of one
+term is
 \[
-Y(v)=\kappa(v)\,|v_{i_0}|,\qquad Y(0)=0,
+                 \cont(g)=\widehat{g_+}(U)
+                    =\sum_{S\subseteq U}(-1)^{5-|S|}\sigma(g(S)).
 \]
-where $\kappa(v)$ depends only on the sign vector $\sgn v\in\{+,0,-\}^4$, is invariant under
-$\sgn v\mapsto-\sgn v$, is $0$ if $v$ is not mixed, and is $0$ if $v_1=0$. Its values on the
-remaining sign vectors are given in Table~\ref{tab:kappa}. Two properties are immediate:
-\begin{itemize}[leftmargin=*]
-\item[(Y1)] $Y(\lambda v)=|\lambda|\,Y(v)$ for all $\lambda\in\R$;
-\item[(Y2)] $Y(v)=0$ if $v$ is not mixed.
-\end{itemize}
-Call $v$ \emph{generic} if $v_1\ne0$ and no zero entry precedes a nonzero entry, i.e.\
-$v=(v_1,\dots,v_m,0,\dots,0)$ with $v_1,\dots,v_m\ne0$. On generic vectors the table is given by
-\begin{equation}\label{eq:Ygen}
-Y(v)=\frac{v_1}{24}\sum_{j\le m}c^{(m)}_j[v_j>0],\qquad c^{(4)}=(1,-6,9,-4),\ c^{(3)}=(3,-6,3),\ c^{(2)}=c^{(1)}=0.
-\end{equation}
-Indeed, each $c^{(m)}$ sums to $0$; so the right side of \eqref{eq:Ygen} is unchanged under
-$v\mapsto-v$ (which replaces $[v_j>0]$ by $1-[v_j>0]$ for $j\le m$ and $v_1$ by $-v_1$), and it
-vanishes when $v_1,\dots,v_m$ have one sign. For $v_1>0$ it equals $|v_1|$ times
-$\frac1{24}\sum_jc^{(m)}_j[v_j>0]$, and this reproduces the first two rows of
-Table~\ref{tab:kappa}; for instance ${+}{+}{-}{+}$ gives $(1-6-4)/24=-9/24$.
+We express this coefficient for a star or a linear function as a sum over chambers. The expression will
+have the homogeneity in \eqref{eq:line-cancel}.
 
-\begin{table}[ht]\small
-\caption{The values $24\kappa(s)$ on mixed sign vectors $s$ with $s_1\ne0$, normalised so that
-$s_1=+$. All other values of $\kappa$ are $0$.}\label{tab:kappa}
-\begin{tabular}{@{}l@{\quad}l@{}}
+For $v\in\R^4$ set $Y(v)=|v_1|\kappa(\sgn v)$, where $\kappa(-s)=\kappa(s)$. Table~\ref{tab:kappa}
+specifies all nonzero values for $s_1=+$, and $\kappa$ is zero when $s_1=0$. In particular $Y$ is zero on
+vectors of one sign, and $Y(\lambda v)=|\lambda|Y(v)$.
+\begin{table}[htb]
+\centering
+\caption{The nonzero values of $24\kappa(s)$, up to a simultaneous change of signs.}\label{tab:kappa}
+\begin{tabular}{@{}cr@{\qquad}cr@{\qquad}cr@{\qquad}cr@{}}
 \toprule
-no zeros & ${+}{+}{+}{-}\,4,\ {+}{+}{-}{+}\,{-9},\ {+}{+}{-}{-}\,{-5},\ {+}{-}{+}{+}\,6,\ {+}{-}{+}{-}\,10,\ {+}{-}{-}{+}\,{-3},\ {+}{-}{-}{-}\,1$\\
-trailing zeros & ${+}{+}{-}0\,{-3},\ {+}{-}{+}0\,6,\ {+}{-}{-}0\,3,\ {+}{-}00\,0$\\
-interior zeros & ${+}0{+}{-}\,7,\ {+}0{-}{+}\,{-6},\ {+}0{-}{-}\,1,\ {+}0{-}0\,3,\ {+}{+}0{-}\,{-4},\ {+}{-}0{+}\,4,\ {+}{-}0{-}\,0,\ {+}00{-}\,0$\\
+$s$ & $24\kappa$ & $s$ & $24\kappa$ & $s$ & $24\kappa$ & $s$ & $24\kappa$\\
+\midrule
+\texttt{+++-}&4 &\texttt{+-+-}&10 &\texttt{+-+0}&6 &\texttt{+0--}&1\\
+\texttt{++-+}&$-9$ &\texttt{+--+}&$-3$ &\texttt{+--0}&3 &\texttt{+0-0}&3\\
+\texttt{++--}&$-5$ &\texttt{+---}&1 &\texttt{+0+-}&7 &\texttt{++0-}&$-4$\\
+\texttt{+-++}&6 &\texttt{++-0}&$-3$ &\texttt{+0-+}&$-6$ &\texttt{+-0+}&4\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{proposition}[certificate]\label{prop:cert}
-For every reduced $g\in\Qs(U)$, $|U|=5$, that is a star or linear,
+\begin{proposition}\label{prop:cert}
+For every star or reduced linear function on a five-element set,
 \begin{equation}\label{eq:cert}
-\cont(g)=\sum_{\pi}Y\bigl(v_g(\pi)\bigr),
+                        \cont(g)=\sum_{\pi}Y(v_g(\pi)),
 \end{equation}
-the sum running over the $120$ orderings $\pi$ of $U$.
+where the sum is over all $120$ orderings.
 \end{proposition}
+
+Appendix~\ref{app:certificate} derives \eqref{eq:cert} for generic weights and gives the exact
+verification on all faces of the parameter space.
 
 \begin{proof}[Proof of Theorem~\ref{thm:L}]
-Suppose every $g_k$ is a star or linear.
-\begin{enumerate}[leftmargin=*]
-\item \emph{Content.} By Lemma~\ref{lem:rays}(I), applied with $U$ in place of $[d]$,
-  $\OR=h+\sum_kc_k(g_k)_+$ on $2^U$. Take Möbius coefficients at $U$. By Lemma~\ref{lem:mob},
-  $\widehat{\OR}(U)=(-1)^6=1$ and $\hat h(U)=0$, so $1=\sum_kc_k\cont(g_k)$.
-\item \emph{Each term.} By Proposition~\ref{prop:cert}, $\cont(g_k)=\sum_\pi Y(v_{g_k}(\pi))$. Hence
-  $1=\sum_\pi\sum_kc_kY(v_{g_k}(\pi))$.
-\item \emph{Regrouping.} Fix $\pi$. By (Y2) the $k$ with $v_{g_k}(\pi)$ not mixed contribute $0$.
-  Group the others by the line $\ell$ spanned by $v_{g_k}(\pi)$, with a generator $u_\ell$ and
-  $v_{g_k}(\pi)=\lambda_ku_\ell$. By (Y1) the line $\ell$ contributes
-  $Y(u_\ell)\sum_{k\in K(\pi,\ell)}c_k|\lambda_k|$, which is $0$ by Lemma~\ref{lem:rays}. So the
-  inner sum vanishes for every $\pi$, which contradicts $1=\sum_\pi\sum_kc_kY(v_{g_k}(\pi))$.\qedhere
-\end{enumerate}
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{prop:cert}]
-\emph{Reduction.} Both sides of \eqref{eq:cert} are invariant under relabelling $U$: the content is,
-and relabelling permutes the chain vectors. A relabelling maps stars to stars and linear functions
-to linear functions. So we may take $U=[5]$ and, for stars, the centre $b=5$.
-
-\emph{Parametrisation.} For $T\subseteq[4]$ write $w(T)=\sum_{c\in T}w_c$.
-\begin{itemize}[leftmargin=*]
-\item A star at $5$ with weights $w\in\R^4$ has $g(S)=w(S)$ for $5\notin S$ and $g(S)=0$ for $5\in S$.
-\item A linear reduced $g=\sum_a\alpha_as_a$ is determined by $w=(\alpha_1,\dots,\alpha_4)$, since
-  $\alpha_5=-w([4])$; then $g(S)=w(S)$ for $5\notin S$, and $g(S)=-w([4]\setminus S)$ for $5\in S$.
-\end{itemize}
-\emph{Linearity on faces.} In both cases every value $g(S)$ is $0$ or $\pm w(T)$ for some
-$\emptyset\ne T\subseteq[4]$. Let $\mathcal A$ be the arrangement of the $15$ hyperplanes
-$H_T=\{w\in\R^4:w(T)=0\}$, $\emptyset\ne T\subseteq[4]$. A \emph{face} of $\mathcal A$ is a nonempty
-set $\{w:\sgn w(T)=s_T\text{ for all }T\}$, for a sign vector $s\in\{+,0,-\}^{15}$; the faces
-partition $\R^4$. On a face $F$ the signs of all $g(S)$ are fixed. Hence $\sigma(g(S))$ is either
-$g(S)$ or $0$ throughout $F$, and $Y(v_g(\pi))=\kappa(\sgn v)\,\epsilon\,v_{i_0}$, with $v=v_g(\pi)$,
-$\epsilon=\sgn v_{i_0}$, and $\sgn v$, $i_0$ fixed on $F$. So on $F$ both sides of \eqref{eq:cert}
-are restrictions of linear forms in $w$ with rational coefficients. Let $Z(F)=\{T:s_T=0\}$ and
-$L_F=\bigcap_{T\in Z(F)}H_T$. The face $F$ is a nonempty relatively open subset of $L_F$, so it spans
-$L_F$; hence \eqref{eq:cert} holds on $F$ if and only if the difference of the two linear forms
-vanishes on $L_F$, i.e.\ is a linear combination of the normals $\ones_T$, $T\in Z(F)$. Since the
-faces cover $\R^4$, it suffices to check this on every face.
-
-\emph{Computer verification.} The script \texttt{code/verify\_L.py} in the accompanying repository
-checks this on every face, for stars and for linear $g$. It does the following.
-\begin{enumerate}[leftmargin=*,label=(\arabic*)]
-\item \emph{Candidate faces.} A depth-first search over partial sign vectors, pruned by a
-  floating-point linear program (feasibility of $s_Tw(T)\ge1$ for $s_T\ne0$ and $w(T)=0$ for
-  $s_T=0$), produces a list of candidate sign vectors. The linear program is only a search
-  device; nothing below depends on its correctness.
-\item \emph{Exact witnesses.} For each candidate $s$, the numerical solution is rounded to a
-  rational point, projected orthogonally onto $\bigcap_{s_T=0}H_T$ in exact rational arithmetic,
-  and the signs of all $15$ values $w(T)$ at the projected point are compared exactly with $s$.
-  So every listed sign vector is a face, and distinct listed sign vectors are distinct faces.
-\item \emph{Completeness.} For a face $F$, the set $Z(F)$ is a flat of $\mathcal A$ (every
-  $H_T\supseteq L_F$ vanishes on $F$), and the faces $F$ with $Z(F)=X$ are exactly the regions of the
-  restricted arrangement $\{H_T\cap L_X:T\notin X\}$ in $L_X=\bigcap_{T\in X}H_T$. By Zaslavsky's
-  theorem \cite{Zas75} (see also \cite[Lecture~2]{Sta07}) their number is
-  $\sum_{Y\supseteq X}|\mu(X,Y)|$, the sum over the flats $Y$ containing $X$, where $\mu$ is the
-  Möbius function of the lattice of flats. The script computes all flats by exact rank
-  computations, computes $\mu$, and checks for each of the $117$ flats $X$ that the number of listed
-  faces with zero set $X$ equals this number. With (2) this proves that the list contains every
-  face. There are $1701$ faces, $370$ of them regions.
-\item \emph{The identity.} For each face and each of the two families, the script computes both
-  sides of \eqref{eq:cert} as linear forms in $w$, with exact rational coefficients, using the
-  signs given by $s$ and the values of Table~\ref{tab:kappa}, and checks that their difference is a
-  rational linear combination of the normals $\ones_T$, $T\in Z(F)$ (an exact rank test).
-\end{enumerate}
-The script prints
-\begin{center}\texttt{faces 1701, regions 370, flats 117, Zaslavsky complete: True},\end{center}
-finds no face where \eqref{eq:cert} fails for either family, and ends with \texttt{PASS}. It runs in under a
-minute and is part of the repository's continuous integration.
-
-\emph{Generic weights, by hand.} For $w$ in a region of $\mathcal A$ we also give a hand proof; it
-explains the coefficients in \eqref{eq:Ygen}. Two tools:
-\begin{itemize}[leftmargin=*]
-\item if $g(S)=\sum_{a\in S}g(\{a\})$ for all $S$ in a family of sets, then
-  $\sigma(g(S))=[g(S)>0]\sum_{a\in S}g(\{a\})$ for all $S$ in that family;
-\item for $a\in S\subseteq[5]$ with $|S|=j$, the number of orderings $\pi$ of $[5]$ with $\pi_1=a$ and
-  $S_j=S$ is $(j-1)!\,(5-j)!$.
-\end{itemize}
-\emph{Linear $g$, $w$ in a region.} Then $g(S)\ne0$ for every $\emptyset\ne S\subsetneq[5]$, so every
-chain vector is generic with $m=4$ and first entry $g(\{\pi_1\})$. Put
-$\Sigma_j=\sum_{|S|=j}\sigma(g(S))$. By \eqref{eq:Ygen} and the two tools,
+By Lemma~\ref{lem:mob}, $\widehat{\OR}(U)=1$ and $\widehat h(U)=0$. Thus \eqref{eq:ray-values} gives
+$1=\sum_kc_k\cont(g_k)$. If all $g_k$ were stars or linear, Proposition~\ref{prop:cert} would give
 \[
-\sum_\pi Y(v_g(\pi))=\frac1{24}\sum_{j=1}^4c^{(4)}_j\sum_{|S|=j}[g(S)>0]\sum_{a\in S}g(\{a\})(j-1)!(5-j)!
-=\frac1{24}\sum_{j=1}^4c^{(4)}_j(j-1)!(5-j)!\,\Sigma_j .
+                 1=\sum_\pi\sum_k c_kY(v_{g_k}(\pi)).
 \]
-The coefficients are $\frac1{24}(1\cdot24,\,-6\cdot6,\,9\cdot4,\,-4\cdot6)=(1,-\frac32,\frac32,-1)$,
-so $\sum_\pi Y=\Sigma_1-\tfrac32\Sigma_2+\tfrac32\Sigma_3-\Sigma_4$.
-Since $g([5]\setminus S)=-g(S)$ and $\sigma(-a)=\sigma(a)-a$, we have
-$\Sigma_{5-j}=\Sigma_j-\sum_{|S|=j}g(S)$, and $\sum_{|S|=j}g(S)=\binom4{j-1}\alpha([5])=0$. Hence
-$\Sigma_4=\Sigma_1$ and $\Sigma_3=\Sigma_2$, so $\sum_\pi Y=0$, and also
-$\cont(g)=\Sigma_1-\Sigma_2+\Sigma_3-\Sigma_4=0$.
-
-\emph{Star at $5$, $w$ in a region.} Then $w(T)\ne0$ for every $\emptyset\ne T\subseteq[4]$.
-\begin{itemize}[leftmargin=*]
-\item On a chamber with $\pi_{m+1}=5$ ($0\le m\le4$), the chain vector is
-  $(w(S_1),\dots,w(S_m),0,\dots,0)$. For $m=0$ it is $0$. For $m\ge1$ it is generic, with last
-  nonzero entry at $m$ and first entry $w_{\pi_1}$.
-\item For $a\in S\subseteq[4]$ with $|S|=j\le m$, there are $(j-1)!(4-j)!$ orderings with $\pi_1=a$,
-  $S_j=S$ and $\pi_{m+1}=5$, whatever $m$ is: $S\setminus\{a\}$ fills positions $2,\dots,j$, and
-  $[4]\setminus S$ fills the $4-j$ positions left after placing $5$ at position $m+1$.
-\item By \eqref{eq:Ygen} and the first tool, $S$ therefore receives the weight
-  $\frac1{24}(j-1)!(4-j)!\sum_{m=j}^4c^{(m)}_j$ in $\sum_\pi Y$. The values are
-  \[
-  \begin{array}{c|cccc}
-  j&1&2&3&4\\\hline
-  (j-1)!(4-j)!&6&2&2&6\\
-  \sum_{m\ge j}c^{(m)}_j&1+3&-6-6&9+3&-4\\
-  \text{weight}&1&-1&1&-1
-  \end{array}
-  \]
-  So $\sum_\pi Y=\sum_{\emptyset\ne S\subseteq[4]}(-1)^{|S|+1}\sigma(w(S))$. This is $\cont(g)$, since
-  $g(S)=0$ for $S\ni5$ and $(-1)^{5-|S|}=(-1)^{|S|+1}$.\qedhere
-\end{itemize}
+Fix $\pi$. Only mixed chain vectors contribute. For the vectors spanning any one line $\R u$, their total
+contribution is $Y(u)\sum_k c_k|\lambda_k|$, which vanishes by \eqref{eq:line-cancel}. The inner sum is
+therefore zero in every chamber, a contradiction.
 \end{proof}
 
-\begin{remark}[the choice of $Y$]
-The coefficients in \eqref{eq:Ygen} are essentially forced. Write
-$A_j=c^{(4)}_j(j-1)!(5-j)!$. For generic linear $g$ the computation above gives
-$\sum_\pi Y=\frac1{24}\sum_jA_j\Sigma_j$, while $\cont(g)=\Sigma_1-\Sigma_2+\Sigma_3-\Sigma_4$ and
-$\Sigma_4=\Sigma_1$, $\Sigma_3=\Sigma_2$; this suggests $A=(24+u,-24-t,24+t,-24-u)$. Vanishing on
-non-mixed vectors ($\sum_jc^{(4)}_j=0$) gives $3(24+u)=2(24+t)$, and the star identity at $|S|=4$
-gives $c^{(4)}_4=-4$, i.e.\ $u=0$ and $t=12$. So $c^{(4)}=(1,-6,9,-4)$. The interior-zero values of
-Table~\ref{tab:kappa} are not unique; they were found by solving the linear conditions that
-\eqref{eq:cert} imposes on the faces of $\mathcal A$ that are not regions. In random tests \eqref{eq:cert} fails for typical sums of
-two stars with different centres, for typical sums of a star and a linear function, and for typical
-quadratics, so this certificate does not extend to larger classes.
+\begin{remark}
+The values for sign vectors without interior zeros come from counting the orderings with a prescribed
+first element and a prescribed prefix. The count is given in \eqref{eq:certificate-generic} below. A zero
+prefix sum can occur between two nonzero prefix sums. The values on those faces also enter
+\eqref{eq:cert}, since the network weights are arbitrary real numbers.
 \end{remark}
 
-\begin{remark}[conforming neurons]\label{rem:ghl}
-Call a reduced $g\in\Qs(U)$ \emph{conforming} if it is mixed on no chamber. Such $g$ also satisfy
-$\cont(g)=0$, by \cite[Prop.~B.2]{GHL25} applied to the Boolean lattice $\mathcal L=2^U$ of rank $5$.
-In the notation there, $\mathcal F_{\mathcal L}(k)$ is the set of functions $F$ on $\mathcal L$ with
-$\sum_{S\subseteq Q\subseteq T}(-1)^{|Q\setminus S|}F(Q)=0$ whenever $|T\setminus S|=k+1$, and
-$\mathcal C_{\mathcal L}$ is the set of $F$ with no $S\subseteq T$ such that $F(S)$ and $F(T)$ have
-opposite signs. A quadratic $g$ lies in $\mathcal F_{\mathcal L}(2)$, because
-$R\mapsto g(S\cup R)$ is again quadratic; and a reduced $g$ is conforming if and only if
-$g\in\mathcal C_{\mathcal L}$, because $g(\emptyset)=g(U)=0$ and any two comparable sets lie on a
-common maximal chain. For $k=4$ the only condition is $S=\emptyset$, $T=U$, so the conclusion
-$g_+\in\mathcal F_{\mathcal L}(4)$ says exactly that $\widehat{g_+}(U)=0$. Since $Y$ vanishes on non-mixed
-vectors, conforming $g$ satisfy \eqref{eq:cert}, and they could be added to the cheap class. We do
-not need this: Theorem~\ref{thm:C} below bounds the survival probability of every neuron that is
-neither a star nor linear, conforming or not. So Theorem~\ref{thm:braid} does not depend on
-\cite{GHL25}.
+\begin{remark}\label{rem:ghl}
+If $v_g(\pi)$ is mixed for no ordering $\pi$, then $\Lov g$ has one sign on each chamber and $\sigma(\Lov
+g)$ is linear there. Such a $g$ also satisfies \eqref{eq:cert}. Indeed, two comparable subsets lie on a
+common maximal chain. Thus $g$ satisfies the sign condition of Grillo, Hertrich and Loho
+\cite[Proposition~B.2]{GHL25}. Their result applied to a quadratic on the rank-five Boolean lattice gives
+$\widehat{g_+}(U)=0$, and every summand on the right of \eqref{eq:cert} vanishes. Theorem~\ref{thm:L} uses
+only the two classes in Proposition~\ref{prop:cert}.
 \end{remark}
 
-\subsection{Random flags and the proof of Theorem~\ref{thm:braid}}
-Let $E$ be a finite set with $n=|E|\ge5$, let $g\in\Qs(E)$ be reduced, and let
-$\tau=(\tau_1,\dots,\tau_n)$ be a uniformly random ordering of $E$. Put $P_s=\{\tau_1,\dots,\tau_s\}$
-and $U=P_5$. Consider the events
-\begin{itemize}[leftmargin=*]
-\item $V_g$: $g(P_s)=0$ for $5\le s\le n$;
-\item $Q_g$: $g|_{2^U}$ is neither a star nor linear (in particular this holds if $g(U)\ne0$),
-\end{itemize}
-and put $F(g)=\Pr(V_g\cap Q_g)$. An event is \emph{determined by $U$} if it has the form
-$\{U\in\mathcal U\}$ for a family $\mathcal U$ of $5$-subsets of $E$; $Q_g$ is such an event.
-
-For $E=[d]$, put $\rho=(\tau_6,\dots,\tau_d)$. Then the sets $F_j$ of Lemma~\ref{lem:flag} are
-$F_j=P_{5+j}$, and since $g(P_d)=g([d])=0$, the event $V_{g_k}$ is exactly $\{k\in N(U,\rho)\}$.
+\subsection{Random restriction}
+Let $\pi$ be a uniform ordering of an $n$-element set $E$, $n\ge5$. Write $P_s=\{\pi_1,\ldots,\pi_s\}$ and
+$U=P_5$. For a reduced quadratic $g$ on $E$, define
+\begin{equation}\label{eq:probability}
+ \begin{aligned}
+ V_g&=\{g(P_s)=0\ \text{for }5\le s\le n\},\\
+ F_E(g)&=\Prob\{V_g\ \text{and }g|_U\text{ is neither a star nor linear}\}.
+ \end{aligned}
+\end{equation}
+We abbreviate $F_E(g)$ to $F(g)$ when $E$ is fixed. The condition $g(U)=0$ in $V_g$ ensures that the
+five-coordinate restriction is reduced.
 
 \begin{theorem}\label{thm:C}
-For $d\ge6$ and every reduced $g\in\Qs([d])$, $F(g)\le C_0/(d(d-1))$.
+For $n\ge6$ and every reduced quadratic $g$ on $E$,
+\begin{equation}\label{eq:prob-bound}
+                       F_E(g)\le\frac{C_0}{n(n-1)} .
+\end{equation}
 \end{theorem}
 
-\begin{proof}[Proof of Theorem~\ref{thm:braid}, given Theorem~\ref{thm:C}]
-Take the identity \eqref{eq:bform} of Lemma~\ref{lem:bform}, with $w\le w_2$ terms.
-\begin{itemize}[leftmargin=*]
-\item Let $d\ge6$. For every value of $\tau$, Lemma~\ref{lem:flag} gives an identity
-  \[\MAX_U=\Lov_Uh_U+\sum_{k\in N(U,\rho)}c_k\sigma(\Lov_U(g_k|_{2^U}))\]
-  with reduced $g_k|_{2^U}$, and Theorem~\ref{thm:L} gives some $k\in N(U,\rho)$ such that $g_k|_{2^U}$ is
-  neither a star nor linear. So the events $V_{g_k}\cap Q_{g_k}$, $1\le k\le w$, cover the whole
-  probability space, and by Theorem~\ref{thm:C}
-  \[1\le\sum_{k=1}^wF(g_k)\le w\,\frac{C_0}{d(d-1)}\le w_2\,\frac{C_0}{d(d-1)}.\]
-\item For $d=5$, Theorem~\ref{thm:L} applied to \eqref{eq:bform} gives $w\ge1$, so
-  $w_2\ge1>20/C_0$.\qedhere
-\end{itemize}
+\begin{proof}[Proof of Theorem~\ref{thm:braid} assuming Theorem~\ref{thm:C}]
+For $d>5$, apply Lemma~\ref{lem:flag} with $U=P_5$ and $\rho=(\pi_6,\ldots,\pi_d)$ to the representation
+in Lemma~\ref{lem:bform}. Its index set \eqref{eq:flag-indices} consists of the $k$ for which $V_{g_k}$
+occurs. By Theorem~\ref{thm:L}, every ordering has at least one such $k$ for which $g_k|_U$ is neither a
+star nor linear. Consequently,
+\begin{equation}\label{eq:union}
+                 1\le \sum_{k=1}^w F_E(g_k)\le \frac{C_0w_2}{d(d-1)} .
+\end{equation}
+For $d=5$, Theorem~\ref{thm:L} directly gives $w_2\ge1\ge20/C_0$.
 \end{proof}
 
-The rest of this section proves Theorem~\ref{thm:C}.
+We prove \eqref{eq:prob-bound} by conditioning on the coordinate removed when passing from $P_n$ to
+$P_{n-1}$. If at least two deletions make $g$ nonzero, the induction has the required factor $(n-2)/n$.
+Otherwise the coefficients of $g$ have a special form.
 
-\subsection{The top-down chain rule and reflected neurons}
-Let $g\in\Qs(E)$ be reduced, $|E|=n\ge6$. For $P\subseteq E$ with $g(P)=0$ and $z\in P$ put
-$\mu_z(P)=\alpha_z+q(z,P\setminus z)$; then $g(P\setminus z)=g(P)-\mu_z(P)=-\mu_z(P)$. The
-\emph{blocked set} of $P$ is
-\[B(P)=\{z\in P:\ g(P\setminus z)\ne0\},\qquad b(P)=|B(P)|.\]
-Read $\tau$ from the top: $P_n=E$ and $P_{s-1}=P_s\setminus\{\tau_s\}$. Since $g(E)=0$, induction on
-$n-s$ shows
-\begin{equation}\label{eq:Vtop}
-V_g=\bigl\{\tau_s\notin B(P_s)\ \text{for } s=n,n-1,\dots,6\bigr\},
+\begin{proposition}\label{prop:T}
+For a reduced $g$ on $E$ put $B(E)=\{z\in E:g(E\setminus\{z\})\ne0\}$. If $n>5$, then
+\begin{equation}\label{eq:deletion}
+          F_E(g)=\frac1n\sum_{z\in E\setminus B(E)}
+                     F_{E\setminus\{z\}}(g|_{E\setminus\{z\}}).
 \end{equation}
-where at step $s$ the previous steps guarantee $g(P_s)=0$, so that $B(P_s)$ is defined: given
-$g(P_s)=0$, we have $g(P_{s-1})=0$ if and only if $\tau_s\notin B(P_s)$.
-
-A sequence $z=(z_n,z_{n-1},\dots,z_{k+1})$ of distinct elements of $E$, $5\le k\le n$ (empty if
-$k=n$), is
-\emph{admissible} if $z_s\notin B(P_s(z))$ for $k<s\le n$, where $P_s(z)=E\setminus\{z_n,\dots,z_{s+1}\}$
-(again $g(P_s(z))=0$ inductively). The \emph{tilted chain} is the Markov chain
-$Z_n,Z_{n-1},\dots,Z_6$ with values in $E\cup\{\dagger\}$ defined as follows: if $(Z_n,\dots,Z_{s+1})$
-is admissible and $P_s\setminus B(P_s)\ne\emptyset$, then $Z_s$ is uniform on $P_s\setminus B(P_s)$;
-otherwise $Z_s=\dagger$ (the chain is \emph{killed}). For admissible $z$ as above, $s-b(P_s(z))\ge1$
-for all $s$ (because $z_s\in P_s(z)\setminus B(P_s(z))$), and
-\begin{equation}\label{eq:lambda}
-\Pt\bigl((Z_n,\dots,Z_{k+1})=z\bigr)=\lambda(z):=\prod_{s=k+1}^n\frac1{s-b(P_s(z))}.
-\end{equation}
-We also put $W(z)=\prod_{s=k+1}^n\bigl(1-b(P_s(z))/s\bigr)$, and write $W=W(Z)$ for the weight of a
-path of the tilted chain that is not killed.
-
-\begin{proposition}[top-down chain rule]\label{prop:T}
-For every event $E'$ determined by $(\tau_n,\dots,\tau_6)$, in particular for every event determined
-by $U$,
-\[
-\Pr(V_g\cap E')=\Et\bigl[W\,\mathbf 1_{E'}\,;\ \text{not killed}\bigr],
-\]
-where on the right $E'$ is evaluated at $(Z_n,\dots,Z_6)$.
 \end{proposition}
 \begin{proof}
-There are $n!/5!$ sequences of $n-5$ distinct elements of $E$, and $(\tau_n,\dots,\tau_6)$ is uniform
-among them, so each has probability $\prod_{s=6}^n1/s$. By \eqref{eq:Vtop}, $V_g\cap E'$ is the set of
-admissible $z=(z_n,\dots,z_6)$ that lie in $E'$. For such $z$,
-$\prod_{s=6}^n\frac1s=\prod_s\frac1{s-b(P_s(z))}\cdot\prod_s\frac{s-b(P_s(z))}s=\lambda(z)W(z)$. Summing
-over these $z$ and using \eqref{eq:lambda} gives the claim, since the paths that are not killed are
-exactly the admissible sequences of length $n-5$.
+The last element of the ordering is uniform on $E$. If it belongs to $B(E)$ then $V_g$ fails. Otherwise
+the remaining ordering is uniform and the event in \eqref{eq:probability} is exactly that for the
+restricted quadratic on $E\setminus\{z\}$.
 \end{proof}
 
-\begin{lemma}[bad levels are reflections]\label{lem:R}
-Let $P\subseteq E$ with $g(P)=0$, and let $g|_{2^P}=\sum_{a\in P}\alpha_as_a+\sum q_{ab}s_as_b$.
-\begin{itemize}[leftmargin=*]
-\item $b(P)=0$ if and only if $g(S)=q(P\setminus S)$ for all $S\subseteq P$.
-\item $B(P)=\{y\}$ if and only if $g(S)=q(P\setminus S)+c\,[y\notin S]$ for all $S\subseteq P$, where
-  $c=g(P\setminus y)\ne0$.
-\end{itemize}
-In both cases $q(P)=-c$, with $c=0$ in the first case.
+\begin{lemma}\label{lem:R}
+For reduced $g$, $|B(E)|\le1$ if and only if, for some $y\in E$ and $c\in\R$,
+\begin{equation}\label{eq:reflected}
+         g(S)=q(E\setminus S)+c\ind_{\{y\notin S\}}\quad (S\subseteq E),
+         \qquad q(E)=-c .
+\end{equation}
+In this case $g(E\setminus\{z\})=c\ind_{\{z=y\}}$.
 \end{lemma}
 \begin{proof}
-\begin{enumerate}[leftmargin=*]
-\item For $a\in P\setminus B(P)$ we have $\mu_a(P)=0$, i.e.\ $\alpha_a=-q(a,P\setminus a)$. If
-  $B(P)=\{y\}$ and $c=g(P\setminus y)=-\mu_y(P)$, then $\alpha_y=-q(y,P\setminus y)-c$.
-\item For $S\subseteq P$, $\sum_{a\in S}q(a,P\setminus a)=2q(S)+q(S,P\setminus S)$ and
-  $q(P)=q(S)+q(S,P\setminus S)+q(P\setminus S)$. So in the second case
-  $g(S)=\alpha(S)+q(S)=-q(S)-q(S,P\setminus S)-c[y\in S]=q(P\setminus S)-q(P)-c\,[y\in S]$, and
-  likewise with $c=0$ in the first case.
-\item Taking $S=P$ and using $g(P)=0$ gives $q(P)=-c$. Hence $g(S)=q(P\setminus S)+c[y\notin S]$.
-\item Conversely, if $g(S)=q(P\setminus S)+c[y\notin S]$ for all $S\subseteq P$, then
-  $g(P\setminus z)=q(\{z\})+c[z=y]=c[z=y]$ for $z\in P$, so $B(P)=\emptyset$ if $c=0$ and
-  $B(P)=\{y\}$ if $c\ne0$.\qedhere
-\end{enumerate}
+If $B(E)=\{y\}$, take $c=g(E\setminus\{y\})$. If $B(E)=\emptyset$, take $c=0$ and any $y\in E$. From
+$g(E)=0$ and \eqref{eq:quadratic},
+\[
+                  \alpha_z=-q(z,E\setminus\{z\})-c\ind_{\{z=y\}} .
+\]
+Summing over $z\in S$ counts internal edges twice and edges crossing out of $S$ once. Adding $q(S)$ yields
+$g(S)=q(E\setminus S)-q(E)-c\ind_{\{y\in S\}}$. Taking $S=E$ gives $q(E)=-c$, hence \eqref{eq:reflected}.
+Conversely, substitute $S=E\setminus\{z\}$ in \eqref{eq:reflected}.
 \end{proof}
 
-A reduced quadratic $h$ on a finite set $E$ is \emph{reflected} if $b(E)\le1$. By
-Lemma~\ref{lem:R} this means that $h(S)=q(E\setminus S)+c\,[y\notin S]$ for all $S\subseteq E$, for
-some $y\in E$ and $c\in\R$ (with $c=0$ allowed and then $y$ arbitrary), and $q(E)=-c$.
-
-\begin{theorem}[reduction to reflected neurons]\label{thm:R}
-Let $C_R\ge20$ satisfy $F(h)\le C_R/(m(m-1))$ for every $m\ge6$ and every reflected $h$ on an
-$m$-element set. Then $F(g)\le C_R/(d(d-1))$ for every $d\ge6$ and every reduced $g\in\Qs([d])$.
+\begin{theorem}\label{thm:R}
+Suppose $C\ge20$ and $F(h)\le C/[n(n-1)]$ for every $n\ge6$ and every $h$ of the form
+\eqref{eq:reflected}. The same estimate holds for all reduced quadratics.
 \end{theorem}
 \begin{proof}
-Call a level $s\in\{6,\dots,d\}$ of a path of the tilted chain \emph{bad} if $(Z_d,\dots,Z_{s+1})$
-is admissible and $b(P_s)\le1$. Let $T\in\{6,\dots,d\}$ be the largest bad level of the path, and
-$T=\varnothing$ if there is none. The events $\{T=\varnothing\}$ and $\{T=m\}$, $6\le m\le d$,
-partition the probability space of the tilted chain. By Proposition~\ref{prop:T} with $E'=Q_g$,
+Induct on $n$, starting with $n=5$, where $F\le1\le C/20$. For $n\ge6$ the hypothesis handles
+$|B(E)|\le1$. If $|B(E)|\ge2$, equation \eqref{eq:deletion} has at most $n-2$ terms. By the induction
+hypothesis their contribution is at most
 \[
-F(g)=\Et[W\mathbf1_{Q_g};\,T=\varnothing]+\sum_{m=6}^d\Et[W\mathbf1_{Q_g};\,T=m],
+                 \frac{n-2}{n}\,\frac{C}{(n-1)(n-2)}
+                      =\frac{C}{n(n-1)}.\qedhere
 \]
-where each expectation is restricted to paths that are not killed.
-\begin{enumerate}[leftmargin=*]
-\item \emph{No bad level.} Then $b(P_s)\ge2$ at every level, so
-  $W\le\prod_{s=6}^d\frac{s-2}s=\frac{4\cdot5}{(d-1)d}$, and the first term is at most
-  $\frac{20}{d(d-1)}\Pt(T=\varnothing)$.
-\item \emph{$T=m$.} Split a path as $Z'=(Z_d,\dots,Z_{m+1})$ and $Z''=(Z_m,\dots,Z_6)$, and
-  $W=W'W''$ accordingly. The event $\{T=m\}$ is determined by $Z'$: it says that $Z'$ is
-  admissible, $b(P_s)\ge2$ for $m<s\le d$, and $b(P_m)\le1$, where $P_m=P_m(Z')$. On it
-  $W'\le\prod_{s=m+1}^d\frac{s-2}s=\frac{m(m-1)}{d(d-1)}$. Condition on $Z'=z'$ with $T=m$. Then
-  $g(P_m)=0$, and the blocked sets $B(P)$ for $P\subseteq P_m$ depend only on
-  $g':=g|_{2^{P_m}}$. Hence, given $Z'=z'$, the path $Z''$ is distributed as the tilted chain of
-  $g'$ on the $m$-element ground set $P_m$, and $W''$ is its weight. Moreover $Q_g=Q_{g'}$, since
-  $U\subseteq P_m$ and $g'|_{2^U}=g|_{2^U}$. The function $g'$ is a reduced quadratic on $P_m$, and it
-  is reflected because $b(P_m)\le1$. By Proposition~\ref{prop:T} for $g'$,
-  $\Et[W''\mathbf1_{Q_g};\text{not killed}\mid Z'=z']=F(g')\le C_R/(m(m-1))$. Therefore
-  \[
-  \Et[W\mathbf1_{Q_g};\,T=m]\le\frac{m(m-1)}{d(d-1)}\cdot\frac{C_R}{m(m-1)}\cdot\Pt(T=m)
-  =\frac{C_R}{d(d-1)}\Pt(T=m).
-  \]
-\item \emph{Summing.} Since these events partition the probability space and $C_R\ge20$,
-  \[F(g)\le\frac{C_R}{d(d-1)}\Bigl(\Pt(T=\varnothing)+\sum_{m=6}^d\Pt(T=m)\Bigr)=\frac{C_R}{d(d-1)}.\qedhere\]
-\end{enumerate}
 \end{proof}
 
-\subsection{Reflected neurons and random orders of weighted graphs}
-A \emph{weighted graph} $K$ is a finite simple graph with a nonzero real weight $q_{vw}=q_{wv}$ on
-each edge $vw$; put $q_{vw}=0$ for non-edges and $q(v,A)=\sum_{a\in A}q_{va}$. Let
-$\beta\colon V(K)\to\R$.
-\begin{itemize}[leftmargin=*]
-\item An order of $V(K)$ is \emph{valid} if $\beta_v+q(v,\mathrm{Pred}(v))=0$ for every vertex $v$,
-  where $\mathrm{Pred}(v)$ is the set of neighbours of $v$ that come before $v$.
-\item $\varphi_\beta(K)$ is the probability that a uniformly random order of $V(K)$ is valid, and
-  $\varphi_\beta(\emptyset)=1$.
-\item Put $\delta_v=\beta_v+q(v,N(v))$, where $N(v)$ is the neighbourhood of $v$. Vertex $v$ is
-  \emph{balanced} if $\delta_v=0$. If $v$ comes last, then $\mathrm{Pred}(v)=N(v)$; so only a balanced
-  vertex can come last in a valid order.
-\item $e(K)$ is the number of edges, $u(K)$ the number of unbalanced vertices, $\ell(K)$ the number
-  of unbalanced vertices of degree $1$, and $X(K)=e(K)+u(K)+\ell(K)$. These quantities are
-  additive over the connected components of $K$.
-\end{itemize}
+\subsection{Orders of weighted graphs}
+Let $K$ be a finite simple graph with nonzero real weights on its edges and $q_{vz}=0$ on nonedges. For a
+function $\beta:V(K)\to\R$, call an ordering \emph{valid} if
+\begin{equation}\label{eq:valid}
+                   \beta_v+q(v,\mathrm{Pred}(v))=0
+                   \qquad\text{for every }v\in V(K),
+\end{equation}
+where $\mathrm{Pred}(v)$ is the set of vertices preceding $v$. Let $\varphi_\beta(K)$ be the probability
+that a uniform ordering is valid, with $\varphi_\beta(\emptyset)=1$. For $N(v)$ the neighbors of $v$, put
+$\delta_v=\beta_v+q(v,N(v))$. We call $v$ \emph{balanced} if $\delta_v=0$. In particular the last vertex
+of a valid ordering is balanced.
 
-\begin{lemma}[structure of reflected neurons]\label{lem:refl}
-Let $h(S)=q(E\setminus S)+c[y\notin S]$ be reflected on $E$, $|E|=m\ge6$, let $\tau$ be a uniformly
-random ordering of $E$, $U=P_5$, $W=E\setminus U$, and $\Gamma=\Gamma_h$. Then the following hold.
-\begin{enumerate}[label=(\alph*)]
-\item $h=\sum_a\alpha_as_a+\sum q_{ab}s_as_b$ with $\alpha_a=-q(a,E\setminus a)-c[a=y]$; in particular
-  the edge weights of $\Gamma$ are the $q_{ab}$.
-\item For every $5$-set $U'\subseteq E$, $\Pr(V_h\mid U=U')=\varphi_\beta(\Gamma[E\setminus U'])$, where
-  $\Gamma[E\setminus U']$ is the induced weighted subgraph and $\beta_z=c\,[z=y]$.
-\item On $V_h$, $h|_{2^U}$ is reduced and $h(U\setminus x)=\eta_x:=q(x,W)+c[x=y]$ for $x\in U$.
-\item On $V_h$, $Q_h$ fails in each of the following cases:
-  \begin{itemize}[leftmargin=*]
-  \item no edge of $\Gamma$ has both ends in $U$ (then $h|_{2^U}$ is linear);
-  \item there is $b\in U$ such that every edge of $\Gamma$ with both ends in $U$ contains $b$, and
-    $\eta_x=0$ for all $x\in U\setminus b$ (then $h|_{2^U}$ is a star at $b$).
-  \end{itemize}
-\end{enumerate}
+\begin{lemma}\label{lem:refl}
+Let $h$ have form \eqref{eq:reflected}, write $\Gamma=\Gamma_h$, and put $\beta_z=c\ind_{\{z=y\}}$. Given
+the five-set $U$, let $W=E\setminus U$. Then
+\begin{equation}\label{eq:graph-order}
+                    \Prob(V_h\mid U)=\varphi_{\beta|_W}(\Gamma[W]).
+\end{equation}
+On $V_h$, the restriction is reduced and
+\begin{equation}\label{eq:eta}
+                    h(U\setminus\{x\})=q(x,W)+\beta_x
+                    \qquad(x\in U).
+\end{equation}
+If $\Gamma[U]$ has no edge, the restriction is linear. If all its edges are incident to some $b\in U$ and
+the right side of \eqref{eq:eta} vanishes for every $x\ne b$ in $U$, the restriction is a star on $V_h$.
 \end{lemma}
 \begin{proof}
-(a) From $q(E)=q(S)+q(S,E\setminus S)+q(E\setminus S)$ and
-$q(S,E\setminus S)=\sum_{a\in S}q(a,E\setminus a)-2q(S)$ we get
-$q(E\setminus S)=q(E)-\sum_{a\in S}q(a,E\setminus a)+q(S)$. Also $c[y\notin S]=c-c[y\in S]$, and
-$q(E)+c=0$. This gives the stated coefficients.
+In reverse order, build $T\subseteq W$ by adding $\pi_n,\pi_{n-1},\ldots,\pi_6$. By \eqref{eq:reflected},
+the value $h(E\setminus T)=q(T)+c\ind_{\{y\in T\}}$ starts at zero and increases by $q(z,T)+\beta_z$ when
+$z$ is added. It stays zero precisely when the reverse order satisfies \eqref{eq:valid}. Conditional on
+$U$, this order is uniform on $W$. This proves \eqref{eq:graph-order}. Taking $T=W$ and $T=W\cup\{x\}$
+gives \eqref{eq:eta} because $h(U)=0$ on $V_h$.
 
-(b) Let $T_j=\{\tau_m,\dots,\tau_{m-j+1}\}$ be the set of the last $j$ elements, $0\le j\le m-5$, so
-$P_{m-j}=E\setminus T_j$. By definition $V_h$ says $h(E\setminus T_j)=0$ for $0\le j\le m-5$, and
-$h(E\setminus T_j)=q(T_j)+c[y\in T_j]$. This vanishes for $j=0$. Passing from $T_{j-1}$ to $T_j$ adds
-$z=\tau_{m-j+1}\in W$ and changes $q(T_j)+c[y\in T_j]$ by $q(z,T_{j-1})+c[z=y]$. So $V_h$ holds if
-and only if $q(z,T_{j-1})+c[z=y]=0$ for $j=1,\dots,m-5$. In the reversed order
-$(\tau_m,\tau_{m-1},\dots,\tau_6)$ of $W$, the elements preceding $z=\tau_{m-j+1}$ are exactly those of
-$T_{j-1}\subseteq W$, and $q(z,T_{j-1})=q(z,\mathrm{Pred}(z))$ computed in $\Gamma[W]$. So $V_h$ says
-that the reversed order of $W$ is valid for $(\Gamma[W],\beta)$. Conditionally on $U=U'$, the order
-$(\tau_6,\dots,\tau_m)$ of $W=E\setminus U'$ is uniform, hence so is its reversal.
-
-(c) $h(U)=h(P_5)=0$ is part of $V_h$. For $x\in U$,
-$h(U\setminus x)=q(W\cup\{x\})+c[y\in W\cup\{x\}]=q(W)+c[y\in W]+q(x,W)+c[x=y]$, and on $V_h$,
-$q(W)+c[y\in W]=h(U)=0$.
-
-(d) By (a), $h|_{2^U}=\sum_{a\in U}\alpha_as_a+\sum_{a,b\in U}q_{ab}s_as_b$. In the first case the
-quadratic part vanishes and $h(U)=0$, so $h|_{2^U}$ is linear. In the second case write
-$h|_{2^U}=\sum_{a\in U}\alpha_as_a+\sum_{e\in U\setminus b}q_{be}s_bs_e$. For $x\ne b$,
-$0=\eta_x=h(U\setminus x)=h(U)-\alpha_x-q_{bx}=-\alpha_x-q_{bx}$. Then
-$0=h(U)=\alpha_b+\sum_{e\ne b}(\alpha_e+q_{be})=\alpha_b$. So
-$h|_{2^U}=-\sum_{e\ne b}q_{be}s_e+\sum_{e\ne b}q_{be}s_bs_e=(1-s_b)\sum_{e\ne b}(-q_{be})s_e$, a star at $b$.
+The internal edges are exactly the quadratic terms of $h|_U$. If every such edge meets $b$, then for $x\ne b$,
+$h(U)-h(U\setminus\{x\})=\alpha_x+q_{bx}$. The assumed zeros therefore give $\alpha_x=-q_{bx}$ for $x\ne
+b$, and $h(U)=0$ gives $\alpha_b=0$. Substitution in \eqref{eq:quadratic} gives \eqref{eq:star}.
 \end{proof}
 
-\begin{theorem}[random orders]\label{thm:psi}
-Let $K$ be a weighted graph and let $\beta$ vanish off at most one vertex. Then
-\[
-\varphi_\beta(K)\ \le\ \prod_{C}\frac{3}{3+X(C)}\ \le\ \frac{3}{3+e(K)},
-\]
-the product running over the connected components $C$ of $K$. Equality holds in the first
-inequality for a star $K_{1,D}$, $D\ge2$,
-with $\beta=0$ and balanced centre, where $\varphi=1/(D+1)$, and for a single edge $ay$ with
-$\beta_a=0$ and $\beta_y=-q_{ay}$, where $\varphi=1/2$.
+Write $e(K)$ for the number of edges, $u(K)$ for the number of unbalanced vertices and $\ell(K)$ for the
+number of unbalanced vertices of degree one. The following estimate is proved in
+Appendix~\ref{app:orders}.
+
+\begin{theorem}\label{thm:psi}
+Suppose $\beta$ vanishes off at most one vertex. With $X(K)=e(K)+u(K)+\ell(K)$,
+\begin{equation}\label{eq:graph-bound}
+          \varphi_\beta(K)\le \prod_C\frac{3}{3+X(C)}\le\frac{3}{3+e(K)},
+\end{equation}
+where $C$ ranges over the connected components of $K$. The first inequality is an equality for a star of
+degree $D\ge2$ with $\beta=0$ and balanced center, and for a single edge $ay$ with $\beta_a=0$,
+$\beta_y=-q_{ay}$.
 \end{theorem}
 
-\begin{proof}
-Put $\psi(K)=\prod_C3/(3+X(C))$, with $\psi(\emptyset)=1$. The second inequality holds because
-$\prod_C(1+X(C)/3)\ge1+\sum_CX(C)/3$ and $X(C)\ge e(C)$.
-\begin{enumerate}[leftmargin=*]
-\item \emph{Induction.} Condition on the last vertex $v$ of a uniform order; it is uniform among the
-  $k=|V(K)|$ vertices, and given $v$ the order of $K-v$ is uniform. The order is valid if and only if
-  $v$ is balanced and the order of $K-v$ is valid for $(K-v,\beta|_{K-v})$: for $w\ne v$ we have
-  $v\notin\mathrm{Pred}(w)$, so the condition at $w$ is the same in $K$ and in $K-v$. Hence
-  \[\varphi_\beta(K)=\frac1k\sum_{v\text{ balanced}}\varphi_\beta(K-v),\]
-  and $\beta|_{K-v}$ again vanishes off at most one vertex. By induction on $k$ (the case $k=0$
-  being trivial), it suffices to prove
-  \begin{equation}\label{eq:LI}\textstyle\sum_{v\text{ balanced}}\psi(K-v)\le k\,\psi(K).\end{equation}
-  \begin{itemize}[leftmargin=*]
-  \item \emph{Components.} Balance is decided inside a component, and for $v$ in a component $C$,
-    $\psi(K-v)=\psi(C-v)\prod_{C'\ne C}\psi(C')$. So if \eqref{eq:LI} holds for each component $C$
-    (with $|V(C)|$ in place of $k$), summing over $C$ gives it for $K$. We may assume $K$ connected.
-  \item \emph{An isolated vertex $v$.} If it is balanced, both sides of \eqref{eq:LI} equal $1$;
-    otherwise the left side is $0$.
-  \item So let $K$ be connected with $k\ge2$; every vertex has degree $\ge1$. Write $B$ and
-    $\mathcal U$ for the sets of balanced and unbalanced vertices, $u=|\mathcal U|$, $X=X(K)$,
-    $X_v=X(K-v)$, $d_w=\deg w$, and let $y$ be the vertex off which $\beta$ vanishes (if any).
-  \end{itemize}
-\item \emph{Merging components.} By the inequality used for the second bound, applied to $K-v$,
-  $\psi(K-v)\le3/(3+X_v)$. Since $\frac3{3+X_v}=\frac3{3+X}\bigl(1+\frac{X-X_v}{3+X_v}\bigr)$ and
-  $k=|B|+u$, \eqref{eq:LI} follows from
-  \[R:=\sum_{v\in B}\frac{X-X_v}{3+X_v}\le u.\]
-\item \emph{Bookkeeping.} Fix $v\in B$. Say $v$ \emph{fixes} $w\in N(v)\cap\mathcal U$, and put
-  $f_{vw}=1$ (else $f_{vw}=0$), if $w$ is balanced in $K-v$. Vertices outside $N(v)\cup\{v\}$ keep
-  their degree and their $\delta$. The vertex $v$ is balanced and contributes to $X$ only through its
-  $d_v$ edges; attribute each removed edge $vx$ to $x$.
-  \begin{itemize}[leftmargin=*]
-  \item A balanced neighbour $x$ becomes unbalanced, since $\delta_x(K-v)=\delta_x-q_{xv}=-q_{xv}\ne0$.
-    Its net change of $X$ (lost edge, new unbalanced vertex, and $\ell$) is
-    $-1+1+[d_x=2]=[d_x=2]$. (If $d_x=1$, then $x$ becomes an isolated unbalanced vertex, which does
-    not count in $\ell$.)
-  \item An unbalanced neighbour $w$ changes $X$ by $-1-f_{vw}-[d_w=1]+[d_w=2,\,f_{vw}=0]$: it loses an
-    edge, it leaves $u$ if fixed, it leaves $\ell$ if $d_w=1$, and it enters $\ell$ if $d_w=2$ and it
-    stays unbalanced.
-  \end{itemize}
-  Hence
-  \[X-X_v=\sum_{w\in N(v)\cap\mathcal U}c_{vw}-a_v,\]
-  where $c_{vw}=1+f_{vw}+[d_w=1]-[d_w=2,\,f_{vw}=0]\in\{0,1,2,3\}$ and
-  $a_v=\#\{x\in N(v)\cap B:d_x=2\}$.
-\item \emph{Charging.} For $w\in\mathcal U$ and $v\in N_B(w):=N(w)\cap B$ let
-  \[\lambda^w_v=\#\{x\in N(w)\cap B:\ N(x)=\{w,v\}\}.\]
-  Each $x$ counted by $a_v$ has exactly one neighbour $w\ne v$, so it is counted by
-  $\lambda^w_v$ for at most one pair $(w,v)$ with $w\in N(v)\cap\mathcal U$ (namely when this $w$ is
-  unbalanced and adjacent to $v$). Hence $a_v\ge\sum_{w\in N(v)\cap\mathcal U}\lambda^w_v$, and
-  exchanging the order of summation,
-  \[R\le\sum_{v\in B}\ \sum_{w\in N(v)\cap\mathcal U}\frac{c_{vw}-\lambda^w_v}{3+X_v}=\sum_{w\in\mathcal U}D_w,\qquad D_w=\sum_{v\in N_B(w)}\frac{c_{vw}-\lambda^w_v}{3+X_v}.\]
-  It remains to show $D_w\le1$ for each $w\in\mathcal U$; we distinguish $d_w=1$, $d_w=2$ and $d_w\ge3$.
-\item \emph{$d_w=1$.} Then $|N_B(w)|\le1$ and $c_{vw}\le3$, so $D_w\le3/(3+X_v)\le1$.
-\item \emph{$d_w=2$.} Then $c_{vw}=2f_{vw}$. Let $N(w)=\{v,v'\}$.
-  \begin{itemize}[leftmargin=*]
-  \item If $v$ fixes $w$, then $w$ has the single neighbour $v'$ in $K-v$ and is balanced there:
-    $\beta_w+q_{wv'}=0$, so $\beta_w\ne0$ and $w=y$. So fixers exist only if $w=y$, and there are at
-    most two of them.
-  \item For a fixer $v$, $K-v$ keeps the edge $wv'$, so $X_v\ge1$.
-  \item A non-fixer contributes $-\lambda^w_v/(3+X_v)\le0$.
-  \end{itemize}
-  Hence $D_w\le2\cdot\frac{2}{3+1}=1$.
-\item \emph{$d_w=r\ge3$.} Then $c_{vw}=1+f_v$ with $f_v=f_{vw}$. Put $\gamma_v=1+f_v-\lambda^w_v\le2$
-  and $a=|N(w)\cap\mathcal U|$, so $|N_B(w)|=r-a$. A \emph{$w$-fan} is a connected component of
-  $K-w$ that is a tree with at least two vertices, is contained in $N(w)$, and consists of vertices
-  balanced in $K$. Let $\nu$ be the number of $w$-fans. Fan vertices lie in $N_B(w)$ and fans are
-  disjoint, so $2\nu\le r-a$.
-  \begin{enumerate}[label=(\alph*)]
-  \item $X_v\ge2r-2-f_v-\nu_v$ for $v\in N_B(w)$, where $\nu_v$ is the number of tree components of
-    $K-v-w$ contained in $B'_v$, the set of $x\in N(w)\setminus v$ that are balanced in $K-v$ and have
-    degree $\ge2$ in $K-v$.
-    \begin{itemize}[leftmargin=*]
-    \item $K-v$ has the $r-1$ edges at $w$, and $w$ contributes $1-f_v$ to $u(K-v)$.
-    \item Every $x\in N(w)\setminus v$ is unbalanced in $K-v$, or lies in $B'_v$, or is balanced of
-      degree $1$ in $K-v$. In the last case its only neighbour in $K-v$ is $w$, and
-      $\beta_x+q_{xw}=0$ forces $x=y$. So at least $(r-1)-|B'_v|-1$ vertices of $N(w)\setminus v$ are
-      unbalanced in $K-v$.
-    \item Every vertex of $B'_v$ has degree $\ge1$ in $K-v-w$. A component $C$ of $K-v-w$ meeting
-      $B'_v$ has at least $|C|-1\ge|C\cap B'_v|$ edges if $C\not\subseteq B'_v$, at least
-      $|C|=|C\cap B'_v|$ edges if $C\subseteq B'_v$ is not a tree, and exactly $|C\cap B'_v|-1$ if
-      $C\subseteq B'_v$ is a tree. So $e(K-v-w)\ge|B'_v|-\nu_v$.
-    \item These edges are disjoint from the edges at $w$. Adding up, and dropping $\ell(K-v)\ge0$,
-      $X_v\ge(r-1)+(|B'_v|-\nu_v)+(1-f_v)+(r-2-|B'_v|)=2r-2-f_v-\nu_v$.
-    \end{itemize}
-  \item $\nu_v\le\nu+a$. Let $C$ be a tree component of $K-v-w$ contained in $B'_v$.
-    \begin{itemize}[leftmargin=*]
-    \item If no vertex of $C$ is adjacent to $v$, then $C$ is a component of $K-w$; it is a tree, it
-      lies in $N(w)$, it has at least two vertices (its vertices have degree $\ge1$ in $K-v-w$), and
-      its vertices are balanced in $K$ (balanced in $K-v$ and not adjacent to $v$). So $C$ is a
-      $w$-fan.
-    \item Otherwise some $x\in C$ is adjacent to $v$. It is balanced in $K-v$, so
-      $\delta_x=\delta_x(K-v)+q_{xv}=q_{xv}\ne0$, and $x\in N(w)\cap\mathcal U$.
-    \item Mapping $C$ to itself in the first case, and to such an $x$ in the second, is injective,
-      because distinct components are disjoint. So $\nu_v\le\nu+a$.
-    \end{itemize}
-  \item $\sum_{v\in N_B(w)}\gamma_v^+\le2(r-a)-\nu$. Always $\gamma_v^+\le2$. A $w$-fan $T$ is a tree
-    with at least two vertices, so it has a leaf $x$; since $T$ is a component of $K-w$ and
-    $x\in N(w)$, $N(x)=\{w,v\}$, where $v$ is the neighbour of $x$ in $T$. Both $x$ and $v$ are
-    balanced and lie in $N(w)$, so $v\in N_B(w)$, $\lambda^w_v\ge1$ and $\gamma_v^+\le1$. Distinct fans
-    give distinct $v$.
-  \end{enumerate}
-  By (a), (b) and $f_v\le1$, for every $v\in N_B(w)$,
-  \[3+X_v\ge3+2r-2-1-\nu-a=2r-a-\nu\ge2r-a-\tfrac{r-a}2=\tfrac{3r-a}2>0.\]
-  Hence, by (c),
-  \[D_w=\sum_{v\in N_B(w)}\frac{\gamma_v}{3+X_v}\le\frac{\sum_v\gamma_v^+}{2r-a-\nu}\le\frac{2(r-a)-\nu}{2r-a-\nu}\le1.\]
-\end{enumerate}
-This proves \eqref{eq:LI}, hence the theorem. For the equality cases: on the star the leaves are
-unbalanced pendant vertices, so $X=3D$ and $\psi=1/(D+1)$; a leaf is valid only if it comes before
-the centre, and the balanced centre is then valid, so an order is valid if and only if the centre
-comes last. For the edge, $y$ is balanced and $a$ is an unbalanced pendant, so $X=3$ and
-$\psi=1/2$; the order $(a,y)$ is valid and $(y,a)$ is not.
-\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+By Theorem~\ref{thm:R} it suffices to treat $h$ of the form \eqref{eq:reflected}. Set $D=n(n-1)$,
+$\Gamma=\Gamma_h$, and $e=e(\Gamma)$. A given pair of vertices lies in $U$ with probability $20/D$. For
+each family $\mathcal A$ of five-sets, \eqref{eq:graph-order} and \eqref{eq:graph-bound} yield
+\begin{equation}\label{eq:cond}
+       \Prob(V_h,\ U\in\mathcal A)
+       \le \sum_{A\in\mathcal A}\Prob(U=A)\,\frac{3}{3+e(\Gamma-A)} .
+\end{equation}
+By Lemma~\ref{lem:refl}, the event counted by $F(h)$ requires an edge internal to $U$. We may assume
+$e>0$. Set $H=\{v:\deg_\Gamma(v)\ge e/10\}$. The degree sum is $2e$, so $|H|\le20$.
 
-\subsection{Proof of Theorem~\ref{thm:C}}
-By Theorem~\ref{thm:R} with $C_R=C_0=16720\ge20$, it suffices to show
-\[F(h)\le\frac{16720}{m(m-1)}\]
-for every $m\ge6$ and every reflected $h(S)=q(E\setminus S)+c[y\notin S]$ on an $m$-element set
-$E$. Let $\Gamma=\Gamma_h$, let $e$ be its number of edges, and write $\Gamma-A$ for the induced
-weighted subgraph on $E\setminus A$. Two facts are used throughout.
-\begin{itemize}[leftmargin=*]
-\item \emph{Pairs.} A fixed pair of elements lies in $U$ with probability $\frac{5\cdot4}{m(m-1)}=\frac{20}{m(m-1)}$.
-\item \emph{Conditioning.} For every family $\mathcal U$ of $5$-subsets of $E$, by
-  Lemma~\ref{lem:refl}(b) and Theorem~\ref{thm:psi} (note that $\beta=c[\,\cdot=y]$ vanishes off $y$),
-  \begin{equation}\label{eq:cond}
-  \Pr(V_h\cap\{U\in\mathcal U\})=\sum_{U'\in\mathcal U}\Pr(U=U')\,\varphi_\beta(\Gamma-U')
-  \le\Pr(U\in\mathcal U)\max_{U'\in\mathcal U}\frac{3}{3+e(\Gamma-U')}.
-  \end{equation}
-\end{itemize}
-By Lemma~\ref{lem:refl}(d), first case, $V_h\cap Q_h$ implies that $U$ contains an edge of $\Gamma$
-(both ends in $U$). So $F(h)=0$ if $e=0$, and we assume $e\ge1$. Let
-\[H=\{v\in E:\deg_\Gamma v\ge e/10\}.\]
-Since the degrees sum to $2e$, $|H|\le20$. The three cases below, $|U\cap H|\ge2$, $U\cap H=\emptyset$
-and $U\cap H=\{h_0\}$ for some $h_0\in H$, cover all possibilities:
+\smallskip
+\emph{At least two vertices of $H$ in $U$.}
+There are at most $\binom{20}{2}$ pairs to consider. This event has probability at most $3800/D$.
+
+\smallskip
+\emph{No vertex of $H$ in $U$.}
+The family of such five-sets containing an edge has probability at most $20e/D$ by the union bound on
+edges. Deleting one of these sets removes at most $5e/10$ edges. Hence \eqref{eq:cond} bounds its
+contribution by
 \[
-F(h)\le\Pr(|U\cap H|\ge2)+\Pr(V_h\cap Q_h\cap\{U\cap H=\emptyset\})
-+\sum_{h_0\in H}\Pr(V_h\cap Q_h\cap\{U\cap H=\{h_0\}\}).
+                   \frac{20e}{D}\frac{3}{3+e/2}\le\frac{120}{D}.
 \]
-\begin{enumerate}[leftmargin=*,label=\textit{Case \arabic*.},ref=\arabic*]
-\item \emph{$|U\cap H|\ge2$.} Some pair of $H$ lies in $U$; there are at most $\binom{20}2=190$ pairs,
-  so the probability is at most $190\cdot\frac{20}{m(m-1)}=\frac{3800}{m(m-1)}$.
-\item \emph{$U\cap H=\emptyset$.} Then $V_h\cap Q_h$ requires that $U$ contains an edge, so we apply
-  \eqref{eq:cond} to $\mathcal U=\{U':U'\cap H=\emptyset,\ U'\text{ contains an edge}\}$. For
-  $U'\in\mathcal U$ each vertex of $U'$ has degree $<e/10$, so fewer than $5\cdot e/10=e/2$ edges meet
-  $U'$, and $e(\Gamma-U')>e/2$. By the union bound over the $e$ edges,
-  $\Pr(U\in\mathcal U)\le\frac{20e}{m(m-1)}$. So the contribution is at most
-  \[\frac{20e}{m(m-1)}\cdot\frac{3}{3+e/2}=\frac{120e}{(6+e)\,m(m-1)}<\frac{120}{m(m-1)}.\]
-\item \emph{$U\cap H=\{h_0\}$.} Fix $h_0\in H$. Let $\Gamma'=\Gamma-\{h_0\}$, with $e'$ edges, let $M'$ be
-  the set of non-isolated vertices of $\Gamma'$, $m'=|M'|$, and let
-  $H'=\{v:\deg_{\Gamma'}v\ge e'/10\}$ if $e'\ge1$, and $H'=\emptyset$ if $e'=0$. As before $|H'|\le20$,
-  and $h_0\notin M'\cup H'$. We split the event $\{h_0\in U\}$, which contains
-  $\{U\cap H=\{h_0\}\}$, into three parts.
-  \begin{enumerate}[label=(\alph*)]
-  \item \emph{$U\setminus h_0$ misses $M'\cup\{y\}$.} Then every $x\in U\setminus h_0$ is isolated in
-    $\Gamma'$, so its only possible neighbour in $\Gamma$ is $h_0\in U$. Hence every edge with both
-    ends in $U$ contains $h_0$, and $q(x,W)=0$; also $x\ne y$, so $\eta_x=0$. By
-    Lemma~\ref{lem:refl}(d), second case with $b=h_0$, $Q_h$ fails on $V_h$. This part contributes $0$.
-  \item \emph{$U\setminus h_0$ meets $H'$.} Then $U$ contains $h_0$ and some $v\in H'$, so the
-    probability is at most $|H'|\cdot\frac{20}{m(m-1)}\le\frac{400}{m(m-1)}$.
-  \item \emph{$U\setminus h_0$ misses $H'$ and meets $M'\cup\{y\}$.} Apply \eqref{eq:cond} to the family
-    $\mathcal U$ of such $U'$ containing $h_0$. For $U'\in\mathcal U$,
-    $\Gamma-U'=\Gamma'-(U'\setminus h_0)$, and the four vertices of $U'\setminus h_0$ have
-    $\Gamma'$-degree $<e'/10$ (or $e'=0$), so $e(\Gamma-U')\ge e'-4e'/10=6e'/10$. Every vertex of $M'$
-    has $\Gamma'$-degree $\ge1$, so $2e'\ge m'$ and $e(\Gamma-U')\ge3m'/10\ge m'/4$. Moreover $U'$
-    contains $h_0$ and one of the at most $m'+1$ elements of $(M'\cup\{y\})\setminus\{h_0\}$, so
-    $\Pr(U\in\mathcal U)\le\frac{20(m'+1)}{m(m-1)}$. The contribution is at most
-    \[\frac{20(m'+1)}{m(m-1)}\cdot\frac{3}{3+m'/4}=\frac{240}{m(m-1)}\cdot\frac{m'+1}{m'+12}\le\frac{240}{m(m-1)}.\]
-  \end{enumerate}
-  So each $h_0\in H$ contributes at most $\frac{0+400+240}{m(m-1)}=\frac{640}{m(m-1)}$, and the at most
-  $20$ choices of $h_0$ contribute at most $\frac{12800}{m(m-1)}$.
-\end{enumerate}
-In total $F(h)\le(3800+120+12800)/(m(m-1))=16720/(m(m-1))$. This proves Theorem~\ref{thm:C}, and with
-it Theorem~\ref{thm:braid}. \qed
+
+\smallskip
+\emph{Exactly one vertex $b$ of $H$ in $U$.}
+Fix $b$ and remove it from $\Gamma$. Let $e'$ be the number of edges of $\Gamma'=\Gamma-b$ and $M'$ its
+set of nonisolated vertices, of size $m'$. Let $H'$ consist of vertices of $\Gamma'$ of degree at least
+$e'/10$ if $e'>0$, and let $H'=\emptyset$ otherwise. Again $|H'|\le20$. We consider the four vertices of
+$U\setminus\{b\}$.
+\begin{itemize}[leftmargin=*,itemsep=3pt]
+\item If they miss $M'\cup\{y\}$, each has no possible neighbor in $\Gamma$ except $b$. All edges internal
+to $U$ then meet $b$, and $q(x,W)+\beta_x=0$ for $x\in U\setminus\{b\}$. Lemma~\ref{lem:refl} gives a star
+on $V_h$, so this case contributes zero.
+\item If any of them lies in $H'$, the pair consisting of that vertex and $b$ has at most $20$ choices.
+This contributes at most $400/D$.
+\item Otherwise it remains that they miss $H'$ and meet $M'\cup\{y\}$. Together with $b$ this requires one
+of at most $m'+1$ pairs. Deleting the four vertices from $\Gamma'$ leaves at least $3e'/5\ge m'/4$ edges,
+since $m'\le2e'$. By \eqref{eq:cond} their contribution is at most
+\[
+              \frac{20(m'+1)}{D}\frac{3}{3+m'/4}\le\frac{240}{D}.
+\]
+\end{itemize}
+Each $b\in H$ contributes at most $640/D$. Adding the three cases gives
+\[
+                  F(h)\le\frac{3800+120+20\cdot640}{D}
+                        =\frac{16720}{n(n-1)}.\qedhere
+\]
+\end{proof}
 
 \begin{remark}\label{rem:braidsharp}
-\begin{itemize}[leftmargin=*]
-\item \emph{Where the quadratic exponent comes from.} It comes from Theorem~\ref{thm:psi}. If only
-  $\varphi_\beta(K)\le C(1+e(K))^{-\theta}$ were known for some $\frac12<\theta\le1$, the same
-  argument would give $F(h)=O(m^{-2\theta})$ in Cases~2 and~3(c), and, with Theorem~\ref{thm:R}
-  adapted in the obvious way, $w_2\ge c\,d^{2\theta}$.
-  The term $\ell$ in $X$ is what makes the one-step induction \eqref{eq:LI} close with exponent~$1$.
-\item \emph{Computations.} The only computer-assisted step of the proof is the verification of
-  Proposition~\ref{prop:cert} on the non-generic faces.
-\end{itemize}
+The two factors in \eqref{eq:cond} explain the quadratic dependence on $n$. An edge lies in the five-set
+with probability $20/[n(n-1)]$. Summing this probability over the available edges introduces a factor $e$.
+When the deletion preserves a fixed proportion of the edges, the valid-order estimate supplies a
+compensating factor of order $1/e$. The separate count for vertices of high degree addresses deletions for
+which this proportion is small.
 \end{remark}
 
-\section{Concluding remarks and open problems}\label{sec:remarks}
+\section{Width gaps for exact representation}\label{sec:remarks}
 
-\begin{enumerate}[leftmargin=*]
-\item \emph{Constructions.} The identity for $\MAX_4$ in the proof of Theorem~\ref{thm:net},
-  with $m_{34}=\sigma(m_{34})-\sigma(-m_{34})$, gives an exact network of widths $(6,3)$ for
-  $\MAX_4$ without skip connections. The repository contains an exact network of widths $(16,8)$
-  for $\MAX_5$, verified by exact rational arithmetic on all $120$ chambers. Its eight homogenized
-  second-layer functions have odd parts of rank $5$, while Remark~\ref{rem:mu} requires rank at
-  least $\lceil5/2\rceil=3$. It also contains exact representations $h+\sum c_k|g_k|$ of $\MAX_5$ with
-  $6$ terms and of $\MAX_6$ with $39$ terms, found by integer programming and verified on all
-  chambers. Their odd parts have rank $4$ and $5$, while Theorem~\ref{thm:main} requires at
-  least~$2$.
-\item \emph{Exactness is essential.} Two hidden layers of width $d^2$ suffice for arbitrarily good
-  $L^2$-approximation of $\MAX_d$ with respect to continuous distributions \cite{SRV24}
-  (as summarized in \cite[\S1]{Saf26}). So an argument that survives approximation cannot prove
-  more than $w_2\gtrsim d^2$. Our arguments compare exact values at antipodal points, or exact
-  identities on chambers. Exactness already matters for the first width: $L^2$-closure needs first
-  width only $\binom d2-\lfloor d^2/4\rfloor\approx d^2/4$ for $d\ge14$, whereas exact computation
-  needs $\binom d2-\lfloor 4d/3\rfloor\approx d^2/2$ \cite{Lu26}.
-\item \emph{Beyond parity and beyond braid first layers.} The companion note
-  (\texttt{notes/note.tex} in the repository) discusses the limits of the parity argument
-  (finitely supported linear tests for one-hidden-layer functions detect only odd parts, and a
-  representation attaining Theorem~\ref{thm:main} would have a rigid shape), an earlier and weaker
-  approach through antipodal tie strata, and a program for extending the random-restriction method
-  of \S\ref{sec:braid} to general first layers, with the partial results and obstructions found so
-  far. Nothing in the present paper depends on it.
+With unrestricted first-layer weights, Theorem~\ref{thm:net} gives a linear lower bound for the second
+width. With a braid first layer, Theorem~\ref{thm:braid} makes this bound quadratic. It remains open
+whether arbitrary first-layer directions can reduce the order of the required second width below $d^2$. On
+the construction side, it is open whether both layer widths can be polynomial in $d$ for exact
+representation on $\R^d$. Even a quadratic lower bound for general first layers would be consistent with
+such a construction.
+
+Small dimensions give concrete instances of the gap. With $w_2^*(d)$ as in Remark~\ref{rem:mu}, the bounds
+for global equality include
+\[
+          2\le w_2^*(4)\le3,\qquad
+          3\le w_2^*(5)\le8,\qquad
+          3\le w_2^*(6)\le41 .
+\]
+For $d=4$ the identity in Section~\ref{sec:net} uses three second-layer neurons after writing
+$m_{34}=\sigma(m_{34})-\sigma(-m_{34})$. For $d=5,6$ the accompanying code provides rational identities
+\eqref{eq:absrep} with $6$ and $39$ absolute values, verified on every order chamber. The upper bound in
+\eqref{eq:width-mu} converts those identities into the stated network widths. Determining whether
+$\mu(\MAX_5)=2$ is already an open problem.
+
+The exactness assumption matters here. For the uniform distribution on the cube, Safran, Reichman and
+Valiant \cite{SRV24} obtain arbitrarily small squared approximation error with two hidden layers of width
+$O(d^2)$. Lu \cite{Lu26} also finds different first-width thresholds for exact representation and for
+closure in $L^2$. The identities on chambers in Section~\ref{sec:braid} use equality of functions
+throughout a neighborhood. An $L^2$ estimate alone gives no such identity.
+
+\appendix
+\section{The identity on five coordinates}\label{app:certificate}
+
+\begin{proof}[Proof of Proposition~\ref{prop:cert}]
+Both sides of \eqref{eq:cert} are invariant under relabeling. Take $U=\{1,\ldots,5\}$ and choose $5$ as
+the center in the star case. Write $[4]=\{1,\ldots,4\}$ and $w(T)=\sum_{a\in T}w_a$ for $w\in\R^4$ and
+$T\subseteq[4]$. Both families have $g(S)=w(S)$ when $5\notin S$. When $5\in S$, a star has $g(S)=0$, and
+a reduced linear function has $g(S)=-w([4]\setminus S)$ because its fifth coefficient is $-w([4])$.
+
+\smallskip
+\emph{Weights with nonzero subset sums.}
+Suppose first $w(T)\ne0$ for every nonempty $T\subseteq[4]$. In either family each chain vector has its
+nonzero entries in an initial segment. If $v=(v_1,\ldots,v_m,0,\ldots,0)$ with all $v_1,\ldots,v_m\ne0$,
+Table~\ref{tab:kappa} gives
+\begin{equation}\label{eq:certificate-generic}
+ \begin{aligned}
+       24Y(v)&=v_1\sum_{j=1}^m a^{(m)}_j\ind_{\{v_j>0\}},\\
+       a^{(4)}&=(1,-6,9,-4),\quad a^{(3)}=(3,-6,3),\quad
+       a^{(2)}=(0,0),\quad a^{(1)}=(0).
+ \end{aligned}
+\end{equation}
+The coefficients in each row sum to zero, so the formula is invariant under $v\mapsto-v$.
+
+For linear $g$ put $\Sigma_j=\sum_{|S|=j}\sigma(g(S))$. Every chain has $m=4$. For $a\in S$ and $|S|=j$,
+exactly $(j-1)!(5-j)!$ orderings satisfy $\pi_1=a$ and $S_j=S$. Summing the first entry $g(\{a\})$ over
+$a\in S$ gives $g(S)$. Thus \eqref{eq:certificate-generic} yields
+\begin{equation}\label{eq:sum-linear}
+ \sum_\pi Y(v_g(\pi))
+ =\frac1{24}\sum_{j=1}^4 a_j^{(4)}(j-1)!(5-j)!\,\Sigma_j
+ =\Sigma_1-\tfrac32\Sigma_2+\tfrac32\Sigma_3-\Sigma_4 .
+\end{equation}
+The complement of $S$ has value $-g(S)$. Since $\sigma(-t)=\sigma(t)-t$ and
+$\sum_{|S|=j}g(S)=\binom4{j-1}g(U)=0$, we have $\Sigma_{5-j}=\Sigma_j$ for $1\le j\le4$. Hence both
+\eqref{eq:sum-linear} and $\cont(g)=\Sigma_1-\Sigma_2+\Sigma_3-\Sigma_4$ vanish.
+
+For a star, let $m+1$ be the position of $5$ in an ordering. Only the first $m$ prefix sums can be
+nonzero. For $a\in S\subseteq[4]$, $|S|=j\le m$, prescribing $\pi_1=a$, $S_j=S$ and $\pi_{m+1}=5$ leaves
+$(j-1)!(4-j)!$ choices. After summing over $a$ and $m$, the coefficient of $\sigma(w(S))$ on the right of
+\eqref{eq:cert} is
+\[
+      \frac{(j-1)!(4-j)!}{24}\sum_{m=j}^4 a_j^{(m)} .
+\]
+For $j=1,2,3,4$ these four numbers are $1,-1,1,-1$, respectively. They are the coefficients on the left of
+\eqref{eq:cert}, since all terms with $5\in S$ vanish.
+
+\smallskip
+\emph{All weights.}
+The rule $Y$ uses the signs of the prefix sums, so lower-dimensional faces require a separate check.
+Consider the arrangement of the $15$ hyperplanes $H_T=\{w:w(T)=0\}$ for $\emptyset\ne T\subseteq[4]$. A
+face is specified by the signs $s_T=\sgn w(T)$, including zero. For one such sign vector let
+$Z=\{T:s_T=0\}$ and $L_Z=\bigcap_{T\in Z}H_T$. On this face every summand $\sigma(g(S))$ and every
+$Y(v_g(\pi))$ is a fixed rational linear form in $w$. For each family, let $b_s\in\mathbb Q^4$ denote the
+coefficient vector of the left side of \eqref{eq:cert} minus its right side on this face. The face is
+relatively open in $L_Z$, so the identity there is equivalent to the rational row-space test
+\begin{equation}\label{eq:face-rank}
+       b_s\in\spn_{\mathbb Q}\{\ones_T:T\in Z\}.
+\end{equation}
+
+The accompanying program
+\href{https://github.com/lowrank/relu-max-width/blob/main/code/verify_L.py}{\texttt{code/verify\_L.py}}
+checks \eqref{eq:face-rank} as follows.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=*]
+\item Enumerate candidate sign vectors by linear feasibility. For a nonzero sign impose $s_Tw(T)\ge1$,
+identifying $+$ and $-$ with $1$ and $-1$. A common rescaling makes these inequalities equivalent to
+strict feasibility. For each candidate, project a rational approximation to the computed point onto $L_Z$
+in exact arithmetic. Keep the sign vector only when all $15$ signs agree at the resulting rational point.
+\item Enumerate the flats of the arrangement by rational ranks. View a flat $Z$ as the set of normals
+whose hyperplanes contain $L_Z$. For this zero set the number of faces equals the number of regions of the
+restricted arrangement in $L_Z$. Zaslavsky's formula gives $\sum_{Z'\supseteq Z}|\mu(Z,Z')|$, where $\mu$
+is the Möbius function of the flats ordered by inclusion \cite{Sta07,Zas75}. Count the distinct verified
+sign vectors with zero set $Z$ and compare with this number for every flat. This checks completeness
+independently of the feasibility search.
+\item On every verified face compute $b_s$ using Table~\ref{tab:kappa}, separately for linear functions
+and stars. Append $b_s$ to the rows in \eqref{eq:face-rank} and compare the two rational ranks.
 \end{enumerate}
+There are $117$ flats and $1701$ faces, of which $370$ have dimension four. All $3402$ row-space tests
+hold. The Lean proof supplies an alternative exhaustive check by branching on signs and using exact Farkas
+certificates for infeasible branches. Both checks include zero subset sums.
+\end{proof}
 
-\begin{question}
-Is $w_2(\MAX_d)$ superlinear in $d$ for general first layers? Is it $\Omega(d^2)$? Is $d^2$ the true
-order for braid first layers, where the known constructions have exponential $w_2$ \cite{Zim26}?
-What are the exact values for small $d$? For networks exact on $\R^d$, currently
-$2\le w_2(\MAX_4)\le3$, $3\le w_2(\MAX_5)\le8$ and $3\le w_2(\MAX_6)\le41$. Is $\mu(\MAX_5)=2$? Is
-$\mu(\MAX_6)=2$?
-\end{question}
+\section{The estimate for random graph orders}\label{app:orders}
 
-\begin{thebibliography}{BHRSY26}
-\bibitem[BBHSY26]{BBHSY26} E.~Bakaev, F.~Brunck, C.~Hertrich, J.~Stade, A.~Yehudayoff,
-  \emph{Better neural network expressivity: subdividing the simplex}, STOC 2026, 500--507;
-  arXiv:2505.14338.
-\bibitem[BHRSY26]{BHRSY26} F.~Brunck, C.~Hertrich, K.~Rue{\ss}, J.~Stade, A.~Yehudayoff,
-  \emph{Two ReLU layers is all you need}, arXiv:2610.28587 (v2, Nov.~2026).
-\bibitem[Che26]{Che26} P.~Cheng, \emph{Integral multipliers and arithmetic obstructions for
-  two-hidden-layer ReLU maxima}, arXiv:2611.27018 (Nov.~2026).
-\bibitem[GHL25]{GHL25} M.~Grillo, C.~Hertrich, G.~Loho, \emph{Depth-bounds for neural networks
-  via the braid arrangement}, NeurIPS 2025; arXiv:2502.09324 (Proposition numbers follow arXiv v2).
-\bibitem[HBDSS23]{HBDSS23} C.~Hertrich, A.~Basu, M.~Di~Summa, M.~Skutella,
-  \emph{Towards lower bounds on the depth of ReLU neural networks},
-  SIAM J.\ Discrete Math.\ 37(2) (2023), 997--1029.
-\bibitem[HHL23]{HHL23} C.~Haase, C.~Hertrich, G.~Loho,
-  \emph{Lower bounds on the depth of integral ReLU neural networks via lattice polytopes},
-  ICLR 2023; arXiv:2302.12553.
-\bibitem[Lu26]{Lu26} S.~Lu, \emph{Sharp closure thresholds for two-hidden-layer ReLU networks},
-  preprint v1, Sept.~2026, doi:10.5281/zenodo.22728502.
-\bibitem[Myr26]{Myr26} D.~Myrisiotis, \emph{A hand-checkable proof that two hidden ReLU layers
-  compute the maximum of six numbers}, arXiv:2610.04256 (Oct.~2026).
-\bibitem[Rue26]{Rue26} K.~Rue{\ss} et al., \emph{Shallower ReLU network representations via exact
-  linear algebra}, arXiv:2607.21651 (2026).
-\bibitem[Saf26]{Saf26} I.~Safran, \emph{A depth hierarchy for computing the maximum in ReLU
-  networks via extremal graph theory}, COLT 2026, PMLR 336, 5721--5742; arXiv:2601.01417.
-  (Theorem numbers follow the arXiv version; in the PMLR version Thm.~2.1 is Thm.~3.)
-\bibitem[SRV24]{SRV24} I.~Safran, D.~Reichman, P.~Valiant,
-  \emph{How many neurons does it take to approximate the maximum?}, SODA 2024, 3156--3183; arXiv:2307.09212.
-\bibitem[Sta07]{Sta07} R.~P.~Stanley, \emph{An introduction to hyperplane arrangements}, in:
-  Geometric Combinatorics, IAS/Park City Math.\ Ser.\ 13, Amer.\ Math.\ Soc., 2007, 389--496.
-\bibitem[WB26]{WB26} Z.~Wang, A.~Basu, \emph{Representing MAX functions using
-  two-hidden-layer ReLU networks}, arXiv:2608.25221 (Aug.~2026).
-\bibitem[Zas75]{Zas75} T.~Zaslavsky, \emph{Facing up to arrangements: face-count formulas for
-  partitions of space by hyperplanes}, Mem.\ Amer.\ Math.\ Soc.\ 1 (1975), no.~154.
-\bibitem[Zim26]{Zim26} J.~P.~Zimmermann, \emph{Two hidden layers suffice: the caterpillar net},
-  arXiv:2610.26795 (Oct.~2026); Lean code at
-  \url{https://github.com/JayPiZimmermann/Max_Caterpillar}.
+\begin{proof}[Proof of Theorem~\ref{thm:psi}]
+Let $\psi(K)=\prod_C3/(3+X(C))$, with $\psi(\emptyset)=1$. Since $X$ is additive over components and
+$\prod_C(1+X(C)/3)\ge1+X(K)/3$, we have $\psi(K)\le3/(3+X(K))\le3/(3+e(K))$. We prove
+$\varphi_\beta(K)\le\psi(K)$ by induction on the number $k$ of vertices. All quantities for a subgraph use
+the restriction of $\beta$.
+
+\smallskip
+\emph{Conditioning on the last vertex.}
+A valid order ending at $v$ consists of a valid order of $K-v$ followed by a balanced vertex $v$. Hence
+$\varphi_\beta(K)=k^{-1}\sum_{v\text{ balanced}}\varphi_{\beta|_{K-v}}(K-v)$ for $k>0$. The induction
+starts at the empty graph. It is enough to show
+\begin{equation}\label{eq:induction-graph}
+                   \sum_{v\ {\rm balanced}}\psi(K-v)\le k\psi(K).
+\end{equation}
+If \eqref{eq:induction-graph} holds separately for each component, multiplication by the factors from the
+other components and summation give it for $K$. An isolated vertex satisfies it directly. Hence assume $K$
+is connected, $k\ge2$. Let $B$ and $A$ be the balanced and unbalanced vertex sets, put $u=|A|$, $X=X(K)$,
+$X_v=X(K-v)$, and write $d_x=\deg_K(x)$. Since $\psi(K-v)\le3/(3+X_v)$, it suffices for
+\eqref{eq:induction-graph} that
+\begin{equation}\label{eq:loss}
+                  \sum_{v\in B}\frac{X-X_v}{3+X_v}\le u .
+\end{equation}
+
+\smallskip
+\emph{The change in $X$.}
+Delete $v\in B$ and assign each removed edge to its other endpoint. A balanced neighbor $x$ becomes
+unbalanced since its new balance is $-q_{xv}\ne0$. Its lost edge and its change of balance cancel in
+$X-X_v$, leaving $-\ind_{\{d_x=2\}}$ from the leaf count. For $w\in N(v)\cap A$, let $f_{vw}$ be $1$ if
+$w$ becomes balanced after deleting $v$, and $0$ otherwise. Its contribution to $X-X_v$ is
+\[
+       c_{vw}=1+f_{vw}+\ind_{\{d_w=1\}}-\ind_{\{d_w=2,\ f_{vw}=0\}} .
+\]
+The four terms count, respectively, the lost edge, loss of an unbalanced vertex, loss of an unbalanced
+leaf and creation of one. No other vertex changes its contribution.
+
+For $w\in A$ and $v\in N(w)\cap B$, put
+\[
+         \lambda_v^w=\#\{x\in N(w)\cap B:N(x)=\{w,v\}\}.
+\]
+For fixed $v$, each $x$ in such a count supplies a negative term $-\ind_{\{d_x=2\}}$ and determines $w$
+uniquely. Retaining these negative terms gives
+\begin{equation}\label{eq:vertex-charge}
+ \sum_{v\in B}\frac{X-X_v}{3+X_v}
+ \le\sum_{w\in A}D_w,\qquad
+ D_w=\sum_{v\in N(w)\cap B}\frac{c_{vw}-\lambda_v^w}{3+X_v}.
+\end{equation}
+We show $D_w\le1$ for every $w\in A$. If $d_w=1$, the sum has at most one term and $c_{vw}\le3$. If
+$d_w=2$, then $c_{vw}=2f_{vw}$. Deleting any one neighbor leaves the other incident edge, so $X_v\ge1$.
+The two terms thus total at most $2\cdot2/(3+1)=1$.
+
+\smallskip
+\emph{Vertices of degree at least three.}
+Fix $w\in A$, write $r=d_w\ge3$, $a=|N(w)\cap A|$, and let $\nu$ count the components of $K-w$ which are
+trees on at least two vertices and lie entirely in $N(w)\cap B$. These components are disjoint, so
+$2\nu\le r-a$. For $v\in N(w)\cap B$, set $\gamma_v=1+f_{vw}-\lambda_v^w$ and $t^+=\max(t,0)$. We claim
+\begin{equation}\label{eq:degree-bounds}
+   3+X_v\ge 2r-a-\nu,\qquad
+   \sum_{v\in N(w)\cap B}\gamma_v^+\le 2(r-a)-\nu .
+\end{equation}
+
+To prove the first estimate, let $B'_v$ consist of the neighbors of $w$ in $K-v$ that are balanced there
+and have degree at least two there. Let $\nu_v$ count the tree components of $K-v-w$ lying entirely in
+$B'_v$. There are $r-1$ edges at $w$ in $K-v$, and $w$ contributes $1-f_{vw}$ to the unbalanced vertices.
+A balanced neighbor of degree one in $K-v$ must satisfy $\beta_x=-q_{xw}\ne0$, which is possible at at
+most one vertex. Thus at least $r-2-|B'_v|$ other neighbors are unbalanced.
+
+There are at least $|B'_v|-\nu_v$ edges in $K-v-w$. Indeed, a component meeting $B'_v$ contains at least
+as many edges as its vertices in $B'_v$, except when it is a tree contained in $B'_v$, in which case it
+lacks one. Adding these counts gives
+\begin{equation}\label{eq:deleted-X}
+ X_v\ge (r-1)+(1-f_{vw})+(r-2-|B'_v|)+(|B'_v|-\nu_v)
+       =2r-2-f_{vw}-\nu_v .
+\end{equation}
+Each tree counted by $\nu_v$ has at least two vertices because every vertex in $B'_v$ has a neighbor in
+$K-v-w$. If it has no edge to $v$ in $K$, it is one of the $\nu$ trees of $K-w$. Otherwise a vertex $x$ of
+that tree adjacent to $v$ has $\delta_x(K)=q_{xv}\ne0$ because it was balanced in $K-v$. This $x$ belongs
+to $N(w)\cap A$. Distinct trees give distinct such vertices, hence $\nu_v\le\nu+a$. With $f_{vw}\le1$,
+equation \eqref{eq:deleted-X} proves the first part of \eqref{eq:degree-bounds}.
+
+For the second part, each summand is at most two. Choose a leaf $x$ in each of the $\nu$ trees in $K-w$
+and let $v$ be its neighbor in that tree. Both $x$ and $v$ belong to $N(w)\cap B$, and $N(x)=\{w,v\}$.
+Therefore $\lambda_v^w\ge1$ and $\gamma_v^+\le1$. Distinct trees give distinct $v$, which proves the
+second estimate.
+
+The lower bound $2r-a-\nu$ in \eqref{eq:degree-bounds} is positive since $2\nu\le r-a$. It follows that
+\[
+        D_w\le\frac{\sum_v\gamma_v^+}{2r-a-\nu}
+             \le\frac{2(r-a)-\nu}{2r-a-\nu}\le1 .
+\]
+Now \eqref{eq:vertex-charge} gives \eqref{eq:loss} and completes the induction.
+
+For the equality cases in \eqref{eq:graph-bound}, on the star with balanced center every leaf must precede
+the center, since its edge weight is nonzero and $\beta=0$. This condition suffices. Its probability is
+$1/(D+1)$, and $X=3D$. On the single edge the order $(a,y)$ is the only valid order, and $X=3$.
+\end{proof}
+
+\begin{thebibliography}{99}
+
+\bibitem{BBHSY26}
+E.~Bakaev, F.~Brunck, C.~Hertrich, J.~Stade and A.~Yehudayoff,
+\href{https://doi.org/10.1145/3798129.3800768}{Better neural network expressivity: subdividing the simplex},
+Proc.\ 58th ACM Sympos.\ Theory of Computing (2026), 500--507.
+
+\bibitem{BHRSY26}
+F.~Brunck, C.~Hertrich, K.~Rue{\ss}, J.~Stade and A.~Yehudayoff,
+Two ReLU layers is all you need, \href{https://arxiv.org/abs/2610.28587}{arXiv:2610.28587} (2026).
+
+\bibitem{Che26}
+P.~Cheng, Integral multipliers and arithmetic obstructions for two-hidden-layer ReLU maxima,
+\href{https://arxiv.org/abs/2611.27018}{arXiv:2611.27018} (2026).
+
+\bibitem{GHL25}
+M.~Grillo, C.~Hertrich and G.~Loho,
+\href{https://arxiv.org/abs/2502.09324}{Depth-bounds for neural networks via the braid arrangement},
+Adv.\ Neural Inf.\ Process.\ Syst.\ \textbf{38} (2025), 127800--127818.
+
+\bibitem{HHL23}
+C.~Haase, C.~Hertrich and G.~Loho,
+\href{https://arxiv.org/abs/2302.12553}{Lower bounds on the depth of integral ReLU neural networks via
+lattice polytopes},
+International Conference on Learning Representations (2023).
+
+\bibitem{HBDSS23}
+C.~Hertrich, A.~Basu, M.~Di Summa and M.~Skutella,
+\href{https://doi.org/10.1137/22M1489332}{Towards lower bounds on the depth of ReLU neural networks},
+SIAM J.\ Discrete Math.\ \textbf{37} (2023), 997--1029.
+
+\bibitem{Lu26}
+S.~Lu, Sharp closure thresholds for two-hidden-layer ReLU networks,
+\href{https://doi.org/10.5281/zenodo.22728502}{Zenodo, version 1} (2026).
+
+\bibitem{Myr26}
+D.~Myrisiotis, A hand-checkable proof that two hidden ReLU layers compute the maximum of six numbers,
+\href{https://arxiv.org/abs/2610.04256}{arXiv:2610.04256} (2026).
+
+\bibitem{Rue26}
+K.~Rue{\ss}, G.~Averkov, F.~Brunck, M.~Grillo, C.~Hertrich, G.~Loho, J.~Stade, M.~Stargalla, M.~Sun and
+M.~Winter,
+Shallower ReLU network representations via exact linear algebra,
+\href{https://arxiv.org/abs/2607.21651}{arXiv:2607.21651} (2026).
+
+\bibitem{Saf26}
+I.~Safran, \href{https://proceedings.mlr.press/v336/safran26a.html}{A depth hierarchy for computing the
+maximum in ReLU networks via extremal graph theory},
+Proc.\ Machine Learning Research \textbf{336} (2026), 5721--5742.
+
+\bibitem{SRV24}
+I.~Safran, D.~Reichman and P.~Valiant,
+\href{https://arxiv.org/abs/2307.09212}{How many neurons does it take to approximate the maximum?},
+Proc.\ ACM--SIAM Sympos.\ Discrete Algorithms (2024), 3156--3183.
+
+\bibitem{Sta07}
+R.~P.~Stanley, An introduction to hyperplane arrangements, in \emph{Geometric Combinatorics},
+IAS/Park City Math.\ Ser.\ \textbf{13}, Amer.\ Math.\ Soc.\ (2007), 389--496.
+
+\bibitem{WB26}
+Z.~Wang and A.~Basu, Representing MAX functions using two-hidden-layer ReLU networks,
+\href{https://arxiv.org/abs/2608.25221}{arXiv:2608.25221} (2026).
+
+\bibitem{Zas75}
+T.~Zaslavsky, Facing up to arrangements: face-count formulas for partitions of space by hyperplanes,
+Mem.\ Amer.\ Math.\ Soc.\ \textbf{1} (1975), no.~154.
+
+\bibitem{Zim26}
+J.~P.~Zimmermann, Two hidden layers suffice: the caterpillar net,
+\href{https://arxiv.org/abs/2610.26795}{arXiv:2610.26795} (2026).
 \end{thebibliography}
-
 \end{document}
